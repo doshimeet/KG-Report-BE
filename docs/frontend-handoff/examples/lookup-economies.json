@@ -1,0 +1,20 @@
+[
+  {
+    "code": "KEN",
+    "name": "Kenya",
+    "is_group": false,
+    "score": 100
+  },
+  {
+    "code": "KenyaPow",
+    "name": "Kenya Power and Lighting Company (Kenya Pow)",
+    "is_group": false,
+    "score": 95
+  },
+  {
+    "code": "KENGEN",
+    "name": "Kenya Electricity Generating Company (KENGEN)",
+    "is_group": false,
+    "score": 90
+  }
+]

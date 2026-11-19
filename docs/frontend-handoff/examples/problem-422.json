@@ -1,0 +1,17 @@
+{
+  "type": "https://atlas.example/problems/validation",
+  "title": "The request is not valid",
+  "status": 422,
+  "detail": "Two fields need a change.",
+  "correlation_id": "c0a8012e7f3c",
+  "errors": [
+    {
+      "field": "intake.economies",
+      "message": "Pick at least one economy."
+    },
+    {
+      "field": "intake.period.to",
+      "message": "The last year cannot be before the first year."
+    }
+  ]
+}

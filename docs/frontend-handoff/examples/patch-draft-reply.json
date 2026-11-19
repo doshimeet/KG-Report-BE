@@ -1,0 +1,36 @@
+{
+  "id": "wid_text",
+  "type": "narrative",
+  "title": "Income per person since 2019",
+  "state": "draft",
+  "width": "full",
+  "row_version": 2,
+  "schema_version": 1,
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved November 16, 2026.",
+  "verified": {
+    "n": 1,
+    "m": 2
+  },
+  "failure": null,
+  "plan": null,
+  "content": {
+    "blocks": [
+      {
+        "type": "paragraph",
+        "children": [
+          {
+            "text": "GDP per capita in Kenya reached "
+          },
+          {
+            "claim": "clm_2023",
+            "display": "1,811.22",
+            "verified": true
+          },
+          {
+            "text": " in 2023. The country office expects about 1,850 next year."
+          }
+        ]
+      }
+    ]
+  }
+}

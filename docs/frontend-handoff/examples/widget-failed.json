@@ -1,0 +1,31 @@
+{
+  "id": "wid_table",
+  "type": "table",
+  "title": "GDP per capita by year",
+  "state": "failed",
+  "width": "half",
+  "row_version": 1,
+  "schema_version": 1,
+  "source_line": null,
+  "verified": null,
+  "failure": {
+    "reason": "The source did not answer within 30 seconds.",
+    "retryable": true,
+    "correlation_id": "c0a8012e7f3b"
+  },
+  "plan": {
+    "indicator": {
+      "database": "WB_WDI",
+      "id": "WB_WDI_NY_GDP_PCAP_KD",
+      "name": "GDP per capita (constant 2015 US$)"
+    },
+    "economies": [
+      "KEN"
+    ],
+    "period": {
+      "from": 2019,
+      "to": 2023
+    }
+  },
+  "content": null
+}

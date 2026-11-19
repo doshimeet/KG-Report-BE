@@ -1,0 +1,12 @@
+[
+  {
+    "database": {
+      "id": "WB_WDI",
+      "name": "World Development Indicators (WDI)"
+    },
+    "id": "WB_WDI_NY_GDP_PCAP_KD",
+    "name": "GDP per capita (constant 2015 US$)",
+    "unit": "constant 2015 US$",
+    "periodicity": "Annual"
+  }
+]

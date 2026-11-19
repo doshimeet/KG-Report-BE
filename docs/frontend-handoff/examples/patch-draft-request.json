@@ -1,0 +1,23 @@
+{
+  "row_version": 1,
+  "content": {
+    "blocks": [
+      {
+        "type": "paragraph",
+        "children": [
+          {
+            "text": "GDP per capita in Kenya reached "
+          },
+          {
+            "claim": "clm_2023",
+            "display": "1,811.22",
+            "verified": true
+          },
+          {
+            "text": " in 2023. The country office expects about 1,850 next year."
+          }
+        ]
+      }
+    ]
+  }
+}

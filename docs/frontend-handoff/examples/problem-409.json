@@ -1,0 +1,8 @@
+{
+  "type": "https://atlas.example/problems/stale-write",
+  "title": "The widget changed since it was loaded",
+  "status": 409,
+  "detail": "Row version 1 was sent and the stored version is 2. Load the widget again and reapply the edit.",
+  "correlation_id": "c0a8012e7f3b",
+  "current_row_version": 2
+}

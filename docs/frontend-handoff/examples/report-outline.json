@@ -1,0 +1,143 @@
+{
+  "id": "rep_4f2a91",
+  "title": "Kenya since 2019: income per person",
+  "status": "outline",
+  "row_version": 3,
+  "created_at": "2026-11-19T14:02:11Z",
+  "updated_at": "2026-11-19T14:02:19Z",
+  "owner": {
+    "id": "usr_dev",
+    "name": "Dev Author"
+  },
+  "intake": {
+    "request": "Kenya since 2019: income per person and what has changed",
+    "report_type": "country_profile",
+    "persona": {
+      "id": "economist",
+      "version": 1
+    },
+    "audience": "Economists and analysts",
+    "tone": "Analytical",
+    "length": "Medium to long",
+    "economies": [
+      "KEN"
+    ],
+    "indicators": [
+      {
+        "database": "WB_WDI",
+        "id": "WB_WDI_NY_GDP_PCAP_KD"
+      }
+    ],
+    "period": {
+      "from": 2019,
+      "to": 2023
+    }
+  },
+  "verified": null,
+  "current_version": null,
+  "pages": [
+    {
+      "id": "pg_01",
+      "title": "Overview",
+      "columns": 2,
+      "widgets": [
+        {
+          "id": "wid_kpi",
+          "type": "kpi",
+          "title": "Income per person in 2023",
+          "state": "planned",
+          "width": "third",
+          "row_version": 1,
+          "schema_version": 1,
+          "source_line": null,
+          "verified": null,
+          "failure": null,
+          "plan": {
+            "indicator": {
+              "database": "WB_WDI",
+              "id": "WB_WDI_NY_GDP_PCAP_KD",
+              "name": "GDP per capita (constant 2015 US$)"
+            },
+            "economies": [
+              "KEN"
+            ],
+            "period": {
+              "from": 2019,
+              "to": 2023
+            }
+          },
+          "content": null
+        },
+        {
+          "id": "wid_text",
+          "type": "narrative",
+          "title": "Income per person since 2019",
+          "state": "planned",
+          "width": "full",
+          "row_version": 1,
+          "schema_version": 1,
+          "source_line": null,
+          "verified": null,
+          "failure": null,
+          "plan": null,
+          "content": null
+        },
+        {
+          "id": "wid_chart",
+          "type": "chart",
+          "title": "GDP per capita, 2019 to 2023",
+          "state": "planned",
+          "width": "half",
+          "row_version": 1,
+          "schema_version": 1,
+          "source_line": null,
+          "verified": null,
+          "failure": null,
+          "plan": {
+            "indicator": {
+              "database": "WB_WDI",
+              "id": "WB_WDI_NY_GDP_PCAP_KD",
+              "name": "GDP per capita (constant 2015 US$)"
+            },
+            "economies": [
+              "KEN"
+            ],
+            "period": {
+              "from": 2019,
+              "to": 2023
+            }
+          },
+          "content": null
+        },
+        {
+          "id": "wid_table",
+          "type": "table",
+          "title": "GDP per capita by year",
+          "state": "planned",
+          "width": "half",
+          "row_version": 1,
+          "schema_version": 1,
+          "source_line": null,
+          "verified": null,
+          "failure": null,
+          "plan": {
+            "indicator": {
+              "database": "WB_WDI",
+              "id": "WB_WDI_NY_GDP_PCAP_KD",
+              "name": "GDP per capita (constant 2015 US$)"
+            },
+            "economies": [
+              "KEN"
+            ],
+            "period": {
+              "from": 2019,
+              "to": 2023
+            }
+          },
+          "content": null
+        }
+      ]
+    }
+  ],
+  "claims": {}
+}

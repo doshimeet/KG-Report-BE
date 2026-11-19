@@ -1,0 +1,116 @@
+# API endpoints
+
+The Atlas Studio back end in Phase 1. Base path `/api/v1`. The browser only talks to this API. It never calls a data source
+or a model itself.
+
+| Part | Endpoints | Status |
+|---|---|---|
+| 1. First build | 14 | Request and response shapes are fixed. Each has an example file. |
+| 2. Next | 3 | Same conventions as part 1. |
+| 3. Rest of Phase 1 | 23, plus the operations endpoints | For 21 of them only the path is known. |
+
+The example files are in `examples/`. Back-end tests will check responses against the same files.
+
+## Conventions
+
+- JSON in and out, UTF-8, snake_case names, times in ISO 8601 UTC.
+- IDs are opaque strings. Send them back as received.
+- Long-running work returns `202` with a job ID. Poll `GET /api/v1/jobs/{id}` once a second until `status` is
+  `succeeded`, `failed` or `cancelled`, then load the report again.
+- An edit sends the `row_version` it was based on. A stale edit returns `409`.
+- Errors are problem details (RFC 9457) with the media type `application/problem+json`, and always carry a
+  `correlation_id`.
+- CORS allows `http://localhost:3000` for local development.
+
+| Field | Values |
+|---|---|
+| Report `status` | `intake`, `planning`, `outline`, `generating`, `draft`, `finalised` |
+| Widget `state` | `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
+| Widget `type` | `kpi`, `narrative`, `chart`, `table` |
+| Widget `width` | `full`, `half`, `third` |
+| Job `status` | `queued`, `running`, `succeeded`, `failed`, `cancelled` |
+
+## 1. First build
+
+| Method | Path | Purpose | Request | Response |
+|---|---|---|---|---|
+| `GET` | `/me` | Who is signed in, and with which roles | - | `me.json` |
+| `GET` | `/config/report-types` | The report types for the intake form | - | `report-types.json` |
+| `GET` | `/config/personas` | The persona presets that prefill audience, tone, length and outline | - | `personas.json` |
+| `GET` | `/lookup/economies?q=kenya` | Name to code, for the economy picker | `q`: the text typed | `lookup-economies.json` |
+| `GET` | `/lookup/indicators?q=gdp+per+capita&economy=KEN` | Indicator search, for the indicator picker | `q`: the text typed. `economy`: an economy code | `lookup-indicators.json` |
+| `GET` | `/reports` | The signed-in author's reports | - | `reports.json` |
+| `POST` | `/reports` | Create a report from an intake | `create-report-request.json` | `201` and the report, with `status: intake`. A validation error returns `422`: `problem-422.json` |
+| `GET` | `/reports/{id}` | The whole report: pages, widgets and the claims they use | - | `report-outline.json` after the plan job, `report-draft.json` after the generate job |
+| `POST` | `/reports/{id}/outline` | Start the plan job, which proposes pages and widgets | - | `202` and `job-accepted.json` |
+| `PUT` | `/reports/{id}/outline` | Save the outline after reordering or removing widgets | The report as in `report-outline.json`, with the widgets in their new order and the removed ones left out | The stored report, in the same shape |
+| `POST` | `/reports/{id}/generate` | Start the generate job, which fills the widgets | - | `202` and `job-accepted.json` |
+| `GET` | `/jobs/{id}` | Job progress, polled once a second | - | `job-running.json` while it runs, `job-succeeded.json` when it is done |
+| `PATCH` | `/widgets/{id}/draft` | Save a hand edit, a new title or a chart type | `patch-draft-request.json` | `patch-draft-reply.json`. A stale `row_version` returns `409`: `problem-409.json` |
+| `GET` | `/claims/{id}` | Everything the evidence panel shows for one number | - | `claim.json` |
+
+## 2. Next
+
+| Method | Path | Purpose | Request | Response |
+|---|---|---|---|---|
+| `POST` | `/widgets/{id}/regenerate` | Run one failed widget again | - | `202` and `job-accepted.json` |
+| `POST` | `/reports/{id}/finalise` | Create a version that never changes | - | One version, shaped like an item of `versions.json` |
+| `GET` | `/reports/{id}/versions` | The list of versions | - | `versions.json` |
+
+## 3. Rest of Phase 1
+
+Two endpoints with settled behaviour:
+
+| Method | Path | Purpose | Request | Response |
+|---|---|---|---|---|
+| `GET` | `/jobs/{id}/events` | The same progress as a stream of events | - | A stream of events with the same fields as `job-running.json`. No example file yet |
+| `POST` | `/versions/{vid}/exports` | Ask for a PDF of a version | - | `202` and a job ID. No example file yet |
+
+The remaining paths come from section 11 of the product spec. Only the paths are fixed. The purposes follow the spec's
+wording, and no request or response is designed yet. `{kind}` is `reports` in Phase 1.
+
+| Area | Method | Path | Purpose |
+|---|---|---|---|
+| Profile and configuration | `GET` | `/config/templates` | The report templates |
+| Profile and configuration | `GET` | `/sources` | The data sources a report can draw on |
+| Profile and configuration | `GET` | `/usage/me` | The signed-in person's usage against the cap |
+| Intake and assistant | `PUT` | `/{kind}/{id}/intake` | Save a changed intake |
+| Intake and assistant | `POST` | `/{kind}/{id}/intake/validate` | Check an intake |
+| Intake and assistant | `POST` | `/{kind}/{id}/assistant/messages` | Send a message to the assistant: the clarification round, and edits aimed at one widget |
+| Reports and outline | `POST` | `/reports/{id}/regenerate` | Generate the whole report again |
+| Pages and layout | `POST` | `/reports/{id}/pages` | Add a page |
+| Pages and layout | `PATCH` | `/pages/{id}/layout` | Save the layout of a page |
+| Pages and layout | `POST` | `/pages/{id}/widgets` | Put a widget on a page |
+| Pages and layout | `DELETE` | `/pages/{id}/widgets/{wid}` | Take a widget off a page |
+| Widgets and proposals | `POST` | `/widgets` | Create a widget |
+| Widgets and proposals | `GET` | `/widgets/{id}/draft` | The draft of one widget |
+| Widgets and proposals | `POST` | `/widgets/{id}/assist` | Ask the AI to change one widget. The answer is a proposal |
+| Widgets and proposals | `POST` | `/proposals/{id}/accept` | Accept a proposal |
+| Widgets and proposals | `POST` | `/proposals/{id}/reject` | Reject a proposal |
+| Jobs | `POST` | `/jobs/{id}/cancel` | Cancel a job |
+| Claims and checks | `GET` | `/versions/{vid}/claims/summary` | A summary of the claims of one version |
+| Claims and checks | `POST` | `/versions/{vid}/grace` | Run the GRACE checks on a version |
+| Claims and checks | `GET` | `/grace-runs/{id}` | The result of one GRACE run |
+| Exports | `GET` | `/exports/{id}/download` | Download an exported file |
+
+The spec also mentions operations endpoints for the product owner (a kill switch and usage) without giving paths.
+
+Four paths in parts 1 and 2 are not in the spec's list: the report list, the report itself and the two lookups. The
+lookups cover the job of the assistant, which is not in the first build.
+
+Out of scope for Phase 1 according to the spec: shares, locks, refresh, restore, compare, data download, review, products and publishing, library, imports, skills, connector requests, translations, administration beyond the kill switch, and the delivery API.
+
+## Calls per screen
+
+| Screen | What the author does | Calls |
+|---|---|---|
+| Reports | Sees the reports made so far and starts a new one. | `GET /me`, `GET /reports` |
+| New report | Types the request, picks a preset, an economy, an indicator and the years. | `GET /config/report-types`, `GET /config/personas`, the two lookups while typing, then `POST /reports` and `POST /reports/{id}/outline` |
+| Workspace: outline | Reorders or removes widget placeholders, then presses Generate. | `GET /jobs/{id}` until the plan job is done, `GET /reports/{id}`, `PUT /reports/{id}/outline`, `POST /reports/{id}/generate` |
+| Workspace: generating | Watches the widgets fill in one by one. | `GET /jobs/{id}` once a second, and `GET /reports/{id}` each time one more widget is done |
+| Workspace: draft | Reads, selects a badge, edits the text, switches the chart. | `GET /claims/{id}`, `PATCH /widgets/{id}/draft` |
+
+## OpenAPI
+
+Once the back end runs, it serves an OpenAPI document at `/api/v1/openapi.json`, generated from the same models as the
+responses. Front-end types can be generated from it.

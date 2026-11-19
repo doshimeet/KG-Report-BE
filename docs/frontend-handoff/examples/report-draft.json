@@ -1,0 +1,377 @@
+{
+  "id": "rep_4f2a91",
+  "title": "Kenya since 2019: income per person",
+  "status": "draft",
+  "row_version": 7,
+  "created_at": "2026-11-19T14:02:11Z",
+  "updated_at": "2026-11-19T14:03:40Z",
+  "owner": {
+    "id": "usr_dev",
+    "name": "Dev Author"
+  },
+  "intake": {
+    "request": "Kenya since 2019: income per person and what has changed",
+    "report_type": "country_profile",
+    "persona": {
+      "id": "economist",
+      "version": 1
+    },
+    "audience": "Economists and analysts",
+    "tone": "Analytical",
+    "length": "Medium to long",
+    "economies": [
+      "KEN"
+    ],
+    "indicators": [
+      {
+        "database": "WB_WDI",
+        "id": "WB_WDI_NY_GDP_PCAP_KD"
+      }
+    ],
+    "period": {
+      "from": 2019,
+      "to": 2023
+    }
+  },
+  "verified": {
+    "n": 14,
+    "m": 14
+  },
+  "current_version": {
+    "id": "ver_01",
+    "number": 1,
+    "event": "generation_complete"
+  },
+  "pages": [
+    {
+      "id": "pg_01",
+      "title": "Overview",
+      "columns": 2,
+      "widgets": [
+        {
+          "id": "wid_kpi",
+          "type": "kpi",
+          "title": "Income per person in 2023",
+          "state": "draft",
+          "width": "third",
+          "row_version": 1,
+          "schema_version": 1,
+          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved November 16, 2026.",
+          "verified": {
+            "n": 1,
+            "m": 1
+          },
+          "failure": null,
+          "plan": {
+            "indicator": {
+              "database": "WB_WDI",
+              "id": "WB_WDI_NY_GDP_PCAP_KD",
+              "name": "GDP per capita (constant 2015 US$)"
+            },
+            "economies": [
+              "KEN"
+            ],
+            "period": {
+              "from": 2019,
+              "to": 2023
+            }
+          },
+          "content": {
+            "items": [
+              {
+                "label": "GDP per capita, 2023",
+                "value": {
+                  "claim": "clm_2023",
+                  "display": "1,811.22",
+                  "verified": true
+                },
+                "unit": "constant 2015 US$",
+                "period": "2023"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wid_text",
+          "type": "narrative",
+          "title": "Income per person since 2019",
+          "state": "draft",
+          "width": "full",
+          "row_version": 1,
+          "schema_version": 1,
+          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved November 16, 2026.",
+          "verified": {
+            "n": 3,
+            "m": 3
+          },
+          "failure": null,
+          "plan": null,
+          "content": {
+            "blocks": [
+              {
+                "type": "paragraph",
+                "children": [
+                  {
+                    "text": "GDP per capita in Kenya was "
+                  },
+                  {
+                    "claim": "clm_2023",
+                    "display": "1,811.22",
+                    "verified": true
+                  },
+                  {
+                    "text": " in 2023, in constant 2015 US dollars, up from "
+                  },
+                  {
+                    "claim": "clm_2019",
+                    "display": "1,645.71",
+                    "verified": true
+                  },
+                  {
+                    "text": " in 2019. It dipped to "
+                  },
+                  {
+                    "claim": "clm_2020",
+                    "display": "1,609.33",
+                    "verified": true
+                  },
+                  {
+                    "text": " in 2020 and rose in each of the three years after."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "wid_chart",
+          "type": "chart",
+          "title": "GDP per capita, 2019 to 2023",
+          "state": "draft",
+          "width": "half",
+          "row_version": 1,
+          "schema_version": 1,
+          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved November 16, 2026.",
+          "verified": {
+            "n": 5,
+            "m": 5
+          },
+          "failure": null,
+          "plan": {
+            "indicator": {
+              "database": "WB_WDI",
+              "id": "WB_WDI_NY_GDP_PCAP_KD",
+              "name": "GDP per capita (constant 2015 US$)"
+            },
+            "economies": [
+              "KEN"
+            ],
+            "period": {
+              "from": 2019,
+              "to": 2023
+            }
+          },
+          "content": {
+            "chart_type": "line",
+            "allowed_chart_types": [
+              "line",
+              "bar"
+            ],
+            "x": {
+              "title": "Year"
+            },
+            "y": {
+              "title": "GDP per capita (constant 2015 US$)",
+              "unit": "constant 2015 US$"
+            },
+            "series": [
+              {
+                "name": "Kenya",
+                "economy": "KEN",
+                "points": [
+                  {
+                    "x": "2019",
+                    "y": 1645.709618,
+                    "claim": "clm_2019",
+                    "display": "1,645.71",
+                    "verified": true
+                  },
+                  {
+                    "x": "2020",
+                    "y": 1609.334141,
+                    "claim": "clm_2020",
+                    "display": "1,609.33",
+                    "verified": true
+                  },
+                  {
+                    "x": "2021",
+                    "y": 1698.895783,
+                    "claim": "clm_2021",
+                    "display": "1,698.90",
+                    "verified": true
+                  },
+                  {
+                    "x": "2022",
+                    "y": 1747.531988,
+                    "claim": "clm_2022",
+                    "display": "1,747.53",
+                    "verified": true
+                  },
+                  {
+                    "x": "2023",
+                    "y": 1811.216518,
+                    "claim": "clm_2023",
+                    "display": "1,811.22",
+                    "verified": true
+                  }
+                ]
+              }
+            ],
+            "description": "Line chart of GDP per capita in Kenya from 2019 to 2023. The value falls in 2020 and rises in each later year."
+          }
+        },
+        {
+          "id": "wid_table",
+          "type": "table",
+          "title": "GDP per capita by year",
+          "state": "draft",
+          "width": "half",
+          "row_version": 1,
+          "schema_version": 1,
+          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved November 16, 2026.",
+          "verified": {
+            "n": 5,
+            "m": 5
+          },
+          "failure": null,
+          "plan": {
+            "indicator": {
+              "database": "WB_WDI",
+              "id": "WB_WDI_NY_GDP_PCAP_KD",
+              "name": "GDP per capita (constant 2015 US$)"
+            },
+            "economies": [
+              "KEN"
+            ],
+            "period": {
+              "from": 2019,
+              "to": 2023
+            }
+          },
+          "content": {
+            "columns": [
+              {
+                "key": "economy",
+                "label": "Economy"
+              },
+              {
+                "key": "period",
+                "label": "Year"
+              },
+              {
+                "key": "value",
+                "label": "GDP per capita",
+                "unit": "constant 2015 US$",
+                "numeric": true
+              }
+            ],
+            "rows": [
+              {
+                "economy": "Kenya",
+                "period": "2019",
+                "value": {
+                  "claim": "clm_2019",
+                  "display": "1,645.71",
+                  "verified": true
+                }
+              },
+              {
+                "economy": "Kenya",
+                "period": "2020",
+                "value": {
+                  "claim": "clm_2020",
+                  "display": "1,609.33",
+                  "verified": true
+                }
+              },
+              {
+                "economy": "Kenya",
+                "period": "2021",
+                "value": {
+                  "claim": "clm_2021",
+                  "display": "1,698.90",
+                  "verified": true
+                }
+              },
+              {
+                "economy": "Kenya",
+                "period": "2022",
+                "value": {
+                  "claim": "clm_2022",
+                  "display": "1,747.53",
+                  "verified": true
+                }
+              },
+              {
+                "economy": "Kenya",
+                "period": "2023",
+                "value": {
+                  "claim": "clm_2023",
+                  "display": "1,811.22",
+                  "verified": true
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "claims": {
+    "clm_2019": {
+      "id": "clm_2019",
+      "value": "1645.709618",
+      "unit": "constant 2015 US$",
+      "indicator": "GDP per capita (constant 2015 US$)",
+      "economy": "Kenya",
+      "period": "2019",
+      "source": "Data360"
+    },
+    "clm_2020": {
+      "id": "clm_2020",
+      "value": "1609.334141",
+      "unit": "constant 2015 US$",
+      "indicator": "GDP per capita (constant 2015 US$)",
+      "economy": "Kenya",
+      "period": "2020",
+      "source": "Data360"
+    },
+    "clm_2021": {
+      "id": "clm_2021",
+      "value": "1698.895783",
+      "unit": "constant 2015 US$",
+      "indicator": "GDP per capita (constant 2015 US$)",
+      "economy": "Kenya",
+      "period": "2021",
+      "source": "Data360"
+    },
+    "clm_2022": {
+      "id": "clm_2022",
+      "value": "1747.531988",
+      "unit": "constant 2015 US$",
+      "indicator": "GDP per capita (constant 2015 US$)",
+      "economy": "Kenya",
+      "period": "2022",
+      "source": "Data360"
+    },
+    "clm_2023": {
+      "id": "clm_2023",
+      "value": "1811.216518",
+      "unit": "constant 2015 US$",
+      "indicator": "GDP per capita (constant 2015 US$)",
+      "economy": "Kenya",
+      "period": "2023",
+      "source": "Data360"
+    }
+  }
+}

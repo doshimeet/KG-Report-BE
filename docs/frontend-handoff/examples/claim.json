@@ -1,0 +1,49 @@
+{
+  "id": "clm_2023",
+  "origin": "platform_from_source",
+  "kind": "observed",
+  "value": "1811.216518",
+  "unit": {
+    "code": "USD_K_2015",
+    "name": "US dollars, 2015 constant prices"
+  },
+  "multiplier": 0,
+  "observation_status": null,
+  "indicator": {
+    "id": "WB_WDI_NY_GDP_PCAP_KD",
+    "name": "GDP per capita (constant 2015 US$)"
+  },
+  "database": {
+    "id": "WB_WDI",
+    "name": "World Development Indicators (WDI)"
+  },
+  "economy": {
+    "code": "KEN",
+    "name": "Kenya"
+  },
+  "period": "2023",
+  "disaggregations": {},
+  "source": {
+    "id": "data360",
+    "name": "Data360, public MCP endpoint",
+    "version": null,
+    "source_row_id": "dbcc27e9"
+  },
+  "retrieved_at": "2026-11-16T16:07:17Z",
+  "fingerprint": "sha256:5b1f0c7e",
+  "evidence_url": "https://data360api.worldbank.org/data360/data?DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_NY_GDP_PCAP_KD&REF_AREA=KEN&timePeriodFrom=2019&timePeriodTo=2023&top=1000",
+  "methodology": "GDP per capita is gross domestic product divided by midyear population. Data are in constant 2015 U.S. dollars.",
+  "license": "CC BY-4.0",
+  "verdict": {
+    "status": "verified",
+    "policy": {
+      "id": "rounded",
+      "version": 1
+    },
+    "verifier": {
+      "id": "pcn",
+      "version": "0.1"
+    },
+    "checked_at": "2026-11-19T14:03:39Z"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Kenya since 2019: income per person",
+  "intake": {
+    "request": "Kenya since 2019: income per person and what has changed",
+    "report_type": "country_profile",
+    "persona": {
+      "id": "economist",
+      "version": 1
+    },
+    "audience": "Economists and analysts",
+    "tone": "Analytical",
+    "length": "Medium to long",
+    "economies": [
+      "KEN"
+    ],
+    "indicators": [
+      {
+        "database": "WB_WDI",
+        "id": "WB_WDI_NY_GDP_PCAP_KD"
+      }
+    ],
+    "period": {
+      "from": 2019,
+      "to": 2023
+    }
+  }
+}

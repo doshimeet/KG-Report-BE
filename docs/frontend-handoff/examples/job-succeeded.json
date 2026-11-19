@@ -1,0 +1,35 @@
+{
+  "id": "job_9d3c20",
+  "kind": "generate",
+  "status": "succeeded",
+  "report_id": "rep_4f2a91",
+  "progress": {
+    "done": 4,
+    "total": 4
+  },
+  "widgets": [
+    {
+      "widget_id": "wid_kpi",
+      "state": "draft",
+      "stage": null
+    },
+    {
+      "widget_id": "wid_text",
+      "state": "draft",
+      "stage": null
+    },
+    {
+      "widget_id": "wid_chart",
+      "state": "draft",
+      "stage": null
+    },
+    {
+      "widget_id": "wid_table",
+      "state": "draft",
+      "stage": null
+    }
+  ],
+  "error": null,
+  "created_at": "2026-11-19T14:03:02Z",
+  "updated_at": "2026-11-19T14:03:40Z"
+}

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "researcher",
+    "version": 1,
+    "name": "Researcher",
+    "audience": "Research peers",
+    "tone": "Neutral and precise",
+    "length": "Long",
+    "outline": [
+      "Overview",
+      "Data and methodology",
+      "Findings by theme",
+      "Limitations",
+      "References"
+    ]
+  },
+  {
+    "id": "economist",
+    "version": 1,
+    "name": "Economist",
+    "audience": "Economists and analysts",
+    "tone": "Analytical",
+    "length": "Medium to long",
+    "outline": [
+      "Summary",
+      "Key indicators",
+      "Trends",
+      "Cross-economy comparison",
+      "Methodology"
+    ]
+  },
+  {
+    "id": "policy_specialist",
+    "version": 1,
+    "name": "Policy Specialist",
+    "audience": "Policy audiences",
+    "tone": "Clear, plain language",
+    "length": "Medium",
+    "outline": [
+      "Key messages",
+      "Context",
+      "Evidence",
+      "Implications",
+      "Sources"
+    ]
+  },
+  {
+    "id": "data_analyst",
+    "version": 1,
+    "name": "Data Analyst",
+    "audience": "Data practitioners",
+    "tone": "Technical and concise",
+    "length": "Medium",
+    "outline": [
+      "Summary",
+      "Indicators and coverage",
+      "Data tables",
+      "Methodology and limitations"
+    ]
+  },
+  {
+    "id": "custom",
+    "version": 1,
+    "name": "Custom",
+    "audience": "",
+    "tone": "",
+    "length": "",
+    "outline": []
+  }
+]
