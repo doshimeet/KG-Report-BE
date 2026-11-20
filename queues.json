@@ -5,7 +5,7 @@
         "Name": "default",
         "Queues": [
           {
-            "Name": "jobs",
+            "Name": "plan-jobs",
             "Properties": {
               "LockDuration": "PT1M",
               "MaxDeliveryCount": 3

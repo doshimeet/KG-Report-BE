@@ -6,7 +6,7 @@ from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
 from app.settings import settings
 
-NAME = "jobs"
+NAME = "plan-jobs"
 pending: deque[str] = deque()
 sender = None
 lock = threading.Lock()
