@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     auth_mode: Literal["dev", "entra"]
     cors_origins: list[str]
     database_url: str
+    queue_connection: str
 
 
 def load() -> Settings:

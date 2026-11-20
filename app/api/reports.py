@@ -1,15 +1,16 @@
-"""Reports: create one from an intake, list the caller's own, read one."""
-import secrets
+"""Reports: create one from an intake, list the caller's own, read one, and plan and edit its outline."""
+import logging
 
 from fastapi import APIRouter
 from sqlalchemy import select
 
-from app import catalog, db
+from app import catalog, db, queue
 from app.auth import Caller
 from app.errors import Problem, invalid
-from app.schemas import CreateReport, Intake, Report, ReportSummary
+from app.schemas import CreateReport, Intake, JobAccepted, OutlineEdit, Report, ReportSummary
 
 router = APIRouter()
+log = logging.getLogger(__name__)
 
 
 def not_in_the_catalog(intake: Intake) -> list[dict]:
@@ -40,8 +41,8 @@ def create_report(body: CreateReport, user: Caller, session: db.Db) -> Report:
     if errors := not_in_the_catalog(body.intake):
         raise invalid(errors)
     now = db.now()
-    row = db.Report(id=f"rep_{secrets.token_hex(6)}", owner_id=user.id, owner_name=user.name,
-                    title=body.title or body.intake.request[:80], status="intake", row_version=1,
+    row = db.Report(id=db.new_id("rep"), owner_id=user.id, owner_name=user.name,
+                    title=body.title or body.intake.request[:80], status="intake",
                     created_at=now, updated_at=now, intake=body.intake.model_dump(by_alias=True))
     session.add(row)
     session.commit()
@@ -51,3 +52,66 @@ def create_report(body: CreateReport, user: Caller, session: db.Db) -> Report:
 @router.get("/reports/{id}")
 def read_report(id: str, user: Caller, session: db.Db) -> Report:
     return own_report(session, user, id)
+
+
+@router.post("/reports/{id}/outline", status_code=202)
+def start_plan_job(id: str, user: Caller, session: db.Db) -> JobAccepted:
+    report = own_report(session, user, id)
+    before = report.status
+    if before not in ("intake", "outline"):
+        raise Problem(409, "wrong-state", "The report cannot be planned now",
+                      f"The report is in status {before}. Planning starts from intake or outline.")
+    now = db.now()
+    job = db.Job(id=db.new_id("job"), report_id=report.id, owner_id=user.id, kind="plan", status="queued",
+                 done=0, total=1, created_at=now, updated_at=now)
+    session.add(job)
+    report.status, report.updated_at = "planning", now
+    # Stored before the message is sent, so the worker always finds the job it is told about.
+    session.commit()
+    try:
+        queue.send(job.id)
+    except Exception:
+        log.exception("job %s could not be queued", job.id)
+        job.status, job.error = "failed", {"code": "queue-unavailable", "message": "The job queue did not answer."}
+        report.status, report.updated_at, job.updated_at = before, db.now(), db.now()
+        session.commit()
+        raise Problem(503, "queue-unavailable", "The job could not be queued",
+                      "The job queue did not answer. Try again in a moment.")
+    return {"job_id": job.id}
+
+
+@router.put("/reports/{id}/outline")
+def save_outline(id: str, body: OutlineEdit, user: Caller, session: db.Db) -> Report:
+    report = own_report(session, user, id)
+    if report.status != "outline":
+        raise Problem(409, "wrong-state", "The outline cannot be changed now",
+                      f"The report is in status {report.status}. The outline can be changed in status outline.")
+    if body.row_version != report.row_version:
+        raise Problem(409, "stale-write", "The report changed since it was loaded",
+                      f"Row version {body.row_version} was sent and the stored version is {report.row_version}. "
+                      "Load the report again and reapply the edit.", current_row_version=report.row_version)
+    pages = {page.id: page for page in report.pages}
+    widgets = {widget.id: widget for page in report.pages for widget in page.widgets}
+    errors, seen = [], set()
+    for p, page in enumerate(body.pages):
+        if page.id not in pages:
+            errors.append({"field": f"pages.{p}.id", "message": "This page is not in the report."})
+        for w, widget in enumerate(page.widgets):
+            if widget.id not in widgets:
+                errors.append({"field": f"pages.{p}.widgets.{w}.id", "message": "This widget is not in the report."})
+            elif widget.id in seen:
+                errors.append({"field": f"pages.{p}.widgets.{w}.id", "message": "This widget is in the request twice."})
+            seen.add(widget.id)
+    if not errors and not seen:
+        errors.append({"field": "pages", "message": "Keep at least one widget."})
+    if errors:
+        raise invalid(errors)
+    for p, page in enumerate(body.pages):
+        pages[page.id].position = p
+        # A widget that is in no page of the request is deleted.
+        pages[page.id].widgets = [widgets[widget.id] for widget in page.widgets]
+        for w, widget in enumerate(page.widgets):
+            widgets[widget.id].position = w
+    report.updated_at = db.now()
+    session.commit()
+    return report

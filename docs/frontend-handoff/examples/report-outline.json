@@ -44,7 +44,7 @@
         {
           "id": "wid_kpi",
           "type": "kpi",
-          "title": "Income per person in 2023",
+          "title": "GDP per capita in 2023",
           "state": "planned",
           "width": "third",
           "row_version": 1,
@@ -71,7 +71,7 @@
         {
           "id": "wid_text",
           "type": "narrative",
-          "title": "Income per person since 2019",
+          "title": "GDP per capita since 2019",
           "state": "planned",
           "width": "full",
           "row_version": 1,

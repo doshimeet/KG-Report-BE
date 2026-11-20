@@ -7,10 +7,11 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException
 
 from app import db
-from app.api import config, reports
+from app.api import config, jobs, reports
 from app.auth import current_user
 from app.errors import Problem, invalid
 from app.settings import settings
@@ -21,7 +22,7 @@ log = logging.getLogger(__name__)
 
 app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
               redoc_url=None)
-for group in (config, reports):
+for group in (config, reports, jobs):
     app.include_router(group.router, prefix=API, dependencies=[Depends(current_user)])
 
 # Enough while no deployed database holds data. After that, schema changes go through migrations.
@@ -52,6 +53,12 @@ async def on_invalid_request(request: Request, exc: RequestValidationError):
         return "body" if error["type"] == "json_invalid" else ".".join(map(str, error["loc"][1:]))
 
     return await on_problem(request, invalid([{"field": field(e), "message": e["msg"]} for e in exc.errors()]))
+
+
+@app.exception_handler(StaleDataError)
+async def on_two_writers(request: Request, exc: StaleDataError):
+    return problem(request, 409, "The report changed while the request ran", "Load it again and repeat the request.",
+                   "stale-write")
 
 
 @app.exception_handler(HTTPException)

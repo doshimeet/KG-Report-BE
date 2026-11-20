@@ -1,14 +1,17 @@
 """The database: one engine for the process, a session per request, and the tables."""
+import secrets
 from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import JSON, String, create_engine
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy import JSON, ForeignKey, String, create_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 from app.settings import settings
 
 engine = create_engine(settings.database_url)
+# Changes reach the database once, at commit, so one request adds exactly one to a report's row_version.
+open_session = sessionmaker(engine, autoflush=False)
 
 
 def now() -> datetime:
@@ -16,9 +19,13 @@ def now() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
 
+def new_id(prefix: str) -> str:
+    return f"{prefix}_{secrets.token_hex(6)}"
+
+
 def session():
-    with Session(engine) as open_session:
-        yield open_session
+    with open_session() as request_session:
+        yield request_session
 
 
 Db = Annotated[Session, Depends(session)]
@@ -36,11 +43,60 @@ class Report(Base):
     owner_name: Mapped[str] = mapped_column(String(200))
     title: Mapped[str] = mapped_column(String(200))
     status: Mapped[str] = mapped_column(String(20))
-    row_version: Mapped[int]
+    row_version: Mapped[int] = mapped_column()
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     intake: Mapped[dict] = mapped_column(JSON)
+    pages: Mapped[list["Page"]] = relationship(order_by="Page.position", cascade="all, delete-orphan")
+
+    # Every update adds one to row_version and fails if another writer changed the row in between.
+    __mapper_args__ = {"version_id_col": row_version}
 
     @property
     def owner(self):
         return {"id": self.owner_id, "name": self.owner_name}
+
+
+class Page(Base):
+    __tablename__ = "pages"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
+    position: Mapped[int]
+    title: Mapped[str] = mapped_column(String(200))
+    columns: Mapped[int]
+    widgets: Mapped[list["Widget"]] = relationship(order_by="Widget.position", cascade="all, delete-orphan")
+
+
+class Widget(Base):
+    __tablename__ = "widgets"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    page_id: Mapped[str] = mapped_column(ForeignKey("pages.id"), index=True)
+    position: Mapped[int]
+    type: Mapped[str] = mapped_column(String(20))
+    title: Mapped[str] = mapped_column(String(200))
+    state: Mapped[str] = mapped_column(String(20))
+    width: Mapped[str] = mapped_column(String(10))
+    row_version: Mapped[int]
+    schema_version: Mapped[int]
+    plan: Mapped[dict | None] = mapped_column(JSON)
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
+    owner_id: Mapped[str] = mapped_column(String(100))
+    kind: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20))
+    done: Mapped[int]
+    total: Mapped[int]
+    error: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime]
+    updated_at: Mapped[datetime]
+
+    @property
+    def progress(self):
+        return {"done": self.done, "total": self.total}

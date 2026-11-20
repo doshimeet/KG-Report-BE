@@ -1,21 +1,9 @@
-import copy
 import itertools
 from datetime import datetime, timedelta
 
 import pytest
 
 from app import db
-from app.auth import current_user
-from app.main import app
-from app.schemas import User
-
-SOMEONE_ELSE = User(id="usr_other", name="Other Author", email="other.author@example.org", roles=["author"])
-
-
-@pytest.fixture
-def intake_request(example):
-    """The Kenya request from the contract. A test changes its own copy."""
-    return copy.deepcopy(example("create-report-request"))
 
 
 @pytest.fixture
@@ -122,9 +110,9 @@ def test_an_unknown_report_answers_404(client):
     assert reply.json()["correlation_id"] == reply.headers["x-correlation-id"]
 
 
-def test_another_author_cannot_see_the_report(client, monkeypatch, intake_request):
+def test_another_author_cannot_see_the_report(client, switch_author, intake_request):
     created = client.post("/reports", json=intake_request).json()
-    monkeypatch.setitem(app.dependency_overrides, current_user, lambda: SOMEONE_ELSE)
+    switch_author()
     assert client.get("/reports").json() == []
     unknown, theirs = client.get("/reports/rep_000000"), client.get(f"/reports/{created['id']}")
     assert theirs.status_code == 404

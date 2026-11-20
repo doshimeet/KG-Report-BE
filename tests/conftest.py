@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 import re
@@ -6,21 +7,25 @@ from pathlib import Path
 
 # Set before the app is imported. No .env.test exists, so tests never read a local settings file.
 os.environ.update(APP_ENV="test", AUTH_MODE="dev", CORS_ORIGINS='["http://localhost:3000"]',
-                  DATABASE_URL=f"sqlite:///{tempfile.mkdtemp()}/test.db")
+                  DATABASE_URL=f"sqlite:///{tempfile.mkdtemp()}/test.db", QUEUE_CONNECTION="memory")
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import db
+from app import db, queue, worker
+from app.auth import current_user
 from app.main import API, app
+from app.schemas import User
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "docs" / "frontend-handoff" / "examples"
 
 
 @pytest.fixture(autouse=True)
-def empty_database():
+def fresh_start():
+    """Every test starts with an empty database and an empty queue."""
     db.Base.metadata.drop_all(db.engine)
     db.Base.metadata.create_all(db.engine)
+    queue.pending.clear()
 
 
 @pytest.fixture
@@ -56,3 +61,25 @@ def stable():
             return "<varies>"
         return value
     return replace
+
+
+@pytest.fixture
+def intake_request(example):
+    """The Kenya request from the contract. A test changes its own copy."""
+    return copy.deepcopy(example("create-report-request"))
+
+
+@pytest.fixture
+def switch_author(monkeypatch):
+    """Call it, and every later request comes from another author."""
+    other = User(id="usr_other", name="Other Author", email="other.author@example.org", roles=["author"])
+    return lambda: monkeypatch.setitem(app.dependency_overrides, current_user, lambda: other)
+
+
+@pytest.fixture
+def run_jobs():
+    """Call it to do what the worker does: run every job that waits in the queue."""
+    def run():
+        while queue.pending:
+            worker.run(queue.pending.popleft())
+    return run

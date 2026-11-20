@@ -3,15 +3,18 @@ from pydantic import ValidationError
 
 from app.settings import load
 
-LAPTOP = 'AUTH_MODE=dev\nCORS_ORIGINS=["http://localhost:3000"]\nDATABASE_URL=sqlite:///atlas.db\n'
-AZURE = 'AUTH_MODE=entra\nCORS_ORIGINS=["https://studio.example"]\nDATABASE_URL=mssql+mssqlpython://sql.example/atlas\n'
+LAPTOP = ('AUTH_MODE=dev\nCORS_ORIGINS=["http://localhost:3000"]\nDATABASE_URL=sqlite:///atlas.db\n'
+          'QUEUE_CONNECTION=Endpoint=sb://localhost:5673;SharedAccessKeyName=name;SharedAccessKey=key\n')
+AZURE = ('AUTH_MODE=entra\nCORS_ORIGINS=["https://studio.example"]\n'
+         'DATABASE_URL=mssql+mssqlpython://sql.example/atlas\n'
+         'QUEUE_CONNECTION=Endpoint=sb://atlas.servicebus.example;SharedAccessKeyName=name;SharedAccessKey=key\n')
 
 
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
     """An empty working folder, with none of the settings in the environment."""
     monkeypatch.chdir(tmp_path)
-    for name in ("APP_ENV", "AUTH_MODE", "CORS_ORIGINS", "DATABASE_URL"):
+    for name in ("APP_ENV", "AUTH_MODE", "CORS_ORIGINS", "DATABASE_URL", "QUEUE_CONNECTION"):
         monkeypatch.delenv(name, raising=False)
     return tmp_path
 
@@ -23,6 +26,7 @@ def test_app_env_picks_the_settings_file(folder, monkeypatch):
     monkeypatch.setenv("APP_ENV", "azure")
     assert (load().auth_mode, load().cors_origins) == ("entra", ["https://studio.example"])
     assert load().database_url == "mssql+mssqlpython://sql.example/atlas"
+    assert load().queue_connection.startswith("Endpoint=sb://atlas.servicebus.example;")
 
 
 def test_an_environment_variable_wins_over_the_file(folder, monkeypatch):
@@ -37,8 +41,9 @@ def test_settings_without_a_sign_in_mode_are_refused(folder):
         load()
 
 
-def test_settings_without_a_database_address_are_refused(folder):
-    (folder / ".env.local").write_text(LAPTOP.replace("DATABASE_URL=sqlite:///atlas.db\n", ""))
+@pytest.mark.parametrize("name", ["DATABASE_URL", "QUEUE_CONNECTION"])
+def test_settings_without_an_address_are_refused(folder, name):
+    (folder / ".env.local").write_text("".join(line for line in LAPTOP.splitlines(True) if not line.startswith(name)))
     with pytest.raises(ValidationError):
         load()
 

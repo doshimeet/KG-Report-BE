@@ -99,6 +99,38 @@ class VersionRef(Model):
     event: str
 
 
+class IndicatorPlan(IndicatorRef):
+    name: str
+
+
+class WidgetPlan(Model):
+    indicator: IndicatorPlan
+    economies: list[str]
+    period: Period
+
+
+class Widget(Model):
+    id: str
+    type: Literal["kpi", "narrative", "chart", "table"]
+    title: str
+    state: Literal["planned", "generating", "failed", "draft", "finalised", "hidden"]
+    width: Literal["full", "half", "third"]
+    row_version: int
+    schema_version: int
+    source_line: str | None = None
+    verified: Verified | None = None
+    failure: dict | None = None
+    plan: WidgetPlan | None = None
+    content: dict | None = None
+
+
+class Page(Model):
+    id: str
+    title: str
+    columns: int
+    widgets: list[Widget]
+
+
 class ReportSummary(Model):
     id: str
     title: str
@@ -118,5 +150,56 @@ class Report(Model):
     intake: Intake
     verified: Verified | None = None
     current_version: VersionRef | None = None
-    pages: list = []
+    pages: list[Page] = []
     claims: dict = {}
+
+
+class Sent(BaseModel):
+    """A request that sends a whole object back. Only the fields named here are read."""
+    model_config = ConfigDict(extra="ignore")
+
+
+class WidgetRef(Sent):
+    id: str
+
+
+class PageRef(Sent):
+    id: str
+    widgets: list[WidgetRef] = Field(max_length=200)
+
+
+class OutlineEdit(Sent):
+    row_version: int
+    pages: list[PageRef] = Field(max_length=50)
+
+
+class JobAccepted(Model):
+    job_id: str
+
+
+class Progress(Model):
+    done: int
+    total: int
+
+
+class JobWidget(Model):
+    widget_id: str
+    state: str
+    stage: str | None
+
+
+class JobError(Model):
+    code: str
+    message: str
+
+
+class Job(Model):
+    id: str
+    kind: Literal["plan", "generate"]
+    status: Literal["queued", "running", "succeeded", "failed", "cancelled"]
+    report_id: str
+    progress: Progress
+    widgets: list[JobWidget] = []
+    error: JobError | None = None
+    created_at: Timestamp
+    updated_at: Timestamp
