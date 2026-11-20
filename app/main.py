@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from app import db
-from app.api import config
+from app.api import config, reports
 from app.auth import current_user
 from app.errors import Problem, invalid
 from app.settings import settings
@@ -21,7 +21,8 @@ log = logging.getLogger(__name__)
 
 app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
               redoc_url=None)
-app.include_router(config.router, prefix=API, dependencies=[Depends(current_user)])
+for group in (config, reports):
+    app.include_router(group.router, prefix=API, dependencies=[Depends(current_user)])
 
 # Enough while no deployed database holds data. After that, schema changes go through migrations.
 db.Base.metadata.create_all(db.engine)
