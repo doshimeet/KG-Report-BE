@@ -37,6 +37,8 @@ A job that failed carries `error` with a `code` and a `message`, and the report 
 
 `PUT /reports/{id}/outline` reads `row_version` and the IDs of the pages and widgets. Every other field is ignored. It answers `422` for a widget that is not in the report or is sent twice, and when no widget is left.
 
+In a claim, `value` is the text Data360 sent and is never a number. `fingerprint` is the SHA-256 of the row as Data360 sent it, 64 hex digits, and the screens show the first eight. `methodology` and `license` come from the description of the indicator at Data360 and can be null.
+
 ## 1. First build
 
 | Method | Path | Purpose | Request | Response |

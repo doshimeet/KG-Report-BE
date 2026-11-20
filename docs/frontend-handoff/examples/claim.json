@@ -30,9 +30,9 @@
     "source_row_id": "dbcc27e9"
   },
   "retrieved_at": "2026-11-16T16:07:17Z",
-  "fingerprint": "sha256:5b1f0c7e",
+  "fingerprint": "sha256:3ab706be4607a3c1a06352ed1fae7e92e7ed2b6bd73e2cef1cf52df36e4ac797",
   "evidence_url": "https://data360api.worldbank.org/data360/data?DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_NY_GDP_PCAP_KD&REF_AREA=KEN&timePeriodFrom=2019&timePeriodTo=2023&top=1000",
-  "methodology": "GDP per capita is gross domestic product divided by midyear population. Data are in constant 2015 U.S. dollars.",
+  "methodology": "National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/ Per capita estimates are divided by the total population.",
   "license": "CC BY-4.0",
   "verdict": {
     "status": "verified",

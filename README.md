@@ -52,6 +52,7 @@ uv run pytest
 | `app/worker.py` | Takes jobs off the queue and runs them. |
 | `app/plan.py` | The plan job: proposes the pages and widgets of a report. |
 | `app/data360.py` | The only module that talks to Data360. For now it answers from `data360-replies/`. |
+| `app/claims.py` | Turns a Data360 row into a claim: the value with its indicator, economy, period, unit and source. |
 | `app/api/` | One module per group of endpoints. |
 | `config/` | Report types and persona presets. A file that fails validation stops the app at start. |
 | `data360-replies/` | Replies saved from the public Data360 endpoint, one file per call. |

@@ -1,0 +1,38 @@
+"""Claims: one value with what is needed to say where it came from."""
+import hashlib
+import json
+
+from app import db
+
+SOURCE = {"id": "data360", "name": "Data360, public MCP endpoint", "version": None}
+# The columns of a Data360 row that have a field of their own in a claim.
+FIELDS = {"OBS_VALUE", "OBS_STATUS", "UNIT_MULT", "UNIT_MEASURE", "UNIT_MEASURE_NAME", "REF_AREA", "REF_AREA_NAME",
+          "TIME_PERIOD", "claim_id", "retrieved_at"}
+
+
+def from_row(row: dict, indicator: dict, link: str) -> dict:
+    """One Data360 row as a claim. indicator is its metadata, link the address that returns the same rows."""
+    sent = {column: value for column, value in row.items() if column != "retrieved_at"}
+    licences = indicator.get("license") or []
+    return {
+        "id": db.new_id("clm"),
+        "origin": "platform_from_source",
+        "kind": "observed",
+        "value": row["OBS_VALUE"],
+        "unit": {"code": row["UNIT_MEASURE"], "name": row["UNIT_MEASURE_NAME"]},
+        "multiplier": row["UNIT_MULT"],
+        "observation_status": row.get("OBS_STATUS"),
+        "indicator": {"id": indicator["idno"], "name": indicator["name"]},
+        "database": {"id": indicator["database_id"], "name": indicator["database_name"]},
+        "economy": {"code": row["REF_AREA"], "name": row["REF_AREA_NAME"]},
+        "period": row["TIME_PERIOD"],
+        # A row split by sex, age and so on keeps those columns here, so two such rows never look the same.
+        "disaggregations": {column: value for column, value in row.items() if column not in FIELDS},
+        "source": SOURCE | {"source_row_id": row["claim_id"]},
+        "retrieved_at": row["retrieved_at"],
+        # Of the row as Data360 sent it. It changes when the source revises the value, and not when the row is fetched again.
+        "fingerprint": "sha256:" + hashlib.sha256(json.dumps(sent, sort_keys=True).encode()).hexdigest(),
+        "evidence_url": link,
+        "methodology": indicator.get("methodology"),
+        "license": ", ".join(licence["name"] for licence in licences) or None,
+    }
