@@ -19,3 +19,32 @@ def test_a_call_with_no_saved_reply_is_an_error():
     with pytest.raises(data360.Data360Error) as error:
         data360.indicator("WB_WDI", "WB_WDI_SP_POP_TOTL")
     assert error.value.code == "no-saved-reply"
+
+
+KENYA = ("WB_WDI", "WB_WDI_NY_GDP_PCAP_KD", ["KEN"], 2019, 2023)
+
+
+def test_the_rows_come_from_the_saved_reply_oldest_first():
+    rows = data360.rows(*KENYA)
+    assert [(row["TIME_PERIOD"], row["OBS_VALUE"]) for row in rows] == [
+        ("2019", "1645.709618"), ("2020", "1609.334141"), ("2021", "1698.895783"),
+        ("2022", "1747.531988"), ("2023", "1811.216518")]
+    assert {row["retrieved_at"] for row in rows} == {"2026-11-16T16:07:17Z"}
+
+
+@pytest.mark.parametrize("fields, code", [
+    ({"error": "No metadata found for indicator ID 'WB_WDI_NOT_A_REAL_CODE'"}, "no-data"),
+    ({}, "no-data"),
+    ({"data": [{"REF_AREA": "KEN", "TIME_PERIOD": "2023", "OBS_VALUE": "1811.216518"}], "has_more": True}, "too-many-rows"),
+], ids=["data360 reports an error", "no rows", "the reply is cut off"])
+def test_a_reply_that_cannot_be_used_is_an_error(monkeypatch, fields, code):
+    # the three shapes are the ones Data360 sent for an unknown indicator, an empty answer and a page of a longer one
+    reply = {"data": [], "has_more": False, "error": None} | fields
+    monkeypatch.setattr(data360, "load", lambda tool, arguments: {"saved_at": "2026-11-16T16:07:17Z", "reply": reply})
+    with pytest.raises(data360.Data360Error) as error:
+        data360.rows(*KENYA)
+    assert error.value.code == code
+
+
+def test_several_economies_are_asked_for_in_one_call():
+    assert data360.asked("WB_WDI", "WB_WDI_NY_GDP_PCAP_KD", ["KEN", "USA"], 2019, 2023)["country_code"] == "KEN;USA"

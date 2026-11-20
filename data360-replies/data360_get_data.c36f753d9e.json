@@ -1,0 +1,83 @@
+{
+  "tool": "data360_get_data",
+  "arguments": {
+    "database_id": "WB_WDI",
+    "indicator_id": "WB_WDI_NY_GDP_PCAP_KD",
+    "country_code": "KEN",
+    "start_year": 2019,
+    "end_year": 2023
+  },
+  "saved_at": "2026-11-16T16:07:17Z",
+  "reply": {
+    "count": 5,
+    "total_count": null,
+    "offset": 0,
+    "has_more": false,
+    "next_offset": null,
+    "data": [
+      {
+        "OBS_VALUE": "1811.216518",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2023",
+        "UNIT_MEASURE": "USD_K_2015",
+        "claim_id": "dbcc27e9",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "US dollars, 2015 constant prices"
+      },
+      {
+        "OBS_VALUE": "1747.531988",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2022",
+        "UNIT_MEASURE": "USD_K_2015",
+        "claim_id": "05feb8ec",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "US dollars, 2015 constant prices"
+      },
+      {
+        "OBS_VALUE": "1698.895783",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2021",
+        "UNIT_MEASURE": "USD_K_2015",
+        "claim_id": "e624c740",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "US dollars, 2015 constant prices"
+      },
+      {
+        "OBS_VALUE": "1609.334141",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2020",
+        "UNIT_MEASURE": "USD_K_2015",
+        "claim_id": "ba352d70",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "US dollars, 2015 constant prices"
+      },
+      {
+        "OBS_VALUE": "1645.709618",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2019",
+        "UNIT_MEASURE": "USD_K_2015",
+        "claim_id": "25f34b5e",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "US dollars, 2015 constant prices"
+      }
+    ],
+    "metadata": {
+      "idno": "WB_WDI_NY_GDP_PCAP_KD",
+      "name": "GDP per capita (constant 2015 US$)",
+      "database_id": "WB_WDI",
+      "database_name": "World Development Indicators (WDI)",
+      "measurement_unit": "constant 2015 US$",
+      "periodicity": "Annual",
+      "definition_short": null
+    },
+    "error": null,
+    "failed_validation": [
+      "ref_area_filter=member_economies_only applies only when REF_AREA is unpinned (omit country_code and do not set REF_AREA to specific codes); filter was not applied."
+    ]
+  }
+}
