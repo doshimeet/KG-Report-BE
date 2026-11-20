@@ -1,0 +1,15 @@
+{
+ "tool": "data360_get_metadata",
+ "arguments": {
+  "database_id": "WB_WDI",
+  "indicator_id": "WB_WDI_NOT_A_REAL_CODE",
+  "fetch_disaggregation": false
+ },
+ "saved_at": "2026-11-20T21:17:26Z",
+ "reply": {
+  "indicator_metadata": null,
+  "disaggregation_options": [],
+  "error": "No metadata found for indicator ID 'WB_WDI_NOT_A_REAL_CODE'",
+  "stale": false
+ }
+}

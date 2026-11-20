@@ -20,3 +20,10 @@ def invalid(errors: list[dict]) -> Problem:
     count = COUNT[n - 1] if n <= len(COUNT) else str(n)
     detail = f"{count} field needs a change." if n == 1 else f"{count} fields need a change."
     return Problem(422, "validation", "The request is not valid", detail, errors=errors)
+
+
+class Failure(Exception):
+    """Something a job cannot get past. The worker stores the code and the message on the job."""
+
+    def __init__(self, code: str, message: str):
+        self.code, self.message = code, message
