@@ -16,6 +16,17 @@ The API is at `http://localhost:8000/api/v1`. The interactive docs at `http://lo
 
 Reports are stored in `atlas.db` in this folder. Delete the file to start empty.
 
+## Laptop stack
+
+The queue and the file store run in Docker, in [Floci AZ](https://floci.io/az/), an emulator of Azure services.
+
+```
+docker compose up -d
+curl http://localhost:4577/_floci/health
+```
+
+Port 4577 is the file store and port 5673 is the queue. `queues.json` lists the queues that exist. Floci AZ starts a second container for the queue, which is why it is given the Docker socket. Messages and files are kept in memory and are gone after a restart.
+
 ## Test
 
 ```

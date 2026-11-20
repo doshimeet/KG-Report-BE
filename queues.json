@@ -1,0 +1,21 @@
+{
+  "UserConfig": {
+    "Namespaces": [
+      {
+        "Name": "default",
+        "Queues": [
+          {
+            "Name": "jobs",
+            "Properties": {
+              "LockDuration": "PT1M",
+              "MaxDeliveryCount": 3
+            }
+          }
+        ]
+      }
+    ],
+    "Logging": {
+      "Type": "File"
+    }
+  }
+}

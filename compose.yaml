@@ -1,0 +1,11 @@
+services:
+  floci-az:
+    image: floci/floci-az:0.17.0
+    ports:
+      - "4577:4577"
+    environment:
+      FLOCI_AZ_SERVICES_SERVICE_BUS_ENABLED: "true"
+      FLOCI_AZ_SERVICES_SERVICE_BUS_MOCKED: "false"
+    volumes:
+      - ./queues.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
+      - /var/run/docker.sock:/var/run/docker.sock
