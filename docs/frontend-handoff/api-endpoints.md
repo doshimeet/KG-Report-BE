@@ -29,6 +29,13 @@ The example files are in `examples/`. Back-end tests will check responses agains
 | Widget `type` | `kpi`, `narrative`, `chart`, `table` |
 | Widget `width` | `full`, `half`, `third` |
 | Job `status` | `queued`, `running`, `succeeded`, `failed`, `cancelled` |
+| Job `kind` | `plan`, `generate` |
+
+A job that failed carries `error` with a `code` and a `message`, and the report goes back to the status it had before. Otherwise `error` is null.
+
+`POST /reports/{id}/outline` answers `409` while a job runs on the report, and `503` when the job queue does not answer.
+
+`PUT /reports/{id}/outline` reads `row_version` and the IDs of the pages and widgets. Every other field is ignored. It answers `422` for a widget that is not in the report or is sent twice, and when no widget is left.
 
 ## 1. First build
 

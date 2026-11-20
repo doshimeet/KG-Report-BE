@@ -4,13 +4,17 @@ FastAPI service behind Atlas Studio. It builds reports from World Bank Data360 d
 
 ## Run
 
-Needs [uv](https://docs.astral.sh/uv/). uv installs Python 3.13 if it is missing.
+Needs [uv](https://docs.astral.sh/uv/) and Docker. uv installs Python 3.13 if it is missing.
 
 ```
 uv sync
 cp .env.example .env.local
+docker compose up -d
 uv run uvicorn app.main:app --reload --port 8000
+uv run python -m app.worker
 ```
+
+The last two lines each need a terminal of their own. The first is the API. The second is the worker, which runs the jobs the API puts on the queue. A job started while no worker runs waits in the queue.
 
 The API is at `http://localhost:8000/api/v1`. The interactive docs at `http://localhost:8000/api/v1/docs` list the endpoints built so far.
 
@@ -18,10 +22,9 @@ Reports are stored in `atlas.db` in this folder. Delete the file to start empty.
 
 ## Laptop stack
 
-The queue and the file store run in Docker, in [Floci AZ](https://floci.io/az/), an emulator of Azure services.
+The queue and the file store run in Docker, in [Floci AZ](https://floci.io/az/), an emulator of Azure services. `docker compose up -d` starts it and this shows whether it is up:
 
 ```
-docker compose up -d
 curl http://localhost:4577/_floci/health
 ```
 
@@ -45,8 +48,14 @@ uv run pytest
 | `app/schemas.py` | The payload models. |
 | `app/catalog.py` | Loads `config/` at start. |
 | `app/db.py` | The database: the engine, a session per request and the tables. |
+| `app/queue.py` | Puts a job on the queue. |
+| `app/worker.py` | Takes jobs off the queue and runs them. |
+| `app/plan.py` | The plan job: proposes the pages and widgets of a report. |
+| `app/data360.py` | The only module that talks to Data360. For now it answers from `data360-replies/`. |
 | `app/api/` | One module per group of endpoints. |
 | `config/` | Report types and persona presets. A file that fails validation stops the app at start. |
+| `data360-replies/` | Replies saved from the public Data360 endpoint, one file per call. |
+| `compose.yaml`, `queues.json` | The laptop stack and the queues it has. |
 | `tests/` | Tests. They compare replies with the example payloads. |
 | `docs/frontend-handoff/` | The API contract: endpoint list, example payloads and screens. |
 
@@ -55,3 +64,5 @@ uv run pytest
 `APP_ENV` picks the settings file: `.env.local` on a laptop, which is the default, and `.env.azure` in Azure. An environment variable overrides the file. `.env.example` lists every setting. None has a default in code, so a missing or misspelled one stops the app at start.
 
 `DATABASE_URL` is an SQLAlchemy address. On a laptop it points at a SQLite file. In Azure it points at Azure SQL Database.
+
+`QUEUE_CONNECTION` is a Service Bus connection string. On a laptop it points at Floci AZ. In Azure it points at the Service Bus namespace.

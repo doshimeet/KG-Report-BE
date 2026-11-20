@@ -6,20 +6,23 @@ uv run pytest -k reports    # by name
 uv run pytest -x -q         # stop at the first failure
 ```
 
-No running service, no `.env` file and no network are needed. The database is a SQLite file in a temporary folder.
+No running service, no `.env` file and no network are needed. The database is a SQLite file in a temporary folder, the queue is a list in memory and Data360 answers from `data360-replies/`.
+
+The tests in `tests/stack/` are the exception. They need the laptop stack (`docker compose up -d`) and are skipped when it is not running.
 
 ## How it fits together
 
 - `conftest.py` has the fixtures. `client` calls the API in-process, with `/api/v1` as its base path. `example("me")` loads `docs/frontend-handoff/examples/me.json`.
-- Every test starts with an empty database.
+- Every test starts with an empty database and an empty queue.
+- `intake_request` is the Kenya request from the contract, as a copy a test can change.
 - The example files are the contract. A test compares a reply with the example file, never with a copy of it.
 - IDs, timestamps and correlation IDs differ on every run. `stable(payload)` replaces them, so compare `stable(reply.json())` with `stable(example(...))`. A time in another format than the contract's is not replaced, so it still fails the comparison.
 - `row_version` depends on how many writes came before. Set it in the expected payload.
 - A test that needs known times uses the `clock` fixture in `test_reports.py`.
-- One file per group of endpoints: `test_reports.py`, `test_jobs.py`, `test_widgets.py`, `test_claims.py`, `test_lookup.py`.
+- One file per group of endpoints: `test_reports.py`, `test_outline.py`, `test_widgets.py`, `test_claims.py`, `test_lookup.py`.
 - A test name says what must hold: `test_stale_edit_answers_409`.
-- A second caller is set up by overriding `current_user` through `app.dependency_overrides`. `test_errors.py` shows how.
-- Jobs run inline in tests. When the POST that starts a job returns, the job has ended.
+- `switch_author()` makes every later request come from another author.
+- A job waits until the test calls `run_jobs()`, which does what the worker does. Before the call the job is `queued`, after it the job is `succeeded` or `failed`.
 
 ## Tests come before the endpoint
 
@@ -33,6 +36,16 @@ def test_create_report_answers_201(client, example):
 
 `xfail_strict` is on. A marked test keeps the run green while the endpoint is missing, and turns the run red once the endpoint works. The mark comes off in the commit that builds the endpoint.
 
+## Where to start
+
+Three pieces of work that need nothing that is not built yet. Each has its own file, so it does not collide with the tests written alongside the code.
+
+1. `tests/stack/`: what the code relies on from the queue and the file store. `test_queue.py` shows the pattern. To add: a message given back is delivered again, a message is in the dead-letter queue after three deliveries, two workers never get the same message, and a file written to the store reads back the same. The same tests run against Azure later, unchanged.
+2. `tests/test_limits.py`: requests at the edges. A request text of 2,000 and of 2,001 characters, 50 and 51 economies, a year sent as text, a year far in the past or the future, an economy code in lower case, the same economy twice. Where a reply looks wrong, keep the test, mark it `xfail` and give the reason.
+3. `tests/test_together.py`: two requests at the same moment, from two threads. Two starts of the plan job on one report: one answers 202, the other 409, and one job exists. Two saves of the outline with the same `row_version`: one answers 200, the other 409.
+
+After that come the tables under "To cover", in the order of the build: generate and jobs, hand edits, claims, lookups.
+
 ## Covered
 
 | File | What it checks |
@@ -40,6 +53,9 @@ def test_create_report_answers_201(client, example):
 | `test_config.py` | `GET /me`, `/config/report-types` and `/config/personas` equal their example files. A config file with a field outside its model is refused. |
 | `test_errors.py` | Problem details on 404 and on a crash, the crash in the log under its correlation ID, CORS for the front-end origin, and 401 on every operation when sign-in is not in `dev` mode. |
 | `test_settings.py` | `APP_ENV` picks the settings file. A missing sign-in mode, an unknown one, a missing database address or a misspelled name in the file stops the start. |
+| `test_outline.py` | `POST` and `PUT /reports/{id}/outline` and `GET /jobs/{id}`: the outline against `report-outline.json`, the job from `queued` to `succeeded`, a second start while a job waits, a message delivered twice, a plan that fails, a queue that is down, the saved order, a removed widget, each 422 case, a stale `row_version`, two writers on one report. |
+| `test_data360.py` | The connector: an indicator from a saved reply, an indicator Data360 does not have, a call with no saved reply. |
+| `stack/test_queue.py` | A job goes from the API through the Floci AZ queue to the worker. |
 | `test_reports.py` | `POST /reports`, `GET /reports` and `GET /reports/{id}`: the created report against `report-outline.json`, the default title, each 422 case with the field it names, the list and its order, 404 for an unknown report and for another author's. |
 
 ## To cover
@@ -53,18 +69,6 @@ Expected results come from `docs/frontend-handoff/api-endpoints.md` and the exam
 | Any error | `application/problem+json` with `type`, `title`, `status`, `detail` and `correlation_id` |
 | An ID that does not exist | 404 |
 | An object that belongs to another user | 404, the same as an unknown ID |
-
-### POST and PUT /reports/{id}/outline
-
-| Case | Expected |
-|---|---|
-| POST on a new report | 202 with a `job_id`. The job ends `succeeded` and the report reads like `report-outline.json`: one page, four widgets in state `planned`, `content` null |
-| POST while a job runs on the report | 409 |
-| PUT with the widgets in another order | 200. Later reads keep that order |
-| PUT with one widget left out | 200. The widget is gone from later reads |
-| PUT with a widget ID that is not in the report | 422 |
-| PUT with a stale `row_version` | 409 |
-| PUT when the status is not `outline` | 409 |
 
 ### POST /reports/{id}/generate and GET /jobs/{id}
 
