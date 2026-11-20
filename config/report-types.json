@@ -1,0 +1,22 @@
+[
+  {
+    "id": "country_profile",
+    "name": "Country profile",
+    "enabled": true
+  },
+  {
+    "id": "comparative_analysis",
+    "name": "Comparative analysis",
+    "enabled": false
+  },
+  {
+    "id": "thematic_brief",
+    "name": "Thematic brief",
+    "enabled": false
+  },
+  {
+    "id": "scratch",
+    "name": "Start from scratch",
+    "enabled": false
+  }
+]

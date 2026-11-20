@@ -1,0 +1,122 @@
+"""The payload models: the API contract in code."""
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints, field_validator
+from pydantic_core import PydanticCustomError
+
+Timestamp = Annotated[datetime, PlainSerializer(lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"), return_type=str)]
+ReportStatus = Literal["intake", "planning", "outline", "generating", "draft", "finalised"]
+
+
+class Model(BaseModel):
+    """A field that is not in the contract is an error, in a request and in a config file."""
+    model_config = ConfigDict(extra="forbid")
+
+
+class User(Model):
+    id: str
+    name: str
+    email: str
+    roles: list[str]
+
+
+class ReportType(Model):
+    id: str
+    name: str
+    enabled: bool
+
+
+class Persona(Model):
+    id: str
+    version: int
+    name: str
+    audience: str
+    tone: str
+    length: str
+    outline: list[str]
+
+
+class PersonaRef(Model):
+    id: str
+    version: int
+
+
+class IndicatorRef(Model):
+    database: str
+    id: str
+
+
+class Period(Model):
+    from_: int = Field(alias="from")
+    to: int
+
+    @field_validator("to")
+    @classmethod
+    def not_before_the_first_year(cls, to, info):
+        if "from_" in info.data and to < info.data["from_"]:
+            raise PydanticCustomError("period_order", "The last year cannot be before the first year.")
+        return to
+
+
+class Intake(Model):
+    request: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+    report_type: str
+    persona: PersonaRef
+    audience: str
+    tone: str
+    length: str
+    economies: list[str] = Field(max_length=50)
+    indicators: list[IndicatorRef] = Field(max_length=50)
+    period: Period
+
+    @field_validator("economies")
+    @classmethod
+    def at_least_one_economy(cls, economies):
+        if not economies:
+            raise PydanticCustomError("no_economy", "Pick at least one economy.")
+        return economies
+
+
+class CreateReport(Model):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] | None = None
+    intake: Intake
+
+
+class Owner(Model):
+    id: str
+    name: str
+
+
+class Verified(Model):
+    n: int
+    m: int
+
+
+class VersionRef(Model):
+    id: str
+    number: int
+    event: str
+
+
+class ReportSummary(Model):
+    id: str
+    title: str
+    status: ReportStatus
+    updated_at: Timestamp
+    verified: Verified | None = None
+
+
+class Report(Model):
+    id: str
+    title: str
+    status: ReportStatus
+    row_version: int
+    created_at: Timestamp
+    updated_at: Timestamp
+    owner: Owner
+    intake: Intake
+    verified: Verified | None = None
+    current_version: VersionRef | None = None
+    pages: list = []
+    claims: dict = {}

@@ -1,0 +1,55 @@
+import pytest
+from pydantic import ValidationError
+
+from app.settings import load
+
+LAPTOP = 'AUTH_MODE=dev\nCORS_ORIGINS=["http://localhost:3000"]\nDATABASE_URL=sqlite:///atlas.db\n'
+AZURE = 'AUTH_MODE=entra\nCORS_ORIGINS=["https://studio.example"]\nDATABASE_URL=mssql+mssqlpython://sql.example/atlas\n'
+
+
+@pytest.fixture
+def folder(tmp_path, monkeypatch):
+    """An empty working folder, with none of the settings in the environment."""
+    monkeypatch.chdir(tmp_path)
+    for name in ("APP_ENV", "AUTH_MODE", "CORS_ORIGINS", "DATABASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+    return tmp_path
+
+
+def test_app_env_picks_the_settings_file(folder, monkeypatch):
+    (folder / ".env.local").write_text(LAPTOP)
+    (folder / ".env.azure").write_text(AZURE)
+    assert (load().auth_mode, load().database_url) == ("dev", "sqlite:///atlas.db")
+    monkeypatch.setenv("APP_ENV", "azure")
+    assert (load().auth_mode, load().cors_origins) == ("entra", ["https://studio.example"])
+    assert load().database_url == "mssql+mssqlpython://sql.example/atlas"
+
+
+def test_an_environment_variable_wins_over_the_file(folder, monkeypatch):
+    (folder / ".env.local").write_text(LAPTOP)
+    monkeypatch.setenv("CORS_ORIGINS", '["https://from-the-environment.example"]')
+    assert load().cors_origins == ["https://from-the-environment.example"]
+
+
+def test_settings_without_a_sign_in_mode_are_refused(folder):
+    (folder / ".env.local").write_text(LAPTOP.replace("AUTH_MODE=dev\n", ""))
+    with pytest.raises(ValidationError):
+        load()
+
+
+def test_settings_without_a_database_address_are_refused(folder):
+    (folder / ".env.local").write_text(LAPTOP.replace("DATABASE_URL=sqlite:///atlas.db\n", ""))
+    with pytest.raises(ValidationError):
+        load()
+
+
+def test_an_unknown_sign_in_mode_is_refused(folder):
+    (folder / ".env.local").write_text(LAPTOP.replace("dev", "off"))
+    with pytest.raises(ValidationError):
+        load()
+
+
+def test_a_misspelled_name_in_the_settings_file_is_refused(folder):
+    (folder / ".env.local").write_text(LAPTOP + "AUTH_MOD=entra\n")
+    with pytest.raises(ValidationError):
+        load()

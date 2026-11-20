@@ -1,0 +1,20 @@
+"""The only module that reads the environment."""
+import os
+from typing import Literal
+
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    # No defaults: a setting that is missing or misspelled stops the app at start.
+    auth_mode: Literal["dev", "entra"]
+    cors_origins: list[str]
+    database_url: str
+
+
+def load() -> Settings:
+    # APP_ENV picks the file: .env.local on a laptop, .env.azure in Azure. An environment variable wins over the file.
+    return Settings(_env_file=f".env.{os.getenv('APP_ENV', 'local')}")
+
+
+settings = load()

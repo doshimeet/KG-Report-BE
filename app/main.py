@@ -1,0 +1,77 @@
+"""The FastAPI app: routes, CORS, a correlation ID on every request, and errors as problem details."""
+import logging
+import secrets
+from http import HTTPStatus
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
+
+from app import db
+from app.api import config
+from app.auth import current_user
+from app.errors import Problem, invalid
+from app.settings import settings
+
+API = "/api/v1"
+PROBLEM_TYPES = "https://atlas.example/problems/"
+log = logging.getLogger(__name__)
+
+app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
+              redoc_url=None)
+app.include_router(config.router, prefix=API, dependencies=[Depends(current_user)])
+
+# Enough while no deployed database holds data. After that, schema changes go through migrations.
+db.Base.metadata.create_all(db.engine)
+
+
+@app.get(f"{API}/health", include_in_schema=False)
+def health():
+    return {"status": "ok"}
+
+
+def problem(request: Request, status: int, title: str, detail: str, kind: str | None = None, headers=None, **extra):
+    body = {"type": PROBLEM_TYPES + kind if kind else "about:blank", "title": title, "status": status, "detail": detail,
+            "correlation_id": request.state.correlation_id, **extra}
+    return JSONResponse(body, status, headers, media_type="application/problem+json")
+
+
+@app.exception_handler(Problem)
+async def on_problem(request: Request, exc: Problem):
+    headers = {"WWW-Authenticate": "Bearer"} if exc.status == 401 else None
+    return problem(request, exc.status, exc.title, exc.detail, exc.kind, headers, **exc.extra)
+
+
+@app.exception_handler(RequestValidationError)
+async def on_invalid_request(request: Request, exc: RequestValidationError):
+    def field(error):
+        # A location starts with where the value came from (body, query or path). The rest is the path to the field.
+        return "body" if error["type"] == "json_invalid" else ".".join(map(str, error["loc"][1:]))
+
+    return await on_problem(request, invalid([{"field": field(e), "message": e["msg"]} for e in exc.errors()]))
+
+
+@app.exception_handler(HTTPException)
+async def on_http_error(request: Request, exc: HTTPException):
+    return problem(request, exc.status_code, HTTPStatus(exc.status_code).phrase, str(exc.detail), headers=exc.headers)
+
+
+@app.middleware("http")
+async def correlation_id(request: Request, call_next):
+    request.state.correlation_id = secrets.token_hex(6)
+    try:
+        response = await call_next(request)
+    except Exception:
+        # Caught here, inside the CORS layer, so the browser lets the front end read the reply.
+        log.exception("unhandled error, correlation_id=%s", request.state.correlation_id)
+        response = problem(request, 500, "Internal Server Error",
+                           "The request failed. The correlation ID identifies it in the logs.")
+    response.headers["X-Correlation-ID"] = request.state.correlation_id
+    return response
+
+
+# Added last, so it wraps everything above and error replies carry the CORS headers too.
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"],
+                   expose_headers=["X-Correlation-ID"])
