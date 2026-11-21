@@ -1,0 +1,20 @@
+{
+  "title": "Overview",
+  "columns": 2,
+  "widgets": [
+    {
+      "id": "wid_kpi",
+      "width": "third"
+    },
+    {
+      "id": "wid_chart",
+      "width": "full"
+    },
+    {
+      "id": "wid_text"
+    },
+    {
+      "id": "wid_table"
+    }
+  ]
+}

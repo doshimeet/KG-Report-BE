@@ -87,6 +87,8 @@ Every call to the AI model is written to a ledger with the person, the report, t
 
 `GET /jobs/{id}/events` gives the same progress as a stream of server-sent events. Each event is named `job` and its data is the job exactly as `GET /jobs/{id}` returns it. One is sent when the stream opens and one each time the job changes. The stream ends after the event in which the job is `succeeded`, `failed` or `cancelled`. A comment line keeps a quiet stream open, and a stream closes by itself after ten minutes, after which the browser opens a new one and gets the current state first. `GET /jobs/{id}` stays as the fallback.
 
+Pages are laid out in an outline or a draft. `POST /reports/{id}/pages` takes `{"title", "columns"}`, both optional, and adds an empty page after the last one: `201` and the page. `PATCH /pages/{id}/layout` takes any of `title`, `columns` (1 to 3) and `widgets`, and returns the page: `layout-request.json`. `widgets` is the whole page in its new order, as `{"id", "width"}` with `width` optional. A widget of another page of the same report moves to this page. Leaving out a widget of the page answers `422`, so nothing is deleted by a layout save. A layout save changes no widget's content, `row_version` or count, and makes no version. A page with nothing on show is left out of the PDF.
+
 ## 2. Next
 
 | Method | Path | Purpose | Request | Response |
@@ -116,9 +118,9 @@ wording, and no request or response is designed yet. `{kind}` is `reports` in Ph
 | Intake and assistant | `POST` | `/{kind}/{id}/intake/validate` | Check an intake |
 | Intake and assistant | `POST` | `/{kind}/{id}/assistant/messages` | Send a message to the assistant: the clarification round, and edits aimed at one widget |
 | Reports and outline | `POST` | `/reports/{id}/regenerate` | Generate the whole report again |
-| Pages and layout | `POST` | `/reports/{id}/pages` | Add a page |
-| Pages and layout | `PATCH` | `/pages/{id}/layout` | Save the layout of a page |
-| Pages and layout | `POST` | `/pages/{id}/widgets` | Put a widget on a page |
+| Pages and layout | `POST` | `/reports/{id}/pages` | Add a page. Built |
+| Pages and layout | `PATCH` | `/pages/{id}/layout` | Save the layout of a page. Built |
+| Pages and layout | `POST` | `/pages/{id}/widgets` | Put a widget on a page. Covered by `POST /widgets` and by the layout save |
 | Pages and layout | `DELETE` | `/pages/{id}/widgets/{wid}` | Take a widget off a page. Built |
 | Widgets and proposals | `POST` | `/widgets` | Create a widget. Built |
 | Widgets and proposals | `GET` | `/widgets/{id}/draft` | The draft of one widget. Built: the widget as it is in the report |

@@ -82,10 +82,10 @@ def render(version: db.Version) -> bytes:
             Paragraph(escape(f"{report['owner']['name']}. Version {version.number}, {version.created_at:%Y-%m-%d}. "
                              f"{count['n']} of {count['m']} numbers verified against their source."), SMALL)]
     for page in report["pages"]:
-        flow.append(Paragraph(escape(page["title"]), STYLES["Heading1"]))
-        for widget in page["widgets"]:
-            if widget["content"] is None or widget["state"] == "hidden":
-                continue
+        on_show = [widget for widget in page["widgets"] if widget["content"] is not None and widget["state"] != "hidden"]
+        if on_show:
+            flow.append(Paragraph(escape(page["title"]), STYLES["Heading1"]))
+        for widget in on_show:
             flow.append(Paragraph(escape(widget["title"]), STYLES["Heading2"]))
             flow += body(widget)
             if widget["insight"]:

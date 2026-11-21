@@ -250,6 +250,22 @@ class PageRef(Sent):
     widgets: list[WidgetRef] = Field(max_length=200)
 
 
+class NewPage(Sent):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] = "New page"
+    columns: int = Field(2, ge=1, le=3)
+
+
+class Placed(Sent):
+    id: str
+    width: Literal["full", "half", "third"] | None = None
+
+
+class LayoutEdit(Sent):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    columns: int | None = Field(None, ge=1, le=3)
+    widgets: list[Placed] | None = Field(None, max_length=200)
+
+
 class OutlineEdit(Sent):
     row_version: int
     pages: list[PageRef] = Field(max_length=50)
