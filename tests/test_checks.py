@@ -1,7 +1,7 @@
 """The governance checks: rules run on a version when a report is finalised."""
 import pytest
 
-from app import catalog, checks, data360, db
+from app import catalog, checks
 
 
 def finalise(client, report):

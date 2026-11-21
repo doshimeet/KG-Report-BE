@@ -1,7 +1,6 @@
 """Widgets: read one, and save what the author changed by hand. Every save runs the check again."""
 from fastapi import APIRouter, Request, Response
 from pydantic import ValidationError
-from sqlalchemy import select
 
 from app import db, plan, verifier
 from app.api.reports import needs_model, own_report, start_job
