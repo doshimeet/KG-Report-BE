@@ -1,0 +1,83 @@
+{
+  "tool": "data360_get_data",
+  "arguments": {
+    "database_id": "WB_WDI",
+    "indicator_id": "WB_WDI_SP_POP_TOTL",
+    "country_code": "KEN",
+    "start_year": 2019,
+    "end_year": 2023
+  },
+  "saved_at": "2026-11-21T03:58:34Z",
+  "reply": {
+    "count": 5,
+    "total_count": null,
+    "offset": 0,
+    "has_more": false,
+    "next_offset": null,
+    "data": [
+      {
+        "OBS_VALUE": "55339003",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2023",
+        "UNIT_MEASURE": "PS",
+        "claim_id": "b77c12f2",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Persons"
+      },
+      {
+        "OBS_VALUE": "54252461",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2022",
+        "UNIT_MEASURE": "PS",
+        "claim_id": "3876b915",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Persons"
+      },
+      {
+        "OBS_VALUE": "53219166",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2021",
+        "UNIT_MEASURE": "PS",
+        "claim_id": "0853a7c6",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Persons"
+      },
+      {
+        "OBS_VALUE": "52217334",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2020",
+        "UNIT_MEASURE": "PS",
+        "claim_id": "4b4539ba",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Persons"
+      },
+      {
+        "OBS_VALUE": "51202827",
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "TIME_PERIOD": "2019",
+        "UNIT_MEASURE": "PS",
+        "claim_id": "b8071661",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Persons"
+      }
+    ],
+    "metadata": {
+      "idno": "WB_WDI_SP_POP_TOTL",
+      "name": "Population, total",
+      "database_id": "WB_WDI",
+      "database_name": "World Development Indicators (WDI)",
+      "measurement_unit": "Unit",
+      "periodicity": "Annual",
+      "definition_short": null
+    },
+    "error": null,
+    "failed_validation": [
+      "ref_area_filter=member_economies_only applies only when REF_AREA is unpinned (omit country_code and do not set REF_AREA to specific codes); filter was not applied."
+    ]
+  }
+}

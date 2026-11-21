@@ -1,0 +1,14 @@
+{
+  "tool": "data360_get_data_api_url",
+  "arguments": {
+    "database_id": "WB_WDI",
+    "indicator_id": "WB_WDI_SP_POP_TOTL",
+    "country_code": "KEN",
+    "start_year": 2019,
+    "end_year": 2023
+  },
+  "saved_at": "2026-11-21T03:58:35Z",
+  "reply": {
+    "result": "https://data360api.worldbank.org/data360/data?DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_SP_POP_TOTL&REF_AREA=KEN&timePeriodFrom=2019&timePeriodTo=2023&top=1000"
+  }
+}

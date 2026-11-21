@@ -1,0 +1,1373 @@
+{
+  "tool": "data360_get_metadata",
+  "arguments": {
+    "database_id": "WB_WDI",
+    "indicator_id": "WB_WDI_SP_POP_TOTL",
+    "fetch_disaggregation": false
+  },
+  "saved_at": "2026-11-21T03:58:32Z",
+  "reply": {
+    "indicator_metadata": {
+      "idno": "WB_WDI_SP_POP_TOTL",
+      "doi": null,
+      "name": "Population, total",
+      "display_name": null,
+      "database_id": "WB_WDI",
+      "database_name": "World Development Indicators (WDI)",
+      "date_last_update": null,
+      "date_released": null,
+      "measurement_unit": "Unit",
+      "release_calendar": null,
+      "periodicity": "Annual",
+      "base_period": null,
+      "definition_short": null,
+      "definition_long": "Total population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship. The values shown are midyear estimates.",
+      "statistical_concept": "Estimates of total population describe the size of total population. Population estimates are dependent on the demographic components of change that are fertility, mortality and migration. As the size of population continues to change throughout the time even within a year, a reference time in the year that the estimate refers to is needed, such as mid-year, end-year or beginning of year. The values shown are midyear estimates.",
+      "methodology": "Population estimates are usually based on national population censuses, and estimates of fertility, mortality and migration.\r\n\r\nErrors and undercounting in census occur even in high-income countries.  In developing countries errors may be substantial because of limits in the transport, communications, and other resources required to conduct and analyze a full census.\r\n\r\nThe quality and reliability of official demographic data are also affected by public trust in the government, government commitment to full and accurate enumeration, confidentiality and protection against misuse of census data, and census agencies' independence from political influence. Moreover, comparability of population indicators is limited by differences in the concepts, definitions, collection procedures, and estimation methods used by national statistical agencies and other organizations that collect the data.\r\n\r\nThe currentness of a census and the availability of complementary data from surveys or registration systems are objective ways to judge demographic data quality. Some European countries' registration systems offer complete information on population in the absence of a census.\r\n\r\nThe United Nations Statistics Division monitors the completeness of vital registration systems. Some developing countries have made progress over the last 60 years, but others still have deficiencies in civil registration systems.\r\n\r\nInternational migration is the only other factor besides birth and death rates that directly determines a country's population change. Estimating migration is difficult. At any time many people are located outside their home country as tourists, workers, or refugees or for other reasons. Standards for the duration and purpose of international moves that qualify as migration vary, and estimates require information on flows into and out of countries that is difficult to collect.\r\n\r\nOne of the major data sources of this indicator is UN Population Division's World Population Prospects, which use the cohort component method to produce population estimates and projections.\r\n\r\nPopulation projections, starting from a base year are projected forward using assumptions of mortality, fertility, and migration by age and sex through 2050, based on the UN Population Division's World Population Prospects database medium variant.",
+      "derivation": null,
+      "imputation": null,
+      "missing": null,
+      "quality_checks": null,
+      "quality_note": null,
+      "sources_discrepancies": null,
+      "series_break": null,
+      "limitation": "Current population estimates for developing countries that lack (i) reliable recent census data, and (ii) pre- and post-census estimates for countries with census data, are provided by the United Nations Population Division and other agencies. \r\n\r\nThe cohort component method - a standard method for estimating and projecting population - requires fertility, mortality, and net migration data, often collected from sample surveys, which can be small or limited in coverage. Population estimates are from demographic modeling and so are susceptible to biases and errors from shortcomings in both the model and the data.\r\n\r\nBecause future trends cannot be known with certainty, population projections have a wide range of uncertainty.",
+      "relevance": "Increases in human population, whether as a result of immigration or more births than deaths, can impact natural resources and social infrastructure.  This can place pressure on a country's sustainability.  A significant growth in population will negatively impact the availability of land for agricultural production, and will aggravate demand for food, energy, water, social services, and infrastructure. On the other hand, decreasing population size - a result of fewer births than deaths, and people moving out of a country - can impact a government's commitment to maintain services and infrastructure.",
+      "aggregation_method": "Sum",
+      "disaggregation": null,
+      "confidentiality": null,
+      "confidentiality_status": "PU",
+      "confidentiality_note": null,
+      "citation_requirement": null,
+      "sources_note": null,
+      "acknowledgement_statement": null,
+      "disclaimer": null,
+      "economies_count": null,
+      "csv_link": "https://data360files.worldbank.org/data360-data/data/WB_WDI/WB_WDI_SP_POP_TOTL.csv",
+      "excel_link": null,
+      "json_link": "https://data360files.worldbank.org/data360-data/metadata/WB_WDI/WB_WDI_SP_POP_TOTL.json",
+      "api_link": "https://data360api.worldbank.org/data360/data?top=1000&skip=0&DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_SP_POP_TOTL",
+      "indicator_count": null,
+      "apiservice_link": null,
+      "api_explorer_link": "http://datacatalog.worldbank.org/data360/api/execute?tab=Data&id=1&DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_SP_POP_TOTL",
+      "authoring_entity": [
+        {
+          "name": null,
+          "affiliation": "United Nations Population Division, Eurostat, National Statistical Office",
+          "abbreviation": null,
+          "email": null,
+          "uri": "https://population.un.org/wpp/\r\nhttps://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly\r\nhttps://unstats.un.org/home/nso_sites/"
+        }
+      ],
+      "version_statement": {
+        "version": null,
+        "version_date": "2026-07-01",
+        "version_resp": null,
+        "version_notes": null
+      },
+      "aliases": [],
+      "alternate_identifiers": [
+        {
+          "identifier": "Total Population, as of 1 July (thousands) in UN Population Division's World Populatin Prospects; Average population - Total in Eurostat.",
+          "name": "Total Population, as of 1 July (thousands) in UN Population Division's World Populatin Prospects; Average population - Total in Eurostat.",
+          "database": null,
+          "uri": "https://population.un.org/wpp/\r\nhttps://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly\r\nhttps://unstats.un.org/home/nso_sites/",
+          "notes": null
+        },
+        {
+          "identifier": "SP.POP.TOTL",
+          "name": "DCS code",
+          "database": "DCS",
+          "uri": null,
+          "notes": "Identifier in DCS database"
+        }
+      ],
+      "languages": [
+        {
+          "name": "English",
+          "code": "EN"
+        }
+      ],
+      "dimensions": [
+        {
+          "name": null,
+          "label": "Year",
+          "description": null
+        },
+        {
+          "name": null,
+          "label": "Geographic area",
+          "description": "Country/economy, country group, region"
+        }
+      ],
+      "definition_references": [
+        {
+          "source": "United Nations Population Division, National Statistical Offices, Eurostat, United Nations Statistics Division.",
+          "uri": "https://population.un.org/wpp/\r\nhttps://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly\r\nhttps://unstats.un.org/home/nso_sites/",
+          "note": null
+        }
+      ],
+      "statistical_concept_references": [],
+      "methodology_references": [
+        {
+          "source": "United Nations Population Division, National Statistical Offices, Eurostat, United Nations Statistics Division.",
+          "uri": "https://population.un.org/wpp/\r\nhttps://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly\r\nhttps://unstats.un.org/home/nso_sites/",
+          "note": null
+        }
+      ],
+      "derivation_references": [],
+      "imputation_references": [],
+      "topics": [
+        {
+          "id": "P4",
+          "name": "Infrastructure",
+          "parent_id": null,
+          "vocabulary": "WB Practice Groups",
+          "uri": null
+        },
+        {
+          "id": "P4_000034",
+          "name": "Urban, Resilience and Land",
+          "parent_id": "P4",
+          "vocabulary": "Data360 Topic L1",
+          "uri": null
+        },
+        {
+          "id": "P4_000040",
+          "name": "Housing",
+          "parent_id": "P4_000034",
+          "vocabulary": "Data360 Topic L2",
+          "uri": null
+        }
+      ],
+      "time_periods": [
+        {
+          "start": "1960",
+          "end": "2025",
+          "notes": null
+        }
+      ],
+      "ref_country": [
+        {
+          "name": "Aruba",
+          "code": "ABW"
+        },
+        {
+          "name": "Afghanistan",
+          "code": "AFG"
+        },
+        {
+          "name": "Angola",
+          "code": "AGO"
+        },
+        {
+          "name": "Albania",
+          "code": "ALB"
+        },
+        {
+          "name": "United Arab Emirates",
+          "code": "ARE"
+        },
+        {
+          "name": "Andorra",
+          "code": "AND"
+        },
+        {
+          "name": "Armenia",
+          "code": "ARM"
+        },
+        {
+          "name": "Argentina",
+          "code": "ARG"
+        },
+        {
+          "name": "American Samoa",
+          "code": "ASM"
+        },
+        {
+          "name": "Australia",
+          "code": "AUS"
+        },
+        {
+          "name": "Antigua and Barbuda",
+          "code": "ATG"
+        },
+        {
+          "name": "Austria",
+          "code": "AUT"
+        },
+        {
+          "name": "Burundi",
+          "code": "BDI"
+        },
+        {
+          "name": "Belgium",
+          "code": "BEL"
+        },
+        {
+          "name": "Burkina Faso",
+          "code": "BFA"
+        },
+        {
+          "name": "Bangladesh",
+          "code": "BGD"
+        },
+        {
+          "name": "Benin",
+          "code": "BEN"
+        },
+        {
+          "name": "Bulgaria",
+          "code": "BGR"
+        },
+        {
+          "name": "Bahamas, The",
+          "code": "BHS"
+        },
+        {
+          "name": "Bahrain",
+          "code": "BHR"
+        },
+        {
+          "name": "Bosnia and Herzegovina",
+          "code": "BIH"
+        },
+        {
+          "name": "Belarus",
+          "code": "BLR"
+        },
+        {
+          "name": "Azerbaijan",
+          "code": "AZE"
+        },
+        {
+          "name": "Belize",
+          "code": "BLZ"
+        },
+        {
+          "name": "Bermuda",
+          "code": "BMU"
+        },
+        {
+          "name": "Brazil",
+          "code": "BRA"
+        },
+        {
+          "name": "Bolivia",
+          "code": "BOL"
+        },
+        {
+          "name": "Brunei Darussalam",
+          "code": "BRN"
+        },
+        {
+          "name": "Botswana",
+          "code": "BWA"
+        },
+        {
+          "name": "Bhutan",
+          "code": "BTN"
+        },
+        {
+          "name": "Central African Republic",
+          "code": "CAF"
+        },
+        {
+          "name": "Canada",
+          "code": "CAN"
+        },
+        {
+          "name": "Channel Islands",
+          "code": "CHI"
+        },
+        {
+          "name": "Switzerland",
+          "code": "CHE"
+        },
+        {
+          "name": "Barbados",
+          "code": "BRB"
+        },
+        {
+          "name": "Côte d’Ivoire",
+          "code": "CIV"
+        },
+        {
+          "name": "China",
+          "code": "CHN"
+        },
+        {
+          "name": "Cameroon",
+          "code": "CMR"
+        },
+        {
+          "name": "Congo, Dem. Rep.",
+          "code": "COD"
+        },
+        {
+          "name": "Congo, Rep.",
+          "code": "COG"
+        },
+        {
+          "name": "Colombia",
+          "code": "COL"
+        },
+        {
+          "name": "Cabo Verde",
+          "code": "CPV"
+        },
+        {
+          "name": "Costa Rica",
+          "code": "CRI"
+        },
+        {
+          "name": "Cuba",
+          "code": "CUB"
+        },
+        {
+          "name": "Cayman Islands",
+          "code": "CYM"
+        },
+        {
+          "name": "Cyprus",
+          "code": "CYP"
+        },
+        {
+          "name": "Chile",
+          "code": "CHL"
+        },
+        {
+          "name": "Czechia",
+          "code": "CZE"
+        },
+        {
+          "name": "Curaçao",
+          "code": "CUW"
+        },
+        {
+          "name": "Djibouti",
+          "code": "DJI"
+        },
+        {
+          "name": "Dominica",
+          "code": "DMA"
+        },
+        {
+          "name": "Denmark",
+          "code": "DNK"
+        },
+        {
+          "name": "Comoros",
+          "code": "COM"
+        },
+        {
+          "name": "Dominican Republic",
+          "code": "DOM"
+        },
+        {
+          "name": "Algeria",
+          "code": "DZA"
+        },
+        {
+          "name": "Spain",
+          "code": "ESP"
+        },
+        {
+          "name": "Egypt, Arab Rep.",
+          "code": "EGY"
+        },
+        {
+          "name": "Germany",
+          "code": "DEU"
+        },
+        {
+          "name": "Ecuador",
+          "code": "ECU"
+        },
+        {
+          "name": "Eritrea",
+          "code": "ERI"
+        },
+        {
+          "name": "Ethiopia",
+          "code": "ETH"
+        },
+        {
+          "name": "Fiji",
+          "code": "FJI"
+        },
+        {
+          "name": "Finland",
+          "code": "FIN"
+        },
+        {
+          "name": "United Kingdom",
+          "code": "GBR"
+        },
+        {
+          "name": "Micronesia, Fed. Sts.",
+          "code": "FSM"
+        },
+        {
+          "name": "Faroe Islands",
+          "code": "FRO"
+        },
+        {
+          "name": "France",
+          "code": "FRA"
+        },
+        {
+          "name": "Gibraltar",
+          "code": "GIB"
+        },
+        {
+          "name": "Georgia",
+          "code": "GEO"
+        },
+        {
+          "name": "Gambia, The",
+          "code": "GMB"
+        },
+        {
+          "name": "Ghana",
+          "code": "GHA"
+        },
+        {
+          "name": "Estonia",
+          "code": "EST"
+        },
+        {
+          "name": "Grenada",
+          "code": "GRD"
+        },
+        {
+          "name": "Greenland",
+          "code": "GRL"
+        },
+        {
+          "name": "Guinea-Bissau",
+          "code": "GNB"
+        },
+        {
+          "name": "Greece",
+          "code": "GRC"
+        },
+        {
+          "name": "Equatorial Guinea",
+          "code": "GNQ"
+        },
+        {
+          "name": "Honduras",
+          "code": "HND"
+        },
+        {
+          "name": "Guam",
+          "code": "GUM"
+        },
+        {
+          "name": "Guatemala",
+          "code": "GTM"
+        },
+        {
+          "name": "Gabon",
+          "code": "GAB"
+        },
+        {
+          "name": "Guyana",
+          "code": "GUY"
+        },
+        {
+          "name": "Croatia",
+          "code": "HRV"
+        },
+        {
+          "name": "Hong Kong SAR, China",
+          "code": "HKG"
+        },
+        {
+          "name": "Hungary",
+          "code": "HUN"
+        },
+        {
+          "name": "Guinea",
+          "code": "GIN"
+        },
+        {
+          "name": "Isle of Man",
+          "code": "IMN"
+        },
+        {
+          "name": "Indonesia",
+          "code": "IDN"
+        },
+        {
+          "name": "India",
+          "code": "IND"
+        },
+        {
+          "name": "Iraq",
+          "code": "IRQ"
+        },
+        {
+          "name": "Iran, Islamic Rep.",
+          "code": "IRN"
+        },
+        {
+          "name": "Haiti",
+          "code": "HTI"
+        },
+        {
+          "name": "Ireland",
+          "code": "IRL"
+        },
+        {
+          "name": "Jordan",
+          "code": "JOR"
+        },
+        {
+          "name": "Israel",
+          "code": "ISR"
+        },
+        {
+          "name": "Kazakhstan",
+          "code": "KAZ"
+        },
+        {
+          "name": "Iceland",
+          "code": "ISL"
+        },
+        {
+          "name": "Jamaica",
+          "code": "JAM"
+        },
+        {
+          "name": "Cambodia",
+          "code": "KHM"
+        },
+        {
+          "name": "Japan",
+          "code": "JPN"
+        },
+        {
+          "name": "Kenya",
+          "code": "KEN"
+        },
+        {
+          "name": "Kyrgyz Republic",
+          "code": "KGZ"
+        },
+        {
+          "name": "Korea, Rep.",
+          "code": "KOR"
+        },
+        {
+          "name": "St. Kitts and Nevis",
+          "code": "KNA"
+        },
+        {
+          "name": "Kiribati",
+          "code": "KIR"
+        },
+        {
+          "name": "Kuwait",
+          "code": "KWT"
+        },
+        {
+          "name": "St. Lucia",
+          "code": "LCA"
+        },
+        {
+          "name": "Italy",
+          "code": "ITA"
+        },
+        {
+          "name": "Liberia",
+          "code": "LBR"
+        },
+        {
+          "name": "Lebanon",
+          "code": "LBN"
+        },
+        {
+          "name": "Libya",
+          "code": "LBY"
+        },
+        {
+          "name": "Lesotho",
+          "code": "LSO"
+        },
+        {
+          "name": "Liechtenstein",
+          "code": "LIE"
+        },
+        {
+          "name": "Sri Lanka",
+          "code": "LKA"
+        },
+        {
+          "name": "Luxembourg",
+          "code": "LUX"
+        },
+        {
+          "name": "Lao PDR",
+          "code": "LAO"
+        },
+        {
+          "name": "St. Martin (French part)",
+          "code": "MAF"
+        },
+        {
+          "name": "Latvia",
+          "code": "LVA"
+        },
+        {
+          "name": "Madagascar",
+          "code": "MDG"
+        },
+        {
+          "name": "Lithuania",
+          "code": "LTU"
+        },
+        {
+          "name": "Mexico",
+          "code": "MEX"
+        },
+        {
+          "name": "Morocco",
+          "code": "MAR"
+        },
+        {
+          "name": "Maldives",
+          "code": "MDV"
+        },
+        {
+          "name": "Marshall Islands",
+          "code": "MHL"
+        },
+        {
+          "name": "Mali",
+          "code": "MLI"
+        },
+        {
+          "name": "Mozambique",
+          "code": "MOZ"
+        },
+        {
+          "name": "Malta",
+          "code": "MLT"
+        },
+        {
+          "name": "North Macedonia",
+          "code": "MKD"
+        },
+        {
+          "name": "Mongolia",
+          "code": "MNG"
+        },
+        {
+          "name": "Malaysia",
+          "code": "MYS"
+        },
+        {
+          "name": "Macao SAR, China",
+          "code": "MAC"
+        },
+        {
+          "name": "Monaco",
+          "code": "MCO"
+        },
+        {
+          "name": "Northern Mariana Islands",
+          "code": "MNP"
+        },
+        {
+          "name": "Myanmar",
+          "code": "MMR"
+        },
+        {
+          "name": "Mauritius",
+          "code": "MUS"
+        },
+        {
+          "name": "Montenegro",
+          "code": "MNE"
+        },
+        {
+          "name": "Malawi",
+          "code": "MWI"
+        },
+        {
+          "name": "Moldova",
+          "code": "MDA"
+        },
+        {
+          "name": "Mauritania",
+          "code": "MRT"
+        },
+        {
+          "name": "Niger",
+          "code": "NER"
+        },
+        {
+          "name": "Nigeria",
+          "code": "NGA"
+        },
+        {
+          "name": "Namibia",
+          "code": "NAM"
+        },
+        {
+          "name": "New Caledonia",
+          "code": "NCL"
+        },
+        {
+          "name": "Pakistan",
+          "code": "PAK"
+        },
+        {
+          "name": "Nepal",
+          "code": "NPL"
+        },
+        {
+          "name": "Nicaragua",
+          "code": "NIC"
+        },
+        {
+          "name": "Nauru",
+          "code": "NRU"
+        },
+        {
+          "name": "Palau",
+          "code": "PLW"
+        },
+        {
+          "name": "Philippines",
+          "code": "PHL"
+        },
+        {
+          "name": "Papua New Guinea",
+          "code": "PNG"
+        },
+        {
+          "name": "Poland",
+          "code": "POL"
+        },
+        {
+          "name": "Peru",
+          "code": "PER"
+        },
+        {
+          "name": "Panama",
+          "code": "PAN"
+        },
+        {
+          "name": "Puerto Rico",
+          "code": "PRI"
+        },
+        {
+          "name": "West Bank and Gaza",
+          "code": "PSE"
+        },
+        {
+          "name": "Netherlands",
+          "code": "NLD"
+        },
+        {
+          "name": "Norway",
+          "code": "NOR"
+        },
+        {
+          "name": "Korea, Dem. People's Rep.",
+          "code": "PRK"
+        },
+        {
+          "name": "French Polynesia",
+          "code": "PYF"
+        },
+        {
+          "name": "Qatar",
+          "code": "QAT"
+        },
+        {
+          "name": "Portugal",
+          "code": "PRT"
+        },
+        {
+          "name": "New Zealand",
+          "code": "NZL"
+        },
+        {
+          "name": "Oman",
+          "code": "OMN"
+        },
+        {
+          "name": "Paraguay",
+          "code": "PRY"
+        },
+        {
+          "name": "Russian Federation",
+          "code": "RUS"
+        },
+        {
+          "name": "Romania",
+          "code": "ROU"
+        },
+        {
+          "name": "Sudan",
+          "code": "SDN"
+        },
+        {
+          "name": "El Salvador",
+          "code": "SLV"
+        },
+        {
+          "name": "Saudi Arabia",
+          "code": "SAU"
+        },
+        {
+          "name": "Rwanda",
+          "code": "RWA"
+        },
+        {
+          "name": "Senegal",
+          "code": "SEN"
+        },
+        {
+          "name": "Solomon Islands",
+          "code": "SLB"
+        },
+        {
+          "name": "Serbia",
+          "code": "SRB"
+        },
+        {
+          "name": "Sierra Leone",
+          "code": "SLE"
+        },
+        {
+          "name": "Somalia, Federal Republic of",
+          "code": "SOM"
+        },
+        {
+          "name": "San Marino",
+          "code": "SMR"
+        },
+        {
+          "name": "São Tomé and Príncipe",
+          "code": "STP"
+        },
+        {
+          "name": "Sint Maarten (Dutch part)",
+          "code": "SXM"
+        },
+        {
+          "name": "Turks and Caicos Islands",
+          "code": "TCA"
+        },
+        {
+          "name": "Singapore",
+          "code": "SGP"
+        },
+        {
+          "name": "Suriname",
+          "code": "SUR"
+        },
+        {
+          "name": "Seychelles",
+          "code": "SYC"
+        },
+        {
+          "name": "Syrian Arab Republic",
+          "code": "SYR"
+        },
+        {
+          "name": "Slovak Republic",
+          "code": "SVK"
+        },
+        {
+          "name": "Slovenia",
+          "code": "SVN"
+        },
+        {
+          "name": "Sweden",
+          "code": "SWE"
+        },
+        {
+          "name": "Eswatini",
+          "code": "SWZ"
+        },
+        {
+          "name": "South Sudan",
+          "code": "SSD"
+        },
+        {
+          "name": "Tajikistan",
+          "code": "TJK"
+        },
+        {
+          "name": "Chad",
+          "code": "TCD"
+        },
+        {
+          "name": "Togo",
+          "code": "TGO"
+        },
+        {
+          "name": "Thailand",
+          "code": "THA"
+        },
+        {
+          "name": "Turkmenistan",
+          "code": "TKM"
+        },
+        {
+          "name": "Timor-Leste",
+          "code": "TLS"
+        },
+        {
+          "name": "Trinidad and Tobago",
+          "code": "TTO"
+        },
+        {
+          "name": "Tanzania",
+          "code": "TZA"
+        },
+        {
+          "name": "Tonga",
+          "code": "TON"
+        },
+        {
+          "name": "Uganda",
+          "code": "UGA"
+        },
+        {
+          "name": "Tunisia",
+          "code": "TUN"
+        },
+        {
+          "name": "Tuvalu",
+          "code": "TUV"
+        },
+        {
+          "name": "Türkiye",
+          "code": "TUR"
+        },
+        {
+          "name": "Venezuela, RB",
+          "code": "VEN"
+        },
+        {
+          "name": "Uruguay",
+          "code": "URY"
+        },
+        {
+          "name": "British Virgin Islands",
+          "code": "VGB"
+        },
+        {
+          "name": "St. Vincent and the Grenadines",
+          "code": "VCT"
+        },
+        {
+          "name": "Uzbekistan",
+          "code": "UZB"
+        },
+        {
+          "name": "Virgin Islands (U.S.)",
+          "code": "VIR"
+        },
+        {
+          "name": "Vietnam",
+          "code": "VNM"
+        },
+        {
+          "name": "Vanuatu",
+          "code": "VUT"
+        },
+        {
+          "name": "Zimbabwe",
+          "code": "ZWE"
+        },
+        {
+          "name": "Zambia",
+          "code": "ZMB"
+        },
+        {
+          "name": "South Africa",
+          "code": "ZAF"
+        },
+        {
+          "name": "Kosovo",
+          "code": "XKX"
+        },
+        {
+          "name": "Ukraine",
+          "code": "UKR"
+        },
+        {
+          "name": "United States",
+          "code": "USA"
+        },
+        {
+          "name": "Yemen, Rep.",
+          "code": "YEM"
+        },
+        {
+          "name": "Samoa",
+          "code": "WSM"
+        }
+      ],
+      "geographic_units": [
+        {
+          "name": "Africa Eastern and Southern",
+          "code": "AFE",
+          "type": null
+        },
+        {
+          "name": "Africa Western and Central",
+          "code": "AFW",
+          "type": null
+        },
+        {
+          "name": "Arab World",
+          "code": "ARB",
+          "type": null
+        },
+        {
+          "name": "Central Europe and the Baltics",
+          "code": "CEB",
+          "type": null
+        },
+        {
+          "name": "Caribbean small states",
+          "code": "CSS",
+          "type": null
+        },
+        {
+          "name": "East Asia & Pacific (excluding high income)",
+          "code": "EAP",
+          "type": null
+        },
+        {
+          "name": "Early-demographic dividend",
+          "code": "EAR",
+          "type": null
+        },
+        {
+          "name": "Europe & Central Asia",
+          "code": "ECS",
+          "type": null
+        },
+        {
+          "name": "East Asia & Pacific",
+          "code": "EAS",
+          "type": null
+        },
+        {
+          "name": "Europe & Central Asia (excluding high income)",
+          "code": "ECA",
+          "type": null
+        },
+        {
+          "name": "Euro area",
+          "code": "EMU",
+          "type": null
+        },
+        {
+          "name": "European Union",
+          "code": "EUU",
+          "type": null
+        },
+        {
+          "name": "Fragile and conflict affected situations",
+          "code": "FCS",
+          "type": null
+        },
+        {
+          "name": "Heavily indebted poor countries (HIPC)",
+          "code": "HPC",
+          "type": null
+        },
+        {
+          "name": "High income",
+          "code": "HIC",
+          "type": null
+        },
+        {
+          "name": "IBRD only",
+          "code": "IBD",
+          "type": null
+        },
+        {
+          "name": "IDA & IBRD total",
+          "code": "IBT",
+          "type": null
+        },
+        {
+          "name": "IDA only",
+          "code": "IDX",
+          "type": null
+        },
+        {
+          "name": "IDA total",
+          "code": "IDA",
+          "type": null
+        },
+        {
+          "name": "IDA blend",
+          "code": "IDB",
+          "type": null
+        },
+        {
+          "name": "Latin America & Caribbean (excluding high income)",
+          "code": "LAC",
+          "type": null
+        },
+        {
+          "name": "Latin America & Caribbean",
+          "code": "LCN",
+          "type": null
+        },
+        {
+          "name": "Least developed countries: UN classification",
+          "code": "LDC",
+          "type": null
+        },
+        {
+          "name": "Low income",
+          "code": "LIC",
+          "type": null
+        },
+        {
+          "name": "Low & middle income",
+          "code": "LMY",
+          "type": null
+        },
+        {
+          "name": "Late-demographic dividend",
+          "code": "LTE",
+          "type": null
+        },
+        {
+          "name": "Middle East, North Africa, Afghanistan & Pakistan",
+          "code": "MEA",
+          "type": null
+        },
+        {
+          "name": "Lower middle income",
+          "code": "LMC",
+          "type": null
+        },
+        {
+          "name": "Middle East, North Africa, Afghanistan & Pakistan (excluding high income)",
+          "code": "MNA",
+          "type": null
+        },
+        {
+          "name": "North America",
+          "code": "NAC",
+          "type": null
+        },
+        {
+          "name": "Middle income",
+          "code": "MIC",
+          "type": null
+        },
+        {
+          "name": "Other small states",
+          "code": "OSS",
+          "type": null
+        },
+        {
+          "name": "Pre-demographic dividend",
+          "code": "PRE",
+          "type": null
+        },
+        {
+          "name": "OECD members",
+          "code": "OED",
+          "type": null
+        },
+        {
+          "name": "Pacific island small states",
+          "code": "PSS",
+          "type": null
+        },
+        {
+          "name": "South Asia",
+          "code": "SAS",
+          "type": null
+        },
+        {
+          "name": "Post-demographic dividend",
+          "code": "PST",
+          "type": null
+        },
+        {
+          "name": "Sub-Saharan Africa (excluding high income)",
+          "code": "SSA",
+          "type": null
+        },
+        {
+          "name": "Small states",
+          "code": "SST",
+          "type": null
+        },
+        {
+          "name": "Sub-Saharan Africa",
+          "code": "SSF",
+          "type": null
+        },
+        {
+          "name": "Europe & Central Asia (IDA & IBRD)",
+          "code": "TEC",
+          "type": null
+        },
+        {
+          "name": "Middle East, North Africa, Afghanistan & Pakistan (IDA & IBRD)",
+          "code": "TMN",
+          "type": null
+        },
+        {
+          "name": "Latin America & Caribbean (IDA & IBRD)",
+          "code": "TLA",
+          "type": null
+        },
+        {
+          "name": "Sub-Saharan Africa (IDA & IBRD)",
+          "code": "TSS",
+          "type": null
+        },
+        {
+          "name": "South Asia (IDA & IBRD)",
+          "code": "TSA",
+          "type": null
+        },
+        {
+          "name": "Upper middle income",
+          "code": "UMC",
+          "type": null
+        },
+        {
+          "name": "East Asia & Pacific (IDA & IBRD)",
+          "code": "TEA",
+          "type": null
+        },
+        {
+          "name": "World",
+          "code": "WLD",
+          "type": null
+        }
+      ],
+      "aggregation_method_references": [],
+      "license": [
+        {
+          "name": "CC BY-4.0",
+          "uri": "https://creativecommons.org/licenses/by/4.0/",
+          "note": null
+        }
+      ],
+      "links": [
+        {
+          "type": "WDI API",
+          "description": "Data in JSON",
+          "uri": "https://api.worldbank.org/v2/countries/all/indicators/sp.pop.totl?date=1960:2022&format=json",
+          "image_uri": null
+        },
+        {
+          "type": "WDI API",
+          "description": "Data in XML",
+          "uri": "https://api.worldbank.org/v2/countries/all/indicators/sp.pop.totl?date=1960:2022",
+          "image_uri": null
+        },
+        {
+          "type": "WDI API",
+          "description": "Metadata in JSON",
+          "uri": "https://api.worldbank.org/v2/sources/2/series/sp.pop.totl/metadata?format=json",
+          "image_uri": null
+        },
+        {
+          "type": "WDI API",
+          "description": "Metadata in XML",
+          "uri": "https://api.worldbank.org/v2/sources/2/series/sp.pop.totl/metadata",
+          "image_uri": null
+        }
+      ],
+      "api_documentation": [
+        {
+          "description": "Developer Information webpage (detailed documentation of the WDI API)",
+          "uri": "https://datahelpdesk.worldbank.org/knowledgebase/topics/125589-developer-information"
+        }
+      ],
+      "sources": [
+        {
+          "idno": null,
+          "type": null,
+          "name": "World Population Prospects",
+          "organization": "United Nations (UN)",
+          "publisher": "UN Population Division",
+          "publication_date": null,
+          "uri": "https://population.un.org/wpp/",
+          "access_date": null,
+          "note": null,
+          "other_identifiers": [],
+          "authors": [],
+          "datasets": []
+        },
+        {
+          "idno": null,
+          "type": null,
+          "name": "Statistical databases and publications from national statistical offices",
+          "organization": "National Statistical Offices (NSOs)",
+          "publisher": "National Statistical Offices",
+          "publication_date": null,
+          "uri": "https://unstats.un.org/home/nso_sites/",
+          "access_date": null,
+          "note": null,
+          "other_identifiers": [],
+          "authors": [],
+          "datasets": []
+        },
+        {
+          "idno": null,
+          "type": null,
+          "name": "Eurostat: Demographic Statistics",
+          "organization": "Eurostat (ESTAT)",
+          "publisher": "Eurostat",
+          "publication_date": null,
+          "uri": "https://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly",
+          "access_date": null,
+          "note": null,
+          "other_identifiers": [],
+          "authors": [],
+          "datasets": []
+        },
+        {
+          "idno": null,
+          "type": null,
+          "name": "Population and Vital Statistics Report (various years)",
+          "organization": "United Nations (UN)",
+          "publisher": "UN Statistics Division",
+          "publication_date": null,
+          "uri": "https://unstats.un.org",
+          "access_date": null,
+          "note": null,
+          "other_identifiers": [],
+          "authors": [],
+          "datasets": []
+        }
+      ],
+      "notes": [
+        {
+          "note": "Relevance to gender indicator: disaggregating the population composition by gender will help a country in projecting its demand for social services on a gender basis.",
+          "type": null,
+          "uri": null
+        }
+      ],
+      "related_indicators": []
+    },
+    "disaggregation_options": [],
+    "error": null,
+    "stale": false
+  }
+}

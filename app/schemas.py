@@ -185,6 +185,22 @@ class Coded(Model):
     name: str
 
 
+class EconomyMatch(Coded):
+    is_group: bool
+    score: int
+
+
+class IndicatorMatch(Model):
+    database: Named
+    id: str
+    name: str
+    periodicity: str | None
+    # The first and the last year with values, as Data360 writes them: "1960-2024".
+    years: str | None
+    # Whether the economy asked about has values. null when no economy was named.
+    available: bool | None
+
+
 class ClaimSource(Named):
     version: str | None
     source_row_id: str

@@ -62,6 +62,7 @@ After that come the tables under "To cover", in the order of the build: the rest
 | `test_edits.py` | `PATCH` and `GET /widgets/{id}/draft`: the edit of `patch-draft-request.json` against `patch-draft-reply.json`, the report count after it (12 of 13), a stale `row_version` against `problem-409.json`, a number shown with other decimals or another value, a mark sent by the caller, a claim of another report, the verdict of a claim shown wrongly, a chart type, each kind of content that is refused, a title alone, hide and show, the insight of each widget, an insight edited and removed. |
 | `test_model.py` | The AI model, with a stand-in for the service: what one call sends and returns, the key, an answer that cannot be used, a service that is down. The rules on an answer: a marker becomes a number that names its claim, a value typed in or worked out goes back once with the reason, then the template writes. A number in the name of an indicator, a title, the text as it stands and the author's request, a whole report written by the model and checked. |
 | `test_one_widget.py` | Work on one widget of a draft. Built again: a failed one, a text edited by hand, no new version, not twice at once, a crash. A request to the AI model: 503 without a model, the proposal and the unchanged widget, what goes to the model, accept, reject, a stale proposal, a chart, an answer refused twice. A widget added by hand and from the data, and one removed. |
+| `test_lookups.py` | `GET /lookup/economies` and `/lookup/indicators` against their example files, a group of economies, a search that finds nothing, 422 below two characters, 502 when the source has no answer. Live calls against a stand-in for the endpoint: one handshake, a reply as an event stream or as JSON, rows that come in several replies, a saved reply when the endpoint is down, a new handshake after a failure, the pause between two calls. A report on two economies and one on two indicators. |
 | `stack/test_queue.py` | A job goes from the API through the Floci AZ queue to the worker. A job whose message could not be sent is sent by the worker. A generate job goes through its own queue. Work on one widget goes through the generate queue. |
 | `test_reports.py` | `POST /reports`, `GET /reports` and `GET /reports/{id}`: the created report against `report-outline.json`, the default title, each 422 case with the field it names, the list and its order, 404 for an unknown report and for another author's. |
 
@@ -76,14 +77,6 @@ Expected results come from `docs/frontend-handoff/api-endpoints.md` and the exam
 | Any error | `application/problem+json` with `type`, `title`, `status`, `detail` and `correlation_id` |
 | An ID that does not exist | 404 |
 | An object that belongs to another user | 404, the same as an unknown ID |
-
-### GET /lookup/economies and GET /lookup/indicators
-
-| Case | Expected |
-|---|---|
-| `economies?q=kenya` | `KEN` first, then the two power companies with Kenya in the name, as in `lookup-economies.json` |
-| `economies` with no `q`, or with one character | 422 |
-| `indicators?q=gdp per capita&economy=KEN` | Contains `WB_WDI_NY_GDP_PCAP_KD` with its database, unit and periodicity |
 
 ### The whole flow
 

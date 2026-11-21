@@ -4,9 +4,109 @@
       "id": "WB_WDI",
       "name": "World Development Indicators (WDI)"
     },
+    "id": "WB_WDI_NY_GDP_PCAP_CD",
+    "name": "GDP per capita (current US$)",
+    "periodicity": "Annual",
+    "years": "1960-2024",
+    "available": true
+  },
+  {
+    "database": {
+      "id": "WB_WDI",
+      "name": "World Development Indicators (WDI)"
+    },
+    "id": "WB_WDI_NY_GDP_PCAP_KN",
+    "name": "GDP per capita (constant LCU)",
+    "periodicity": "Annual",
+    "years": "1960-2024",
+    "available": true
+  },
+  {
+    "database": {
+      "id": "WB_WDI",
+      "name": "World Development Indicators (WDI)"
+    },
     "id": "WB_WDI_NY_GDP_PCAP_KD",
     "name": "GDP per capita (constant 2015 US$)",
-    "unit": "constant 2015 US$",
-    "periodicity": "Annual"
+    "periodicity": "Annual",
+    "years": "1960-2024",
+    "available": true
+  },
+  {
+    "database": {
+      "id": "WB_WDI",
+      "name": "World Development Indicators (WDI)"
+    },
+    "id": "WB_WDI_NY_GDP_PCAP_CN",
+    "name": "GDP per capita (current LCU)",
+    "periodicity": "Annual",
+    "years": "1960-2024",
+    "available": true
+  },
+  {
+    "database": {
+      "id": "WB_WDI",
+      "name": "World Development Indicators (WDI)"
+    },
+    "id": "WB_WDI_NY_GDP_PCAP_KD_ZG",
+    "name": "GDP per capita (annual % growth)",
+    "periodicity": "Annual",
+    "years": "1961-2024",
+    "available": true
+  },
+  {
+    "database": {
+      "id": "WB_WDI",
+      "name": "World Development Indicators (WDI)"
+    },
+    "id": "WB_WDI_NY_GDP_PCAP_PP_CD",
+    "name": "GDP per capita, PPP (current international $)",
+    "periodicity": "Annual",
+    "years": "1990-2024",
+    "available": true
+  },
+  {
+    "database": {
+      "id": "WB_MPO",
+      "name": "Macro Poverty Outlook"
+    },
+    "id": "CONPRVTPC",
+    "name": "Private Consumption per capita",
+    "periodicity": "Annual",
+    "years": "1980-2028",
+    "available": true
+  },
+  {
+    "database": {
+      "id": "WB_WDI",
+      "name": "World Development Indicators (WDI)"
+    },
+    "id": "WB_WDI_NY_GNP_PCAP_CN",
+    "name": "GNI per capita (current LCU)",
+    "periodicity": "Annual",
+    "years": "1960-2024",
+    "available": true
+  },
+  {
+    "database": {
+      "id": "WB_WDI",
+      "name": "World Development Indicators (WDI)"
+    },
+    "id": "WB_WDI_NY_GNP_PCAP_KN",
+    "name": "GNI per capita (constant LCU)",
+    "periodicity": "Annual",
+    "years": "1960-2024",
+    "available": true
+  },
+  {
+    "database": {
+      "id": "WB_WDI",
+      "name": "World Development Indicators (WDI)"
+    },
+    "id": "WB_WDI_NY_GNP_PCAP_KD",
+    "name": "GNI per capita (constant 2015 US$)",
+    "periodicity": "Annual",
+    "years": "1960-2024",
+    "available": true
   }
 ]

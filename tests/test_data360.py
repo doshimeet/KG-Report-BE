@@ -17,7 +17,7 @@ def test_an_indicator_data360_does_not_have_is_an_error():
 
 def test_a_call_with_no_saved_reply_is_an_error():
     with pytest.raises(data360.Data360Error) as error:
-        data360.indicator("WB_WDI", "WB_WDI_SP_POP_TOTL")
+        data360.indicator("WB_WDI", "WB_WDI_SP_URB_TOTL")
     assert error.value.code == "no-saved-reply"
 
 

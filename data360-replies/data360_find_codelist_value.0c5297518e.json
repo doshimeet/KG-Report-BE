@@ -1,0 +1,88 @@
+{
+  "tool": "data360_find_codelist_value",
+  "arguments": {
+    "codelist_type": "REF_AREA",
+    "query": "east asia",
+    "limit": 10
+  },
+  "saved_at": "2026-11-21T03:58:26Z",
+  "reply": {
+    "result": [
+      {
+        "id": "EASIA",
+        "name": "East Asia",
+        "score": 100,
+        "is_group": false
+      },
+      {
+        "id": "EAS",
+        "name": "East Asia & Pacific",
+        "score": 90,
+        "is_group": true,
+        "group_type": "REGION",
+        "member_count": 38,
+        "note": "This is a region group with 38 member countries. Use data360_expand_country_group('EAS') to get individual country codes."
+      },
+      {
+        "id": "EAH",
+        "name": "East Asia & Pacific (High Income)",
+        "score": 90,
+        "is_group": false
+      },
+      {
+        "id": "BEA",
+        "name": "East Asia & Pacific (IBRD only)",
+        "score": 90,
+        "is_group": true,
+        "group_type": "REGION",
+        "member_count": 9,
+        "note": "This is a region group with 9 member countries. Use data360_expand_country_group('BEA') to get individual country codes."
+      },
+      {
+        "id": "TEA",
+        "name": "East Asia & Pacific (IDA & IBRD)",
+        "score": 90,
+        "is_group": true,
+        "group_type": "REGION",
+        "member_count": 23,
+        "note": "This is a region group with 23 member countries. Use data360_expand_country_group('TEA') to get individual country codes."
+      },
+      {
+        "id": "DEA",
+        "name": "East Asia & Pacific (IDA total)",
+        "score": 90,
+        "is_group": true,
+        "group_type": "REGION",
+        "member_count": 14,
+        "note": "This is a region group with 14 member countries. Use data360_expand_country_group('DEA') to get individual country codes."
+      },
+      {
+        "id": "EAL",
+        "name": "East Asia & Pacific (Low Income)",
+        "score": 90,
+        "is_group": false
+      },
+      {
+        "id": "EAM",
+        "name": "East Asia & Pacific (Lower Middle Income)",
+        "score": 90,
+        "is_group": false
+      },
+      {
+        "id": "EAU",
+        "name": "East Asia & Pacific (Upper Middle Income)",
+        "score": 90,
+        "is_group": false
+      },
+      {
+        "id": "EAP",
+        "name": "East Asia & Pacific (excluding high income)",
+        "score": 90,
+        "is_group": true,
+        "group_type": "REGION",
+        "member_count": 22,
+        "note": "This is a region group with 22 member countries. Use data360_expand_country_group('EAP') to get individual country codes."
+      }
+    ]
+  }
+}

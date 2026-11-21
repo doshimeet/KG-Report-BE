@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     queue_connection: str
     # The three below may be empty. Without an address no model is called and the template writes.
     model_url: str
+    # May be empty too. Without it Data360 answers from saved replies only.
+    data360_url: str
     model_name: str
     model_key: str
 

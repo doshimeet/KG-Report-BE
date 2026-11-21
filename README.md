@@ -20,6 +20,8 @@ The API is at `http://localhost:8000/api/v1`. The interactive docs at `http://lo
 
 Text is written by the AI model when `MODEL_URL` in `.env.local` holds the address of a chat completions API, with `MODEL_NAME` and, if the service wants one, `MODEL_KEY`. With `MODEL_URL` empty no model is called and a template writes. The model's answer is used only when every value in it names a fact it was given. Otherwise it gets one more try, and then the template writes.
 
+Data360 answers from the saved replies in `data360-replies/` while `DATA360_URL` is empty, so nothing is called and only the saved economies, indicators and years work. With the address of the Data360 MCP endpoint in `DATA360_URL` every call is live, at most one a second, and a saved reply is used when a call fails and one exists. `uv run python -m app.data360 TOOL 'ARGUMENTS AS JSON'` makes one live call and saves its reply.
+
 Reports are stored in `atlas.db` in this folder. Delete the file to start empty. Tables are created at start and never altered, so after a change to a table the app stops at start and says so. Move the file aside and start again.
 
 ## Laptop stack

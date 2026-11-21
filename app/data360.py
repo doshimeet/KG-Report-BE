@@ -1,31 +1,117 @@
 """The Data360 connector: the only module that talks to Data360.
 
-For now it answers from the saved replies in data360-replies/. Live calls come with the report pipeline.
+With DATA360_URL set it calls the Data360 MCP endpoint, and uses a saved reply when the call fails and one exists.
+Without it, it answers from the saved replies in data360-replies/ alone, which is how the tests run.
+Save one more reply with: python -m app.data360 TOOL 'ARGUMENTS AS JSON'
 """
 import hashlib
 import json
+import logging
+import sys
+import threading
+import time
+import urllib.request
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from app.errors import Failure
+from app.settings import settings
 
+log = logging.getLogger(__name__)
 REPLIES = Path(__file__).resolve().parents[1] / "data360-replies"
+# Seconds to wait for one reply, and seconds between two calls at least. The endpoint publishes no limit.
+PATIENCE, PAUSE = 30, 1.0
+# Rows asked for in each reply after the first, and how many replies one request may take.
+PAGE, MOST_PAGES = 100, 20
+lock = threading.Lock()
+# What the handshake gave, sent with every later call of this process.
+session = {}
+last_call = 0.0
 
 
 class Data360Error(Failure):
     pass
 
 
+def path(tool: str, arguments: dict) -> Path:
+    key = hashlib.sha256(json.dumps([tool, arguments], sort_keys=True).encode()).hexdigest()[:10]
+    return REPLIES / f"{tool}.{key}.json"
+
+
 def load(tool: str, arguments: dict) -> dict:
     """One saved call: the reply and the time it was saved."""
-    key = hashlib.sha256(json.dumps([tool, arguments], sort_keys=True).encode()).hexdigest()[:10]
-    saved = REPLIES / f"{tool}.{key}.json"
+    saved = path(tool, arguments)
     if not saved.exists():
         raise Data360Error("no-saved-reply", f"No saved reply for {tool} with {arguments}.")
     return json.loads(saved.read_text())
 
 
+def save(tool: str, arguments: dict, reply: dict, saved_at: str) -> Path:
+    saved = path(tool, arguments)
+    kept = {"tool": tool, "arguments": arguments, "saved_at": saved_at, "reply": reply}
+    saved.write_text(json.dumps(kept, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return saved
+
+
+def post(message: dict) -> tuple[dict | None, str]:
+    """One JSON-RPC message to the endpoint: its answer, and the time on the endpoint's clock."""
+    global last_call
+    time.sleep(max(0.0, last_call + PAUSE - time.monotonic()))
+    headers = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json",
+               "User-Agent": "mcp-client/0.1", **session}
+    request = urllib.request.Request(settings.data360_url, json.dumps(message).encode(), headers)
+    try:
+        with urllib.request.urlopen(request, timeout=PATIENCE) as reply:
+            body, kind, sent = reply.read().decode(), reply.headers.get("Content-Type", ""), reply.headers.get("Date")
+            if reply.headers.get("Mcp-Session-Id"):
+                session["Mcp-Session-Id"] = reply.headers["Mcp-Session-Id"]
+    finally:
+        last_call = time.monotonic()
+    if "text/event-stream" in kind:
+        # The answer arrives as one event of a stream.
+        body = next((line[5:] for line in reversed(body.splitlines()) if line.startswith("data:") and line[5:].strip()), "")
+    at = parsedate_to_datetime(sent).astimezone(UTC) if sent else datetime.now(UTC)
+    return (json.loads(body) if body.strip() else None), at.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def live(tool: str, arguments: dict) -> dict:
+    """One tool call on the endpoint, shaped like a saved one: the reply and the time it was given."""
+    with lock:
+        try:
+            if "MCP-Protocol-Version" not in session:
+                hello, _ = post({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+                    "protocolVersion": "2025-06-18", "capabilities": {},
+                    "clientInfo": {"name": "mcp-client", "version": "0.1"}}})
+                session["MCP-Protocol-Version"] = hello["result"]["protocolVersion"]
+                post({"jsonrpc": "2.0", "method": "notifications/initialized"})
+            answer, at = post({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                               "params": {"name": tool, "arguments": arguments}})
+            result = answer["result"]
+            if result.get("isError"):
+                raise ValueError("the endpoint reports an error")
+            return {"reply": result["structuredContent"], "saved_at": at}
+        except (OSError, ValueError, LookupError, TypeError) as error:
+            # The next call starts with a new handshake.
+            session.clear()
+            raise Data360Error("source-unavailable", "Data360 gave no usable answer.") from error
+
+
+def fetch(tool: str, arguments: dict) -> dict:
+    """One call with the time of its reply: live when an address is set, otherwise the saved reply."""
+    if not settings.data360_url:
+        return load(tool, arguments)
+    try:
+        return live(tool, arguments)
+    except Data360Error:
+        if not path(tool, arguments).exists():
+            raise
+        log.warning("Data360 gave no answer to %s, so a saved reply is used", tool)
+        return load(tool, arguments)
+
+
 def call(tool: str, arguments: dict) -> dict:
-    return load(tool, arguments)["reply"]
+    return fetch(tool, arguments)["reply"]
 
 
 def indicator(database: str, id: str) -> dict:
@@ -44,17 +130,43 @@ def asked(database: str, indicator: str, economies: list[str], first: int, last:
 
 def rows(database: str, indicator: str, economies: list[str], first: int, last: int) -> list[dict]:
     """The values of one indicator for some economies and years, oldest first. A value stays the text Data360 sent."""
-    saved = load("data360_get_data", asked(database, indicator, economies, first, last))
-    reply = saved["reply"]
-    if reply.get("error") or not reply.get("data"):
-        raise Data360Error("no-data", reply.get("error") or f"Data360 has no values for {indicator}, {first} to {last}.")
-    # One reply holds a limited number of rows. A report built from a part of them would miss years and not say so.
-    if reply.get("has_more"):
-        raise Data360Error("too-many-rows", f"Data360 has more values for {indicator} than one reply holds.")
-    found = [{**row, "retrieved_at": saved["saved_at"]} for row in reply["data"]]
-    return sorted(found, key=lambda row: (row["REF_AREA"], row["TIME_PERIOD"]))
+    wanted, found, offset = asked(database, indicator, economies, first, last), [], 0
+    for _ in range(MOST_PAGES):
+        saved = fetch("data360_get_data", wanted | ({"offset": offset, "limit": PAGE} if offset else {}))
+        reply = saved["reply"]
+        if reply.get("error") or not (reply.get("data") or found):
+            raise Data360Error("no-data", reply.get("error") or f"Data360 has no values for {indicator}, {first} to {last}.")
+        found += [{**row, "retrieved_at": saved["saved_at"]} for row in reply["data"]]
+        if not reply.get("has_more"):
+            return sorted(found, key=lambda row: (row["REF_AREA"], row["TIME_PERIOD"]))
+        offset = len(found)
+    # A report built from a part of the rows would miss years and not say so.
+    raise Data360Error("too-many-rows", f"Data360 has more than {len(found)} values for {indicator}. Narrow the request.")
 
 
 def link(database: str, indicator: str, economies: list[str], first: int, last: int) -> str:
     """The public address that returns the same rows. The evidence panel shows it."""
     return call("data360_get_data_api_url", asked(database, indicator, economies, first, last))["result"]
+
+
+def economies(text: str) -> list[dict]:
+    """Economies and groups of economies whose name or code matches the text, best match first."""
+    found = call("data360_find_codelist_value", {"codelist_type": "REF_AREA", "query": text, "limit": 10})
+    return [{"code": match["id"], "name": match["name"], "is_group": match["is_group"], "score": match["score"]}
+            for match in found.get("result") or []]
+
+
+def indicators(text: str, economy: str | None = None) -> list[dict]:
+    """Indicators that match the text. With an economy, each says whether it has values for it."""
+    arguments = {"query": text, "limit": 10} | ({"required_country": economy} if economy else {})
+    found = call("data360_search_indicators", arguments)
+    return [{"database": {"id": match["database_id"], "name": match["database_name"]}, "id": match["idno"],
+             "name": match["name"], "periodicity": match.get("periodicity"), "years": match.get("time_period_range"),
+             "available": (match.get("covers_country") or {}).get(economy) if economy else None}
+            for match in found.get("indicators") or []]
+
+
+if __name__ == "__main__":
+    tool, arguments = sys.argv[1], json.loads(sys.argv[2])
+    made = live(tool, arguments)
+    print(save(tool, arguments, made["reply"], made["saved_at"]))

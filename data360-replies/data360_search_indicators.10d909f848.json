@@ -1,0 +1,19 @@
+{
+  "tool": "data360_search_indicators",
+  "arguments": {
+    "query": "zzzzqq",
+    "limit": 10
+  },
+  "saved_at": "2026-11-21T03:58:30Z",
+  "reply": {
+    "count": 0,
+    "total_count": 0,
+    "offset": 0,
+    "has_more": false,
+    "next_offset": null,
+    "indicators": [],
+    "required_country": null,
+    "country_names": null,
+    "error": "No indicators found for: 'zzzzqq'"
+  }
+}

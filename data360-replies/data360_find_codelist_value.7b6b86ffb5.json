@@ -1,0 +1,43 @@
+{
+  "tool": "data360_find_codelist_value",
+  "arguments": {
+    "codelist_type": "REF_AREA",
+    "query": "ken",
+    "limit": 10
+  },
+  "saved_at": "2026-11-21T03:58:25Z",
+  "reply": {
+    "result": [
+      {
+        "id": "KEN",
+        "name": "Kenya",
+        "score": 100,
+        "is_group": false
+      },
+      {
+        "id": "KENGEN",
+        "name": "Kenya Electricity Generating Company (KENGEN)",
+        "score": 95,
+        "is_group": false
+      },
+      {
+        "id": "KenyaPow",
+        "name": "Kenya Power and Lighting Company (Kenya Pow)",
+        "score": 95,
+        "is_group": false
+      },
+      {
+        "id": "KETRACO",
+        "name": "Kenya Electricity Transmission Co. (KETRACO)",
+        "score": 90,
+        "is_group": false
+      },
+      {
+        "id": "KPLC",
+        "name": "Kenya Power and Lighting Company (KPLC)",
+        "score": 90,
+        "is_group": false
+      }
+    ]
+  }
+}

@@ -8,7 +8,7 @@ from pathlib import Path
 # Set before the app is imported. No .env.test exists, so tests never read a local settings file.
 os.environ.update(APP_ENV="test", AUTH_MODE="dev", CORS_ORIGINS='["http://localhost:3000"]',
                   DATABASE_URL=f"sqlite:///{tempfile.mkdtemp()}/test.db", QUEUE_CONNECTION="memory",
-                  MODEL_URL="", MODEL_NAME="", MODEL_KEY="")
+                  MODEL_URL="", MODEL_NAME="", MODEL_KEY="", DATA360_URL="")
 
 import pytest
 from fastapi.testclient import TestClient

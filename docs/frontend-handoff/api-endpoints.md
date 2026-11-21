@@ -56,6 +56,8 @@ Work on one widget of a draft starts a job that carries `widget_id`. The report 
 - `POST /widgets` adds a widget at the end of a page: `{"page_id", "type", "title", "width", "by_hand", "indicator", "instruction"}`, of which only the first two are needed. `by_hand: true` makes an empty text to write in. Otherwise a job fills the widget from the report's data, and `instruction` tells the AI model how to write it. The reply is `201` with `{"widget": ..., "job_id": ...}`.
 - `DELETE /pages/{id}/widgets/{wid}` removes a widget for good and answers `204`. To keep it out of sight and bring it back later, save `state: hidden`.
 
+The two lookups pass what was typed to Data360, in lower case, and return its ten best matches. `q` needs two characters at least. An economy match carries `score`, 100 for an exact match, and `is_group` for a region or an income group. An indicator match carries `years`, the first and last year with values, and `available`, which says whether the economy named in `economy` has values and is null when none was named. A search that finds nothing returns an empty list. When Data360 does not answer, the reply is `502`.
+
 ## 1. First build
 
 | Method | Path | Purpose | Request | Response |
