@@ -8,6 +8,7 @@ import time
 from contextlib import ExitStack
 
 from azure.servicebus import ServiceBusClient
+from azure.servicebus.exceptions import ServiceBusError
 
 from app import assist, db, export, generate, model, plan, queue, suggest, usage, versions
 from app.errors import Failure
@@ -89,25 +90,30 @@ def main(idle: float | None = None, names: list[str] | None = None) -> None:
     if unknown := [name for name in names if name not in queue.NAMES]:
         raise SystemExit(f"No queue is named {', '.join(unknown)}. The queues are: {', '.join(queue.NAMES)}.")
     db.check(db.engine)
-    with ServiceBusClient.from_connection_string(settings.queue_connection) as client, ExitStack() as opened:
-        receivers = [opened.enter_context(client.get_queue_receiver(name)) for name in names]
-        log.info("waiting for jobs on %s", ", ".join(names))
-        last_message, next_sweep = time.monotonic(), 0.0
-        while idle is None or time.monotonic() - last_message < idle:
-            if time.monotonic() >= next_sweep:
-                with db.open_session() as session:
-                    queue.send_waiting(session, older_than=SWEEP_EVERY)
-                next_sweep = time.monotonic() + SWEEP_EVERY
-            for receiver in receivers:
-                for message in receiver.receive_messages(max_message_count=1, max_wait_time=1):
-                    last_message = time.monotonic()
-                    try:
-                        run(str(message))
-                        receiver.complete_message(message)
-                    except Exception:
-                        # Given back to the queue. After the third delivery the queue sets the message aside.
-                        log.exception("message %s could not be handled", message.message_id)
-                        receiver.abandon_message(message)
+    try:
+        with ServiceBusClient.from_connection_string(settings.queue_connection) as client, ExitStack() as opened:
+            receivers = [opened.enter_context(client.get_queue_receiver(name)) for name in names]
+            log.info("waiting for jobs on %s", ", ".join(names))
+            last_message, next_sweep = time.monotonic(), 0.0
+            while idle is None or time.monotonic() - last_message < idle:
+                if time.monotonic() >= next_sweep:
+                    with db.open_session() as session:
+                        queue.send_waiting(session, older_than=SWEEP_EVERY)
+                    next_sweep = time.monotonic() + SWEEP_EVERY
+                for receiver in receivers:
+                    for message in receiver.receive_messages(max_message_count=1, max_wait_time=1):
+                        last_message = time.monotonic()
+                        try:
+                            run(str(message))
+                            receiver.complete_message(message)
+                        except Exception:
+                            # Given back to the queue. After the third delivery the queue sets the message aside.
+                            log.exception("message %s could not be handled", message.message_id)
+                            receiver.abandon_message(message)
+    except ServiceBusError as error:
+        reason = " ".join(str(error).split())
+        raise SystemExit(f"The queue at {queue.address()} cannot be used: {reason} "
+                         "On a laptop the queue is started with: docker compose up -d") from None
 
 
 if __name__ == "__main__":

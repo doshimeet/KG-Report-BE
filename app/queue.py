@@ -18,6 +18,12 @@ senders = {}
 lock = threading.Lock()
 
 
+def address() -> str:
+    """Where the queue is, without its key."""
+    parts = settings.queue_connection.split(";")
+    return next((part.removeprefix("Endpoint=") for part in parts if part.startswith("Endpoint=")), "QUEUE_CONNECTION")
+
+
 def send(kind: str, job_id: str) -> None:
     if settings.queue_connection == "memory":
         pending.append(job_id)
@@ -26,7 +32,9 @@ def send(kind: str, job_id: str) -> None:
     # One sender per queue for the process, opened on first use. Opening one takes about a second, and it is not thread-safe.
     with lock:
         if name not in senders:
-            senders[name] = ServiceBusClient.from_connection_string(settings.queue_connection).get_queue_sender(name)
+            # One more try and no longer. A job whose message does not go out is sent by the worker later.
+            client = ServiceBusClient.from_connection_string(settings.queue_connection, retry_total=1)
+            senders[name] = client.get_queue_sender(name)
         # The job ID is the message ID too, so a queue with duplicate detection drops a message that is sent twice.
         senders[name].send_messages(ServiceBusMessage(job_id, message_id=job_id))
 

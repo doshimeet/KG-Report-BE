@@ -2,9 +2,11 @@ import contextlib
 import copy
 
 import pytest
+from azure.servicebus.exceptions import ServiceBusConnectionError
 from sqlalchemy.orm.exc import StaleDataError
 
 from app import db, queue, worker
+from app.settings import settings
 
 
 def widget_ids(report):
@@ -111,6 +113,36 @@ def test_a_job_started_while_the_queue_is_down_waits_and_is_sent_later(client, r
     assert list(queue.pending) == [job_id]
     run_jobs()
     assert client.get(f"/reports/{report['id']}").json()["status"] == "outline"
+
+
+def test_a_queue_that_is_down_is_one_line_in_the_log_of_the_api(client, report, queue_down, caplog, monkeypatch):
+    monkeypatch.setattr(settings, "queue_connection", "SharedAccessKey=secret;Endpoint=sb://localhost:5673;")
+    with queue_down():
+        job_id = client.post(f"/reports/{report['id']}/outline").json()["job_id"]
+    [line] = [record for record in caplog.records if job_id in record.getMessage()]
+    assert line.exc_info is None
+    said = f"job {job_id} waits: the queue at sb://localhost:5673 cannot be used: the queue does not answer"
+    assert line.getMessage() == said
+
+
+def test_a_worker_that_cannot_reach_the_queue_stops_with_one_line(monkeypatch):
+    class Down:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *error):
+            return False
+
+        def get_queue_receiver(self, name):
+            raise ServiceBusConnectionError(message="Connection refused\nError condition: amqp:socket-error.")
+
+    monkeypatch.setattr(settings, "queue_connection", "Endpoint=sb://localhost:5673;SharedAccessKey=secret;")
+    monkeypatch.setattr(worker.ServiceBusClient, "from_connection_string", lambda *given, **more: Down())
+    with pytest.raises(SystemExit) as stopped:
+        worker.main(idle=1)
+    said = str(stopped.value)
+    assert said.startswith("The queue at sb://localhost:5673 cannot be used: Connection refused Error condition")
+    assert "docker compose up -d" in said and "secret" not in said and "\n" not in said
 
 
 def test_a_message_is_sent_once(client, report, queue_down):

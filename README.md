@@ -44,6 +44,8 @@ With `--profile full` the stack also has SQL Server on port 1433, the API and th
 
 Port 4577 is the file store and port 5673 is the queue. `queues.json` lists the queues that exist. Floci AZ starts a second container for the queue, which is why it is given the Docker socket. Messages and files are kept in memory and are gone after a restart.
 
+When the queue cannot be reached, the worker stops with one line that says so and how to start the queue. The API still answers `202`, keeps the job and logs one line. The worker sends the job's message once it runs again.
+
 ## Test
 
 ```

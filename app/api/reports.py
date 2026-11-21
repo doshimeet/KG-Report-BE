@@ -66,10 +66,11 @@ def start_job(session, request: Request, report: db.Report, kind: str, total: in
         queue.send(kind, job.id)
         job.sent = True
         session.commit()
-    except Exception:
+    except Exception as error:
         # The job stays stored as not sent. The worker sends its message once the queue answers again.
         session.rollback()
-        log.warning("job %s waits for the queue", job.id, exc_info=True)
+        log.warning("job %s waits: the queue at %s cannot be used: %s", job.id, queue.address(),
+                    " ".join(str(error).split()))
     return {"job_id": job.id}
 
 
