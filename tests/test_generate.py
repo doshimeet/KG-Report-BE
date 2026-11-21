@@ -224,3 +224,14 @@ def test_two_economies_give_two_key_figures_and_two_lines():
     # one sentence on how the value moved is true for one line only
     assert builders.chart(indicator, made)["description"] == (
         "Line chart of GDP per capita in Kenya, United States from 2022 to 2023.")
+
+
+def test_a_job_puts_its_time_on_the_report_and_leaves_the_edit_counter_alone(client, planned, run_jobs):
+    def stored():
+        with db.open_session() as session:
+            report = session.get(db.Report, planned["id"])
+            return report.updated_at, report.row_version
+    client.post(f"/reports/{planned['id']}/generate")
+    started, counter = stored()
+    run_jobs()
+    assert stored()[0] > started and stored()[1] == counter

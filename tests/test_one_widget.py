@@ -292,3 +292,31 @@ def test_removing_the_only_widget_that_showed_a_claim_wrongly_clears_its_verdict
     assert client.get(f"/claims/{claim}").json()["verdict"]["status"] == "failed"
     client.delete(f"/pages/{draft['pages'][0]['id']}/widgets/{widget('narrative')['id']}")
     assert client.get(f"/claims/{claim}").json()["verdict"]["status"] == "verified"
+
+
+@pytest.mark.parametrize("on, step", [("chart", "app.data360.rows"), ("narrative", "app.writer.write"),
+                                      ("chart", "app.verifier.run")],
+                         ids=["while rows are fetched", "while the text is written", "while the numbers are checked"])
+def test_an_edit_made_while_a_job_runs_on_another_widget_does_not_fail_the_job(client, draft, widget, edit, run_jobs,
+                                                                               monkeypatch, on, step):
+    import importlib
+    other = "narrative" if on == "chart" else "chart"
+    module, name = step.rsplit(".", 1)
+    real = getattr(importlib.import_module(module), name)
+
+    saved = []
+
+    def meanwhile(*args):
+        # The author saves a title on another widget while the worker is in the middle of this step. Once only:
+        # the save runs the check too.
+        if not saved:
+            saved.append(True)
+            assert edit(widget(other), title="Changed meanwhile").status_code == 200
+        return real(*args)
+    monkeypatch.setattr(step, meanwhile)
+    job = client.post(f"/widgets/{widget(on)['id']}/regenerate").json()["job_id"]
+    run_jobs()
+    assert client.get(f"/jobs/{job}").json()["status"] == "succeeded"
+    now = {w["type"]: w for w in client.get(f"/reports/{draft['id']}").json()["pages"][0]["widgets"]}
+    assert now[other]["title"] == "Changed meanwhile" and now[on]["state"] == "draft"
+    assert client.get(f"/reports/{draft['id']}").json()["status"] == "draft"

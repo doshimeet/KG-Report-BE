@@ -17,7 +17,7 @@ The example files are in `examples/`. Back-end tests will check responses agains
 - IDs are opaque strings. Send them back as received.
 - Long-running work returns `202` with a job ID. Poll `GET /api/v1/jobs/{id}` once a second until `status` is
   `succeeded`, `failed` or `cancelled`, then load the report again.
-- An edit sends the `row_version` it was based on. A stale edit returns `409`.
+- An edit sends the `row_version` it was based on. A stale edit returns `409`. A job changes no `row_version` but that of the one widget it builds again, so an edit saved while a job runs on another widget is not stale and does not disturb the job.
 - Errors are problem details (RFC 9457) with the media type `application/problem+json`, and always carry a
   `correlation_id`.
 - CORS allows `http://localhost:3000` for local development.

@@ -41,7 +41,8 @@ def run(job_id: str) -> None:
         model.used.clear()
         try:
             work(session, report, job)
-            report.status = status_when_done or report.status
+            if status_when_done:
+                db.touch(session, report, status=status_when_done)
             if event and not job.widget_id:
                 versions.create(report, event)
             job.status = "succeeded"
@@ -62,10 +63,11 @@ def run(job_id: str) -> None:
                 session.get(db.Export, job.export_id).status = "failed"
             else:
                 # Work on one widget leaves the report a draft. A whole plan or generate job puts it back a step.
-                report.status = "draft" if job.widget_id else "outline" if report.pages else "intake"
+                db.touch(session, report, status="draft" if job.widget_id else "outline" if report.pages else "intake")
         model.stopped = False
         usage.record(session, job)
-        report.updated_at = job.updated_at = db.now()
+        job.updated_at = db.now()
+        db.touch(session, report)
         session.commit()
         log.info("job %s %s, request %s", job_id, job.status, job.correlation_id)
 

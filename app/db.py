@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import JSON, ForeignKey, String, create_engine, inspect
+from sqlalchemy import JSON, ForeignKey, String, create_engine, inspect, update
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 from app.settings import settings
@@ -45,6 +45,15 @@ def check(engine) -> None:
 
 class Base(DeclarativeBase):
     pass
+
+
+def touch(session, report: "Report", **changed) -> None:
+    """A job's own write to the row of its report: the time, and the status when it changes.
+
+    It leaves row_version alone. An edit the author saves while a job runs does not make the job fail, and a job
+    does not make the author's next save stale.
+    """
+    session.execute(update(Report).where(Report.id == report.id).values(updated_at=now(), **changed))
 
 
 class Report(Base):

@@ -46,16 +46,18 @@ def test_planning_again_replaces_the_outline(client, planned, run_jobs):
     assert client.post(f"/reports/{planned['id']}/outline").status_code == 202
     run_jobs()
     again = client.get(f"/reports/{planned['id']}").json()
-    assert (again["status"], again["row_version"], len(again["pages"]), len(widget_ids(again))) == ("outline", 5, 1, 4)
+    assert (again["status"], again["row_version"], len(again["pages"]), len(widget_ids(again))) == ("outline", 3, 1, 4)
     assert not set(widget_ids(again)) & set(widget_ids(planned))
 
 
 def test_a_message_delivered_twice_plans_once(client, report):
     job_id = client.post(f"/reports/{report['id']}/outline").json()["job_id"]
     worker.run(job_id)
+    once = client.get(f"/reports/{report['id']}").json()
     worker.run(job_id)
     now = client.get(f"/reports/{report['id']}").json()
-    assert (now["row_version"], len(now["pages"]), len(widget_ids(now))) == (3, 1, 4)
+    # A second run would make new widgets with new IDs.
+    assert now == once and (len(now["pages"]), len(widget_ids(now))) == (1, 4)
 
 
 def test_a_message_for_an_unknown_job_is_ignored():
@@ -223,8 +225,8 @@ def test_put_with_a_stale_row_version_answers_409(client, example, planned):
     reply = client.put(f"/reports/{planned['id']}/outline", json=planned)
     assert reply.status_code == 409
     body = reply.json()
-    assert (body["type"], body["current_row_version"]) == (example("problem-409")["type"], 4)
-    assert body["detail"] == ("Row version 3 was sent and the stored version is 4. "
+    assert (body["type"], body["current_row_version"]) == (example("problem-409")["type"], 3)
+    assert body["detail"] == ("Row version 2 was sent and the stored version is 3. "
                               "Load the report again and reapply the edit.")
 
 

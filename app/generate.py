@@ -55,7 +55,8 @@ def apply(session, report: db.Report, job: db.Job) -> None:
                 widget.insight = writer.insight(widget.type, made, report.intake, job.instruction)
                 filled(widget, job)
         job.done += len(widgets)
-        job.updated_at = report.updated_at = db.now()
+        job.updated_at = db.now()
+        db.touch(session, report)
         session.commit()
     # The texts come last. Each is written from the claims the report now holds, and from nothing else.
     made = list(known.values())
@@ -69,7 +70,8 @@ def apply(session, report: db.Report, job: db.Job) -> None:
         else:
             fail(widget, job, "No data was fetched, so there is nothing to write from.", True)
         job.done += 1
-        job.updated_at = report.updated_at = db.now()
+        job.updated_at = db.now()
+        db.touch(session, report)
         session.commit()
     verifier.run(report)
 
