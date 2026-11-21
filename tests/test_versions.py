@@ -1,7 +1,13 @@
 """Finalise a report, and a version as a PDF file."""
-import pytest
+from pathlib import Path
 
-from app import export, files
+import pytest
+import reportlab
+from PIL import Image
+from pydantic import ValidationError
+
+from app import catalog, export, files
+from app.schemas import Brand, BrandFonts
 
 
 def test_finalising_closes_the_report_with_a_second_version(client, draft, widget):
@@ -134,6 +140,80 @@ def test_a_hidden_widget_is_left_out_of_the_pdf(client, draft, widget, edit, run
 def test_the_chart_is_drawn_as_the_kind_the_widget_has(widget, kind, drawn):
     picture = export.picture(widget("chart")["content"] | {"chart_type": kind})
     assert [type(part).__name__ for part in picture.contents] == [drawn]
+
+
+def test_a_bar_chart_starts_at_zero(widget):
+    chart = export.picture(widget("chart")["content"] | {"chart_type": "bar"}).contents[0]
+    assert chart.valueAxis.valueMin == 0
+    assert [chart.valueAxis.labelTextFormat(value) for value in (1800, 2.5, 0)] == ["1,800", "2.5", "0"]
+
+
+def test_a_chart_takes_its_colors_from_the_brand_in_order(widget, monkeypatch):
+    monkeypatch.setattr(catalog.BRAND.colors, "chart", ["#ff0000", "#00ff00"])
+    content = widget("chart")["content"]
+    lines = export.picture(content | {"series": content["series"] * 3}).contents[0].lines
+    assert [lines[position].strokeColor.hexval() for position in range(3)] == ["0xff0000", "0x00ff00", "0xff0000"]
+
+
+@pytest.fixture
+def pdf(client, draft, run_jobs):
+    """pdf() is the first version of the Kenya draft as the bytes of a new export."""
+    def made():
+        export_id = client.post(f"/versions/{draft['current_version']['id']}/exports").json()["export_id"]
+        run_jobs()
+        file = client.get(f"/exports/{export_id}/download")
+        assert file.status_code == 200
+        return file.content
+    return made
+
+
+def test_every_page_carries_the_name_of_the_brand_and_its_number(pdf, monkeypatch):
+    monkeypatch.setattr(export, "COMPRESS", 0)
+    text = pdf().decode("latin-1")
+    assert text.count("(Atlas Studio)") == text.count("/Type /Page\n") == 2
+    assert "(Page 1)" in text and "(Page 2)" in text and "(Page 3)" not in text
+    assert "(Kenya since 2019: income per person. Version 1, " in text
+
+
+def test_the_pdf_takes_its_look_from_the_brand(pdf, monkeypatch):
+    monkeypatch.setattr(export, "COMPRESS", 0)
+    brand = catalog.BRAND.model_copy(deep=True)
+    brand.name, brand.footer = "Another name", "Official use only"
+    brand.colors.bar, brand.colors.heading = "#ff0000", "#00ff00"
+    monkeypatch.setattr(catalog, "BRAND", brand)
+    text = pdf().decode("latin-1")
+    assert "(Another name)" in text and "Atlas Studio" not in text
+    assert text.count("(Official use only)") == 2 and "(Kenya since 2019: income per person. Version" not in text
+    assert "1 0 0 rg" in text and "0 1 0 rg" in text
+
+
+def test_the_fonts_of_the_brand_are_put_in_the_file_when_both_are_there(pdf, monkeypatch):
+    folder = Path(reportlab.__file__).parent / "fonts"
+    assert b"FontFile2" not in pdf()
+    monkeypatch.setattr(catalog.BRAND, "fonts", BrandFonts(regular=str(folder / "Vera.ttf"), bold="fonts/missing.ttf"))
+    assert b"FontFile2" not in pdf()
+    monkeypatch.setattr(catalog.BRAND.fonts, "bold", str(folder / "VeraBd.ttf"))
+    with_files = pdf()
+    assert b"BitstreamVeraSans-Roman" in with_files and b"BitstreamVeraSans-Bold" in with_files
+    # The file the tests read keeps its text as text.
+    monkeypatch.setattr(export, "COMPRESS", 0)
+    readable = pdf()
+    assert b"(Atlas Studio)" in readable and b"FontFile2" not in readable
+
+
+def test_a_logo_named_by_the_brand_is_drawn_once_for_all_pages(pdf, monkeypatch, tmp_path):
+    assert b"/Subtype /Image" not in pdf()
+    Image.new("RGB", (40, 10), "white").save(tmp_path / "logo.png")
+    monkeypatch.setattr(catalog.BRAND, "logo", str(tmp_path / "logo.png"))
+    assert pdf().count(b"/Subtype /Image") == 1
+
+
+def test_a_color_of_the_brand_that_is_not_a_color_is_refused():
+    brand = catalog.BRAND.model_dump()
+    Brand.model_validate(brand)
+    for wrong in ("navy", "#12345", "002244", "#0022445", "x#002244"):
+        with pytest.raises(ValidationError):
+            Brand.model_validate(brand | {"colors": brand["colors"] | {"bar": wrong}})
 
 
 def test_a_file_that_is_not_ready_or_not_ones_own(client, draft, switch_author):

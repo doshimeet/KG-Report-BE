@@ -403,6 +403,41 @@ class JobAccepted(Model):
     job_id: str
 
 
+Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
+
+
+class BrandFonts(Model):
+    # Paths under config/. A file that is not there leaves the PDF in Helvetica.
+    regular: str
+    bold: str
+
+
+class BrandColors(Model):
+    bar: Color
+    heading: Color
+    text: Color
+    muted: Color
+    table_head: Color
+    line: Color
+    note_fill: Color
+    note_line: Color
+    chart_grid: Color
+    chart_text: Color
+    # One per series of a chart, in order.
+    chart: list[Color] = Field(min_length=1)
+
+
+class Brand(Model):
+    """How an exported file looks."""
+    name: Annotated[str, StringConstraints(min_length=1)]
+    # A path under config/, or empty for no logo.
+    logo: str
+    # A line at the foot of every page, such as a classification. Empty prints the title and the version there.
+    footer: str
+    fonts: BrandFonts
+    colors: BrandColors
+
+
 class Limits(Model):
     version: int
     tokens_per_person_per_day: int = Field(gt=0)

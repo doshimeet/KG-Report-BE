@@ -1,0 +1,22 @@
+{
+  "name": "Atlas Studio",
+  "logo": "",
+  "footer": "",
+  "fonts": {
+    "regular": "fonts/OpenSans-Regular.ttf",
+    "bold": "fonts/OpenSans-Bold.ttf"
+  },
+  "colors": {
+    "bar": "#002244",
+    "heading": "#012740",
+    "text": "#181f25",
+    "muted": "#4b5e71",
+    "table_head": "#e7edf3",
+    "line": "#dae3eb",
+    "note_fill": "#f6fcff",
+    "note_line": "#0071bc",
+    "chart_grid": "#ced4de",
+    "chart_text": "#666666",
+    "chart": ["#106ca1", "#b65f0c", "#664ab6", "#208383", "#bb3b64", "#081079", "#0c7c68", "#aa0000", "#767712"]
+  }
+}

@@ -1,9 +1,9 @@
-"""Report types and persona presets, read from config/ when the app starts."""
+"""What is read from config/ when the app starts."""
 from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from app.schemas import Checks, Limits, Persona, ReportType, Source
+from app.schemas import Brand, Checks, Limits, Persona, ReportType, Source
 
 CONFIG = Path(__file__).resolve().parent.parent / "config"
 
@@ -19,3 +19,5 @@ SOURCES: list[Source] = load(CONFIG / "sources.json", Source)
 LIMITS: Limits = Limits.model_validate_json((CONFIG / "limits.json").read_bytes())
 # The governance checks: which rules run and how severe a finding of each is.
 CHECKS: Checks = Checks.model_validate_json((CONFIG / "checks.json").read_bytes())
+# The look of an exported file.
+BRAND: Brand = Brand.model_validate_json((CONFIG / "brand.json").read_bytes())
