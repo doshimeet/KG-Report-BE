@@ -1,13 +1,31 @@
 """The writer: the text of one widget, written from claims.
 
 A number in the text is a piece of its own that names its claim. No value is ever typed into a sentence.
-For now the sentences come from a template. The AI model takes its place behind write().
+The AI model writes when one is set up and its answer keeps that rule. Otherwise a template writes.
 """
+import logging
+import re
 from decimal import Decimal
 from itertools import groupby
 
-from app import claims
+from app import claims, model, verifier
+from app.errors import Failure
 
+log = logging.getLogger(__name__)
+# What the model is told on every call.
+RULES = ("You write short, plain text for a data report. You are given facts, each with a marker such as [C1]. "
+         "Wherever you state a value, write the marker of its fact and nothing else. Never type a value yourself, and "
+         "state no value that is not among the facts. Years may be typed. Give no cause and no forecast that the "
+         "facts do not show. No headings, no lists, no markdown. "
+         'Answer as JSON: {"title": "a short title", "text": "..."}')
+TASKS = {"text": "Write one paragraph of two to four sentences on how the values moved.",
+         "kpi": "Write one sentence of at most 25 words on what stands out. It goes under a key figure that shows the "
+                "latest value.",
+         "chart": "Write one sentence of at most 25 words on what stands out. It goes under a line chart.",
+         "table": "Write one sentence of at most 25 words on what stands out. It goes under a table of the values."}
+MARKER = re.compile(r"\[C(\d+)\]")
+# With more facts than this the request grows too long, and the template writes.
+MOST_FACTS = 200
 WORDS = ("two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 
 
@@ -65,20 +83,105 @@ def paragraph(series: list[dict]) -> dict:
     return {"type": "paragraph", "children": pieces}
 
 
-def write(made: list[dict]) -> dict:
-    """The content of a text widget: one paragraph for each indicator and economy among the claims it may use."""
-    def subject(claim):
-        return claim["indicator"]["id"], claim["economy"]["code"]
-    ordered = sorted(made, key=lambda claim: (*subject(claim), claim["period"]))
-    return {"blocks": [paragraph(list(series)) for _, series in groupby(ordered, key=subject)]}
+def subject(claim: dict) -> tuple:
+    return claim["indicator"]["id"], claim["economy"]["code"]
 
 
-def insight(type: str, series: list[dict]) -> dict | None:
-    """What stands out in the claims of a key figure, a chart or a table, with no value in it.
+def in_order(made: list[dict]) -> list[dict]:
+    return sorted(made, key=lambda claim: (*subject(claim), claim["period"]))
 
-    None when there is nothing short and true to say: one period, several economies, or two periods that share
-    the highest or the lowest value.
+
+def as_pieces(text: str, markers: dict) -> list[list[dict]]:
+    """The model's text as paragraphs of pieces. A marker becomes a number that names its claim.
+
+    Raises Failure when the text breaks a rule. The message is written for the model, which gets one more try.
     """
+    if not isinstance(text, str) or not text.strip() or len(text) > 4000:
+        raise Failure("model-answer-refused", "The answer had no text, or too much of it.")
+    named = verifier.in_names(markers)
+    paragraphs = []
+    for part in re.split(r"\n\s*\n", text.strip()):
+        pieces = []
+        for position, bit in enumerate(MARKER.split(part)):
+            if position % 2:
+                if f"C{bit}" not in markers:
+                    raise Failure("model-answer-refused", f"The marker [C{bit}] is not among the facts.")
+                pieces.append(claims.ref(markers[f"C{bit}"]))
+            elif bit:
+                if typed := verifier.typed(bit, named):
+                    raise Failure("model-answer-refused", f"The value {typed[0]} was typed in. Write the marker of "
+                                                          "its fact in its place, or leave the value out.")
+                pieces.append({"text": bit})
+        paragraphs.append(pieces)
+    return paragraphs
+
+
+def marked(paragraphs: list[list[dict]], markers: dict) -> str:
+    """Pieces back as text for the model, with the marker of each number whose claim is among the facts."""
+    by_id = {claim["id"]: marker for marker, claim in markers.items()}
+    return "\n\n".join("".join(piece["text"] if "text" in piece else
+                               f"[{by_id[piece['claim']]}]" if piece["claim"] in by_id else piece["display"]
+                               for piece in pieces) for pieces in paragraphs)
+
+
+def by_model(task: str, made: list[dict], reader: dict | None = None, instruction: str | None = None,
+             now: list[list[dict]] | None = None) -> tuple[str | None, list[list[dict]]]:
+    """Has the model write from the claims: the title it proposes, and paragraphs of pieces.
+
+    reader is the intake of the report, for its audience and tone. instruction is what the author asked for.
+    now is the text as it stands. An answer that breaks a rule goes back once with the reason. After the second
+    refusal this raises Failure.
+    """
+    if len(made) > MOST_FACTS:
+        raise Failure("model-answer-refused", "There are too many facts for one request.")
+    markers = {f"C{number}": claim for number, claim in enumerate(in_order(made), 1)}
+    lines = ["Facts:"] + [f"[{marker}] {claim['indicator']['name']}, {claim['economy']['name']}, {claim['period']}: "
+                          f"{claims.display(claim['value'])}" for marker, claim in markers.items()]
+    lines += ["", TASKS[task]]
+    if reader:
+        lines.append(f"Audience: {reader['audience']}. Tone: {reader['tone']}.")
+    if now:
+        lines.append(f"The text now:\n{marked(now, markers)}")
+    if instruction:
+        lines.append(f"The author asks: {instruction}")
+    request, refused = "\n".join(lines), None
+    for _ in range(2):
+        if refused:
+            request += f"\n\nYour last answer was refused. {refused.message} Answer again."
+        reply = model.ask(RULES, request)
+        try:
+            paragraphs = as_pieces(reply.get("text"), markers)
+        except Failure as error:
+            refused = error
+            continue
+        title = reply.get("title")
+        fits = isinstance(title, str) and 0 < len(title.strip()) <= 200 and not verifier.typed(title)
+        return title.strip() if fits else None, paragraphs
+    raise refused
+
+
+def write(made: list[dict], reader: dict | None = None) -> dict:
+    """The content of a text widget, from the claims it may use. The model writes it, or else the template."""
+    if model.on():
+        try:
+            return {"blocks": [{"type": "paragraph", "children": pieces} for pieces in by_model("text", made, reader)[1]]}
+        except Failure as error:
+            log.warning("the template writes the text: %s", error.message)
+    # One paragraph for each indicator and economy.
+    return {"blocks": [paragraph(list(series)) for _, series in groupby(in_order(made), key=subject)]}
+
+
+def insight(type: str, series: list[dict], reader: dict | None = None) -> dict | None:
+    """What stands out in the claims of a key figure, a chart or a table. The model writes it, or else the template.
+
+    The template types no value. It gives None when there is nothing short and true to say: one period, several
+    economies, or two periods that share the highest or the lowest value.
+    """
+    if model.on():
+        try:
+            return {"children": by_model(type, series, reader)[1][0], "origin": "model"}
+        except Failure as error:
+            log.warning("the template writes the insight: %s", error.message)
     values = [Decimal(claim["value"]) for claim in series]
     if len(values) < 2 or len({claim["economy"]["code"] for claim in series}) > 1:
         return None

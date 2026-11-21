@@ -1,0 +1,46 @@
+"""The AI model: one call that sends a request and returns the reply. The only module that talks to it.
+
+It speaks the chat completions API, which the model service in Azure and a model server on a laptop both answer.
+"""
+import json
+import time
+import urllib.request
+
+from app.errors import Failure
+from app.settings import settings
+
+# Seconds to wait for one reply.
+PATIENCE = 120
+# One entry for each call since the list was last emptied: what the ledger needs to know.
+used = []
+
+
+def on() -> bool:
+    """False when no model is set up. The template writes then."""
+    return bool(settings.model_url)
+
+
+def ask(system: str, user: str) -> dict:
+    """The model's reply to one request, which must be a JSON object."""
+    body = {"model": settings.model_name, "temperature": 0, "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    headers = {"Content-Type": "application/json"}
+    if settings.model_key:
+        # A gateway may ask for the key under another name. Both common ones are sent.
+        headers |= {"Authorization": f"Bearer {settings.model_key}", "api-key": settings.model_key}
+    request = urllib.request.Request(settings.model_url.rstrip("/") + "/chat/completions", json.dumps(body).encode(),
+                                     headers)
+    started = time.monotonic()
+    try:
+        with urllib.request.urlopen(request, timeout=PATIENCE) as reply:
+            answer = json.load(reply)
+        said = json.loads(answer["choices"][0]["message"]["content"])
+        if not isinstance(said, dict):
+            raise ValueError("the reply is not an object")
+    except (OSError, ValueError, LookupError, TypeError) as error:
+        raise Failure("model-unavailable", "The AI model gave no usable answer.") from error
+    tokens = answer.get("usage") or {}
+    written = tokens.get("completion_tokens", 0)
+    used.append({"model": settings.model_name, "tokens_in": tokens.get("total_tokens", written) - written,
+                 "tokens_out": written, "seconds": round(time.monotonic() - started, 1)})
+    return said

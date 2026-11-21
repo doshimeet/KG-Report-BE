@@ -18,6 +18,8 @@ The last two lines each need a terminal of their own. The first is the API. The 
 
 The API is at `http://localhost:8000/api/v1`. The interactive docs at `http://localhost:8000/api/v1/docs` list the endpoints built so far.
 
+Text is written by the AI model when `MODEL_URL` in `.env.local` holds the address of a chat completions API, with `MODEL_NAME` and, if the service wants one, `MODEL_KEY`. With `MODEL_URL` empty no model is called and a template writes. The model's answer is used only when every value in it names a fact it was given. Otherwise it gets one more try, and then the template writes.
+
 Reports are stored in `atlas.db` in this folder. Delete the file to start empty. Tables are created at start and never altered, so after a change to a table the app stops at start and says so. Move the file aside and start again.
 
 ## Laptop stack
@@ -53,7 +55,8 @@ uv run pytest
 | `app/plan.py` | The plan job: proposes the pages and widgets of a report. |
 | `app/generate.py` | The generate job: fetches the rows of each indicator, stores them as claims and fills the widgets. |
 | `app/builders.py` | The content of a key figure, a chart and a table, made by code from claims. |
-| `app/writer.py` | The text of a widget, written from claims. A template for now. |
+| `app/writer.py` | The text and the insight of a widget, written from claims by the AI model or, without one, by a template. |
+| `app/model.py` | The one call to the AI model. |
 | `app/verifier.py` | The check: every shown number against the claim it names. |
 | `app/versions.py` | The report as it was at one moment, kept with its claims. |
 | `app/data360.py` | The only module that talks to Data360. For now it answers from `data360-replies/`. |

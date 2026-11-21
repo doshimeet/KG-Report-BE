@@ -59,6 +59,12 @@ def test_a_number_typed_into_text_counts_as_not_verified(typed, numbers):
     assert count == {"n": 0, "m": numbers}
 
 
+def test_a_number_that_belongs_to_the_name_of_an_indicator_is_not_counted():
+    poverty = {"clm_p": {"value": "36.1", "indicator": {"name": "Poverty headcount ratio at $2.15 a day (2017 PPP)"}}}
+    _, count = verifier.check(text({"text": "Living on less than $2.15 a day, against $3.65 elsewhere."}), poverty)
+    assert count == {"n": 0, "m": 1}
+
+
 def test_the_edit_of_the_example_counts_one_of_two(example):
     _, count = verifier.check(example("patch-draft-request")["content"], CLAIMS)
     assert count == example("patch-draft-reply")["verified"] == {"n": 1, "m": 2}

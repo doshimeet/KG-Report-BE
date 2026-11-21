@@ -1,0 +1,200 @@
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import pytest
+
+from app import model, writer
+from app.errors import Failure
+from app.settings import settings
+from tests.test_writer import KENYA, series, text
+
+READER = {"audience": "Economists and analysts", "tone": "Analytical"}
+
+
+@pytest.fixture
+def server(monkeypatch):
+    """A stand-in for the model service on this machine. server.reply is what it sends back to the next call."""
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            received.append((self.path, self.headers, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+            self.send_response(listening.status)
+            self.end_headers()
+            self.wfile.write(listening.reply.encode())
+
+        def log_message(self, *args):
+            pass
+
+    received = []
+    listening = HTTPServer(("127.0.0.1", 0), Handler)
+    listening.status, listening.received = 200, received
+    listening.reply = json.dumps({"choices": [{"message": {"content": '{"title": "T", "text": "Hello"}'}}],
+                                  "usage": {"total_tokens": 150, "completion_tokens": 30}})
+    threading.Thread(target=listening.serve_forever, daemon=True).start()
+    monkeypatch.setattr(settings, "model_url", f"http://127.0.0.1:{listening.server_port}/v1/")
+    monkeypatch.setattr(settings, "model_name", "writer-small")
+    model.used.clear()
+    yield listening
+    listening.shutdown()
+
+
+def test_no_model_is_set_up_in_the_tests():
+    assert model.on() is False
+
+
+def test_one_call_sends_the_rules_and_the_request_and_returns_the_reply(server):
+    assert model.on() is True
+    assert model.ask("the rules", "the request") == {"title": "T", "text": "Hello"}
+    path, headers, body = server.received[0]
+    assert path == "/v1/chat/completions"
+    assert body["model"] == "writer-small" and body["response_format"] == {"type": "json_object"}
+    assert body["messages"] == [{"role": "system", "content": "the rules"}, {"role": "user", "content": "the request"}]
+    assert "Authorization" not in headers
+
+
+def test_a_key_is_sent_when_there_is_one(server, monkeypatch):
+    monkeypatch.setattr(settings, "model_key", "secret")
+    model.ask("the rules", "the request")
+    headers = server.received[0][1]
+    assert (headers["Authorization"], headers["api-key"]) == ("Bearer secret", "secret")
+
+
+def test_each_call_is_written_down_for_the_ledger(server):
+    model.ask("the rules", "the request")
+    assert [(call["model"], call["tokens_in"], call["tokens_out"]) for call in model.used] == [("writer-small", 120, 30)]
+
+
+@pytest.mark.parametrize("status, reply", [
+    (200, "not json"), (200, '{"choices": []}'), (200, '{"choices": [{"message": {"content": "plain words"}}]}'),
+    (200, '{"choices": [{"message": {"content": "[1, 2]"}}]}'), (500, "{}"), (401, "{}"),
+], ids=["no json", "no choice", "words in place of json", "a list in place of an object", "a crash", "a refused key"])
+def test_an_answer_that_cannot_be_used_is_a_failure(server, status, reply):
+    server.status, server.reply = status, reply
+    with pytest.raises(Failure) as failure:
+        model.ask("the rules", "the request")
+    assert failure.value.code == "model-unavailable" and not model.used
+
+
+def test_a_model_that_is_not_there_is_a_failure(monkeypatch):
+    monkeypatch.setattr(settings, "model_url", "http://127.0.0.1:9/v1")
+    with pytest.raises(Failure):
+        model.ask("the rules", "the request")
+
+
+@pytest.fixture
+def answers(monkeypatch):
+    """answers(a, b) makes the model give a, then b. A Failure in the list is raised. The requests land in answers.asked."""
+    def give(*replies):
+        waiting = list(replies)
+
+        def ask(system, user):
+            give.asked.append(user)
+            reply = waiting.pop(0)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+        monkeypatch.setattr(settings, "model_url", "http://model.test/v1")
+        monkeypatch.setattr(model, "ask", ask)
+    give.asked = []
+    return give
+
+
+GOOD = {"title": "Income per person", "text": "It stood at [C5] in 2023, after [C1] in 2019.\n\nThe low point was [C2]."}
+
+
+def test_the_model_gets_the_facts_with_markers_and_the_reader(answers):
+    answers(GOOD)
+    writer.write(KENYA[::-1], READER)
+    request = answers.asked[0].split("\n")
+    assert request[:6] == ["Facts:"] + [f"[C{n}] GDP per capita (constant 2015 US$), Kenya, {2018 + n}: {shown}" for n, shown
+                                        in enumerate(("1,645.71", "1,609.33", "1,698.90", "1,747.53", "1,811.22"), 1)]
+    assert "Audience: Economists and analysts. Tone: Analytical." in request
+
+
+def test_a_marker_becomes_a_number_that_names_its_claim(answers):
+    answers(GOOD)
+    made = writer.write(KENYA, READER)
+    assert text(made) == ["It stood at [1,811.22] in 2023, after [1,645.71] in 2019.", "The low point was [1,609.33]."]
+    assert [piece["claim"] for block in made["blocks"] for piece in block["children"] if "claim" in piece] == [
+        "clm_KEN2023", "clm_KEN2019", "clm_KEN2020"]
+
+
+@pytest.mark.parametrize("bad, reason", [
+    ({"text": "It stood at 1,811.22 in 2023."}, "The value 1,811.22 was typed in."),
+    ({"text": "It rose by 10.1% since 2019."}, "The value 10.1 was typed in."),
+    ({"text": "It stood at [C9] in 2023."}, "The marker [C9] is not among the facts."),
+    ({"text": "  "}, "The answer had no text"),
+    ({"title": "No text at all"}, "The answer had no text"),
+    ({"text": "x" * 4001}, "The answer had no text, or too much of it."),
+], ids=["a value typed in", "a value worked out", "an unknown marker", "blank", "no text", "too long"])
+def test_an_answer_that_breaks_a_rule_goes_back_once_with_the_reason(answers, bad, reason):
+    answers(bad, GOOD)
+    assert text(writer.write(KENYA, READER))[1] == "The low point was [1,609.33]."
+    assert len(answers.asked) == 2 and reason in answers.asked[1]
+    assert answers.asked[1].startswith(answers.asked[0])
+
+
+def test_after_two_refusals_the_template_writes(answers):
+    answers({"text": "It stood at 1,811.22."}, {"text": "It stood at 1,811.22 again."})
+    assert text(writer.write(KENYA, READER))[0].startswith("GDP per capita (constant 2015 US$) in Kenya was [1,811.22]")
+    assert len(answers.asked) == 2
+
+
+def test_when_the_model_does_not_answer_the_template_writes(answers):
+    answers(Failure("model-unavailable", "The AI model gave no usable answer."))
+    assert text(writer.write(KENYA, READER))[0].startswith("GDP per capita (constant 2015 US$) in Kenya was [1,811.22]")
+    answers(Failure("model-unavailable", "The AI model gave no usable answer."))
+    assert writer.insight("chart", KENYA)["origin"] == "template"
+
+
+def test_a_number_in_the_name_of_an_indicator_may_be_typed(answers):
+    poverty = series("36.1", "35.0", indicator=("SI_POV", "Poverty headcount ratio at $2.15 a day (% of population)"))
+    answers({"text": "The share of people living on less than $2.15 a day was [C2] in 2020."})
+    assert text(writer.write(poverty))[0] == "The share of people living on less than $2.15 a day was [35.00] in 2020."
+    answers({"text": "The share of people living on less than $3.65 a day was [C2]."}, {"text": "It was [C2]."})
+    assert text(writer.write(poverty)) == ["It was [35.00]."]
+
+
+def test_an_insight_by_the_model_says_so_and_may_carry_numbers(answers):
+    answers({"text": "The latest value, [C5], is the highest of the five years."})
+    made = writer.insight("kpi", KENYA, READER)
+    assert made["origin"] == "model"
+    assert [piece.get("display") for piece in made["children"]] == [None, "1,811.22", None]
+    assert "key figure" in answers.asked[0] and "one sentence" in answers.asked[0]
+
+
+@pytest.mark.parametrize("title, kept", [("Income per person", "Income per person"), ("  Income  ", "Income"),
+                                         ("Up to 1,811.22", None), ("", None), (None, None), ("x" * 201, None),
+                                         ("Kenya since 2019", "Kenya since 2019")])
+def test_a_title_by_the_model_is_kept_only_when_it_holds_no_value(answers, title, kept):
+    answers({"title": title, "text": "It was [C1]."})
+    assert writer.by_model("text", KENYA)[0] == kept
+
+
+def test_the_text_as_it_stands_and_what_the_author_asks_go_to_the_model(answers):
+    answers({"text": "Shorter: [C5]."})
+    now = [[{"text": "It was "}, {"claim": "clm_KEN2023", "display": "1,811.22", "verified": True},
+            {"text": ", not "}, {"claim": "clm_gone", "display": "7.00", "verified": False}, {"text": "."}]]
+    writer.by_model("text", KENYA, instruction="Make it shorter.", now=now)
+    assert "The text now:\nIt was [C5], not 7.00." in answers.asked[0]
+    assert answers.asked[0].endswith("The author asks: Make it shorter.")
+
+
+def test_too_many_facts_are_not_sent(answers, monkeypatch):
+    monkeypatch.setattr(writer, "MOST_FACTS", 4)
+    answers(GOOD)
+    assert text(writer.write(KENYA))[0].startswith("GDP per capita")
+    assert not answers.asked
+
+
+def test_a_report_written_by_the_model_is_checked_like_any_other(client, planned, run_jobs, answers):
+    answers(*[{"text": "The latest value, [C5], is the highest."}] * 3, GOOD)
+    client.post(f"/reports/{planned['id']}/generate")
+    run_jobs()
+    now = client.get(f"/reports/{planned['id']}").json()
+    widgets = {widget["type"]: widget for widget in now["pages"][0]["widgets"]}
+    assert len(widgets["narrative"]["content"]["blocks"]) == 2
+    assert {type: widget["insight"] and widget["insight"]["origin"] for type, widget in widgets.items()} == {
+        "kpi": "model", "narrative": None, "chart": "model", "table": "model"}
+    assert now["verified"] == {"n": 17, "m": 17}
+    assert "Audience: Economists and analysts. Tone: Analytical." in answers.asked[0]

@@ -6,17 +6,20 @@ from app import db
 from app.settings import load
 
 LAPTOP = ('AUTH_MODE=dev\nCORS_ORIGINS=["http://localhost:3000"]\nDATABASE_URL=sqlite:///atlas.db\n'
-          'QUEUE_CONNECTION=Endpoint=sb://localhost:5673;SharedAccessKeyName=name;SharedAccessKey=key\n')
+          'QUEUE_CONNECTION=Endpoint=sb://localhost:5673;SharedAccessKeyName=name;SharedAccessKey=key\n'
+          'MODEL_URL=\nMODEL_NAME=\nMODEL_KEY=\n')
 AZURE = ('AUTH_MODE=entra\nCORS_ORIGINS=["https://studio.example"]\n'
          'DATABASE_URL=mssql+mssqlpython://sql.example/atlas\n'
-         'QUEUE_CONNECTION=Endpoint=sb://atlas.servicebus.example;SharedAccessKeyName=name;SharedAccessKey=key\n')
+         'QUEUE_CONNECTION=Endpoint=sb://atlas.servicebus.example;SharedAccessKeyName=name;SharedAccessKey=key\n'
+         'MODEL_URL=https://model.example/v1\nMODEL_NAME=writer\nMODEL_KEY=key\n')
 
 
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
     """An empty working folder, with none of the settings in the environment."""
     monkeypatch.chdir(tmp_path)
-    for name in ("APP_ENV", "AUTH_MODE", "CORS_ORIGINS", "DATABASE_URL", "QUEUE_CONNECTION"):
+    for name in ("APP_ENV", "AUTH_MODE", "CORS_ORIGINS", "DATABASE_URL", "QUEUE_CONNECTION", "MODEL_URL", "MODEL_NAME",
+                 "MODEL_KEY"):
         monkeypatch.delenv(name, raising=False)
     return tmp_path
 

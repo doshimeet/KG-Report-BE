@@ -50,7 +50,7 @@ def apply(session, report: db.Report, job: db.Job) -> None:
             made = [known[claim["fingerprint"]] for claim in fetched]
             for widget in widgets:
                 widget.content, widget.source_line = BUILDERS[widget.type](indicator, made), source_line(made)
-                widget.insight = writer.insight(widget.type, made)
+                widget.insight = writer.insight(widget.type, made, report.intake)
                 widget.state, widget.failure, widget.stage = "draft", None, None
         job.done += len(widgets)
         job.updated_at = report.updated_at = db.now()
@@ -61,7 +61,7 @@ def apply(session, report: db.Report, job: db.Job) -> None:
         if widget.type in BUILDERS:
             continue
         if made:
-            widget.content, widget.source_line = writer.write(made), source_line(made)
+            widget.content, widget.source_line = writer.write(made, report.intake), source_line(made)
             widget.state, widget.failure, widget.stage = "draft", None, None
         else:
             fail(widget, job, "No data was fetched, so there is nothing to write from.", True)

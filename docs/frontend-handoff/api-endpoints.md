@@ -45,7 +45,7 @@ The generate job ends with the check. Every number that names a claim carries `v
 
 `PATCH /widgets/{id}/draft` sends the widget's own `row_version` and only what changed. `title` works on every widget. `content` is `{"blocks": [...]}` on a text widget and `{"chart_type": ...}` on a chart, and answers `422` on a key figure or a table, whose numbers come from data. `state` is `hidden` or `draft`: a hidden widget keeps its content and leaves the report's count. `insight` is `{"children": [...]}` with the same text and number pieces as a paragraph, and `null` removes it. Every save runs the check again on the whole report. It answers `409` unless the report is a `draft` and the widget is filled.
 
-Every widget carries `insight`: a sentence or two on what stands out, or null. `origin` says who wrote it: `template`, `model` or `author`. The generate job writes one for a key figure, a chart and a table. Its numbers are checked and counted like those of a paragraph.
+Every widget carries `insight`: a sentence or two on what stands out, or null. `origin` says who wrote it: `template`, `model` or `author`. The generate job writes one for a key figure, a chart and a table: the AI model when one is set up, a template otherwise. Its numbers are checked and counted like those of a paragraph.
 
 ## 1. First build
 

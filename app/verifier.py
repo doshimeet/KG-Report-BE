@@ -13,6 +13,16 @@ TYPED = re.compile(r"(?<![A-Za-z0-9.,])(?<![A-Za-z]-)\d+(?:,\d{3})*(?:\.\d+)?(?!
 YEAR = re.compile(r"(?:18|19|20)\d\d")
 
 
+def typed(text: str, named: set = frozenset()) -> list[str]:
+    """The numbers typed into text, which have no claim behind them. named holds numbers that are let through."""
+    return [number for number in TYPED.findall(text) if not YEAR.fullmatch(number) and number not in named]
+
+
+def in_names(claims: dict) -> set[str]:
+    """Numbers that belong to the name of an indicator, such as the 2.15 of a poverty line. Typing them is naming."""
+    return {number for claim in claims.values() for number in TYPED.findall(claim.get("indicator", {}).get("name", ""))}
+
+
 def matches(display: str, value: str) -> bool:
     """True when display is the value of the claim, rounded half up to the decimals that display shows."""
     if not SHOWN.fullmatch(display):
@@ -26,7 +36,7 @@ def check(content, claims: dict) -> tuple:
 
     claims maps an ID to a claim. A number typed into text has no claim behind it and counts as not verified.
     """
-    count = {"n": 0, "m": 0}
+    count, named = {"n": 0, "m": 0}, in_names(claims)
 
     def walk(node):
         if isinstance(node, list):
@@ -40,7 +50,7 @@ def check(content, claims: dict) -> tuple:
             count["m"] += 1
             return {**node, "verified": same}
         if "text" in node:
-            count["m"] += sum(not YEAR.fullmatch(number) for number in TYPED.findall(node["text"]))
+            count["m"] += len(typed(node["text"], named))
             return node
         return {key: walk(value) for key, value in node.items()}
 
