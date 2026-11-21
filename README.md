@@ -14,11 +14,11 @@ uv run uvicorn app.main:app --reload --port 8000
 uv run python -m app.worker
 ```
 
-The last two lines each need a terminal of their own. The first is the API. The second is the worker, which runs the jobs the API puts on the queue. A job started while no worker runs waits in the queue.
+The last two lines each need a terminal of their own. The first is the API. The second is the worker, which runs the jobs the API puts on the queue. A job started while no worker runs waits in the queue. A job started while the queue is down waits in the database, and the worker sends its message once the queue is back.
 
 The API is at `http://localhost:8000/api/v1`. The interactive docs at `http://localhost:8000/api/v1/docs` list the endpoints built so far.
 
-Reports are stored in `atlas.db` in this folder. Delete the file to start empty.
+Reports are stored in `atlas.db` in this folder. Delete the file to start empty. Tables are created at start and never altered, so after a change to a table the app stops at start and says so. Move the file aside and start again.
 
 ## Laptop stack
 

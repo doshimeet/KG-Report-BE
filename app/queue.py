@@ -1,24 +1,41 @@
-"""The job queue. The API puts a job ID on it and the worker takes one at a time."""
+"""The job queues, one per kind of job. The API puts a job ID on one and the worker takes one at a time."""
 import threading
 from collections import deque
+from datetime import timedelta
 
 from azure.servicebus import ServiceBusClient, ServiceBusMessage
+from sqlalchemy import select
 
+from app import db
 from app.settings import settings
 
-NAME = "plan-jobs"
+NAMES = ("plan-jobs",)
 pending: deque[str] = deque()
-sender = None
+senders = {}
 lock = threading.Lock()
 
 
-def send(job_id: str) -> None:
-    global sender
+def send(kind: str, job_id: str) -> None:
     if settings.queue_connection == "memory":
         pending.append(job_id)
         return
-    # One sender for the process, opened on first use. Opening one takes about a second, and it is not thread-safe.
+    name = f"{kind}-jobs"
+    # One sender per queue for the process, opened on first use. Opening one takes about a second, and it is not thread-safe.
     with lock:
-        if sender is None:
-            sender = ServiceBusClient.from_connection_string(settings.queue_connection).get_queue_sender(NAME)
-        sender.send_messages(ServiceBusMessage(job_id))
+        if name not in senders:
+            senders[name] = ServiceBusClient.from_connection_string(settings.queue_connection).get_queue_sender(name)
+        # The job ID is the message ID too, so a queue with duplicate detection drops a message that is sent twice.
+        senders[name].send_messages(ServiceBusMessage(job_id, message_id=job_id))
+
+
+def send_waiting(session, older_than: float = 0) -> None:
+    """Sends the message of every job that waits without one.
+
+    older_than, in seconds, leaves a job that was started a moment ago to the request that started it.
+    """
+    before = db.now() - timedelta(seconds=older_than)
+    waiting = select(db.Job).where(~db.Job.sent, db.Job.created_at <= before)
+    for job in session.scalars(waiting).all():
+        send(job.kind, job.id)
+        job.sent = True
+        session.commit()

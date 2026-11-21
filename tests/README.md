@@ -52,11 +52,11 @@ After that come the tables under "To cover", in the order of the build: generate
 |---|---|
 | `test_config.py` | `GET /me`, `/config/report-types` and `/config/personas` equal their example files. A config file with a field outside its model is refused. |
 | `test_errors.py` | Problem details on 404 and on a crash, the crash in the log under its correlation ID, CORS for the front-end origin, and 401 on every operation when sign-in is not in `dev` mode. |
-| `test_settings.py` | `APP_ENV` picks the settings file. A missing sign-in mode, an unknown one, a missing database address or a misspelled name in the file stops the start. |
-| `test_outline.py` | `POST` and `PUT /reports/{id}/outline` and `GET /jobs/{id}`: the outline against `report-outline.json`, the job from `queued` to `succeeded`, a second start while a job waits, a message delivered twice, a plan that fails, a queue that is down, the saved order, a removed widget, each 422 case, a stale `row_version`, two writers on one report. |
+| `test_settings.py` | `APP_ENV` picks the settings file. A missing sign-in mode, an unknown one, a missing database address or a misspelled name in the file stops the start. So does a database whose tables were made by older code. |
+| `test_outline.py` | `POST` and `PUT /reports/{id}/outline` and `GET /jobs/{id}`: the outline against `report-outline.json`, the job from `queued` to `succeeded`, a second start while a job waits, a message delivered twice, a plan that fails, a job started while the queue is down and sent later, the correlation ID kept on the job, the saved order, a removed widget, each 422 case, a stale `row_version`, two writers on one report. |
 | `test_data360.py` | The connector: an indicator from a saved reply, an indicator Data360 does not have, a call with no saved reply. The rows of Kenya for 2019 to 2023, oldest first, and the three replies that are refused: an error, no rows, a reply that is cut off. |
 | `test_claims.py` | A row becomes a claim: the 2023 row against `claim.json`, the value kept as the text Data360 sent, a fingerprint that follows the row and not the time of the fetch, extra columns kept, no licence at the source. |
-| `stack/test_queue.py` | A job goes from the API through the Floci AZ queue to the worker. |
+| `stack/test_queue.py` | A job goes from the API through the Floci AZ queue to the worker. A job whose message could not be sent is sent by the worker. |
 | `test_reports.py` | `POST /reports`, `GET /reports` and `GET /reports/{id}`: the created report against `report-outline.json`, the default title, each 422 case with the field it names, the list and its order, 404 for an unknown report and for another author's. |
 
 ## To cover

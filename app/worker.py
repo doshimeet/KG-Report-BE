@@ -1,5 +1,7 @@
 """The worker: takes one job at a time off the queue and runs it. Start it with: python -m app.worker"""
 import logging
+import time
+from contextlib import ExitStack
 
 from azure.servicebus import ServiceBusClient
 
@@ -9,6 +11,8 @@ from app.settings import settings
 
 log = logging.getLogger(__name__)
 FINISHED = ("succeeded", "failed", "cancelled")
+# Seconds between two looks for jobs whose message was never sent.
+SWEEP_EVERY = 15
 
 
 def run(job_id: str) -> None:
@@ -36,22 +40,34 @@ def run(job_id: str) -> None:
             report.status = "outline" if report.pages else "intake"
         report.updated_at = job.updated_at = db.now()
         session.commit()
-        log.info("job %s %s", job_id, job.status)
+        log.info("job %s %s, request %s", job_id, job.status, job.correlation_id)
 
 
 def main(idle: float | None = None) -> None:
-    """Runs jobs as they arrive. idle is how many seconds to wait for a message before stopping. None waits for ever."""
-    with ServiceBusClient.from_connection_string(settings.queue_connection) as client:
-        with client.get_queue_receiver(queue.NAME, max_wait_time=idle) as receiver:
-            log.info("waiting for jobs")
-            for message in receiver:
-                try:
-                    run(str(message))
-                    receiver.complete_message(message)
-                except Exception:
-                    # Given back to the queue. After the third delivery the queue sets the message aside.
-                    log.exception("message %s could not be handled", message.message_id)
-                    receiver.abandon_message(message)
+    """Runs jobs as they arrive, and sends the messages that could not be sent when their job was started.
+
+    idle is how many seconds without a message before it stops. None never stops.
+    """
+    db.check(db.engine)
+    with ServiceBusClient.from_connection_string(settings.queue_connection) as client, ExitStack() as opened:
+        receivers = [opened.enter_context(client.get_queue_receiver(name)) for name in queue.NAMES]
+        log.info("waiting for jobs")
+        last_message, next_sweep = time.monotonic(), 0.0
+        while idle is None or time.monotonic() - last_message < idle:
+            if time.monotonic() >= next_sweep:
+                with db.open_session() as session:
+                    queue.send_waiting(session, older_than=SWEEP_EVERY)
+                next_sweep = time.monotonic() + SWEEP_EVERY
+            for receiver in receivers:
+                for message in receiver.receive_messages(max_message_count=1, max_wait_time=1):
+                    last_message = time.monotonic()
+                    try:
+                        run(str(message))
+                        receiver.complete_message(message)
+                    except Exception:
+                        # Given back to the queue. After the third delivery the queue sets the message aside.
+                        log.exception("message %s could not be handled", message.message_id)
+                        receiver.abandon_message(message)
 
 
 if __name__ == "__main__":

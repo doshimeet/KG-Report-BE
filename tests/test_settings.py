@@ -1,6 +1,8 @@
 import pytest
 from pydantic import ValidationError
+from sqlalchemy import create_engine, text
 
+from app import db
 from app.settings import load
 
 LAPTOP = ('AUTH_MODE=dev\nCORS_ORIGINS=["http://localhost:3000"]\nDATABASE_URL=sqlite:///atlas.db\n'
@@ -58,3 +60,17 @@ def test_a_misspelled_name_in_the_settings_file_is_refused(folder):
     (folder / ".env.local").write_text(LAPTOP + "AUTH_MOD=entra\n")
     with pytest.raises(ValidationError):
         load()
+
+
+def test_a_database_made_by_older_code_stops_the_start(tmp_path):
+    old = create_engine(f"sqlite:///{tmp_path}/old.db")
+    with old.begin() as connection:
+        connection.execute(text("create table jobs (id varchar(40) primary key)"))
+    with pytest.raises(SystemExit) as stop:
+        db.check(old)
+    assert "jobs" in str(stop.value)
+
+
+def test_an_empty_database_and_a_current_one_start(tmp_path):
+    db.check(create_engine(f"sqlite:///{tmp_path}/new.db"))
+    db.check(db.engine)

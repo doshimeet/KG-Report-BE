@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import JSON, ForeignKey, String, create_engine
+from sqlalchemy import JSON, ForeignKey, String, create_engine, inspect
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 from app.settings import settings
@@ -29,6 +29,17 @@ def session():
 
 
 Db = Annotated[Session, Depends(session)]
+
+
+def check(engine) -> None:
+    """Stops the start when a table was made by older code. Tables are created at start and never altered."""
+    found = inspect(engine)
+    for table in Base.metadata.sorted_tables:
+        if found.has_table(table.name):
+            missing = {column.name for column in table.columns} - {column["name"] for column in found.get_columns(table.name)}
+            if missing:
+                raise SystemExit(f"Table {table.name} lacks {sorted(missing)}. The database was made by older code. "
+                                 "Move it aside and start again.")
 
 
 class Base(DeclarativeBase):
@@ -94,6 +105,10 @@ class Job(Base):
     done: Mapped[int]
     total: Mapped[int]
     error: Mapped[dict | None] = mapped_column(JSON)
+    # False until the job's message is on the queue. The worker sends what is still waiting.
+    sent: Mapped[bool]
+    # Of the request that started the job, so the worker's log lines can be found from the reply the caller got.
+    correlation_id: Mapped[str] = mapped_column(String(40))
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
 

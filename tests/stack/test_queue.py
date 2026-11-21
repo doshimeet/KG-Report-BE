@@ -3,7 +3,7 @@ import urllib.request
 
 import pytest
 
-from app import worker
+from app import queue, worker
 from app.settings import settings
 
 FLOCI_QUEUE = ("Endpoint=sb://localhost:5673;SharedAccessKeyName=RootManageSharedAccessKey;"
@@ -26,3 +26,15 @@ def test_a_job_goes_through_the_queue_to_the_worker(client, intake_request):
     worker.main(idle=3)
     assert client.get(f"/jobs/{job_id}").json()["status"] == "succeeded"
     assert client.get(f"/reports/{report['id']}").json()["status"] == "outline"
+
+
+def test_a_job_started_while_the_queue_was_away_is_sent_by_the_worker(client, intake_request, monkeypatch):
+    def refuse(kind, job_id):
+        raise ConnectionError("the queue does not answer")
+    report = client.post("/reports", json=intake_request).json()
+    with monkeypatch.context() as away:
+        away.setattr(queue, "send", refuse)
+        job_id = client.post(f"/reports/{report['id']}/outline").json()["job_id"]
+    monkeypatch.setattr(worker, "SWEEP_EVERY", 0)
+    worker.main(idle=3)
+    assert client.get(f"/jobs/{job_id}").json()["status"] == "succeeded"

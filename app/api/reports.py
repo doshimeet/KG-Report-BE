@@ -1,7 +1,7 @@
 """Reports: create one from an intake, list the caller's own, read one, and plan and edit its outline."""
 import logging
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from sqlalchemy import select
 
 from app import catalog, db, queue
@@ -30,6 +30,27 @@ def own_report(session, user, id: str) -> db.Report:
     return row
 
 
+def start_job(session, request: Request, report: db.Report, kind: str, total: int, status: str) -> dict:
+    """Stores a job for the report, moves the report to status and puts the job's message on the queue."""
+    now = db.now()
+    job = db.Job(id=db.new_id("job"), report_id=report.id, owner_id=report.owner_id, kind=kind, status="queued",
+                 done=0, total=total, sent=False, correlation_id=request.state.correlation_id,
+                 created_at=now, updated_at=now)
+    session.add(job)
+    report.status, report.updated_at = status, now
+    # Stored before the message is sent, so the worker always finds the job it is told about.
+    session.commit()
+    try:
+        queue.send(kind, job.id)
+        job.sent = True
+        session.commit()
+    except Exception:
+        # The job stays stored as not sent. The worker sends its message once the queue answers again.
+        session.rollback()
+        log.warning("job %s waits for the queue", job.id, exc_info=True)
+    return {"job_id": job.id}
+
+
 @router.get("/reports")
 def list_reports(user: Caller, session: db.Db) -> list[ReportSummary]:
     newest_first = select(db.Report).where(db.Report.owner_id == user.id).order_by(db.Report.updated_at.desc())
@@ -55,29 +76,12 @@ def read_report(id: str, user: Caller, session: db.Db) -> Report:
 
 
 @router.post("/reports/{id}/outline", status_code=202)
-def start_plan_job(id: str, user: Caller, session: db.Db) -> JobAccepted:
+def start_plan_job(id: str, request: Request, user: Caller, session: db.Db) -> JobAccepted:
     report = own_report(session, user, id)
-    before = report.status
-    if before not in ("intake", "outline"):
+    if report.status not in ("intake", "outline"):
         raise Problem(409, "wrong-state", "The report cannot be planned now",
-                      f"The report is in status {before}. Planning starts from intake or outline.")
-    now = db.now()
-    job = db.Job(id=db.new_id("job"), report_id=report.id, owner_id=user.id, kind="plan", status="queued",
-                 done=0, total=1, created_at=now, updated_at=now)
-    session.add(job)
-    report.status, report.updated_at = "planning", now
-    # Stored before the message is sent, so the worker always finds the job it is told about.
-    session.commit()
-    try:
-        queue.send(job.id)
-    except Exception:
-        log.exception("job %s could not be queued", job.id)
-        job.status, job.error = "failed", {"code": "queue-unavailable", "message": "The job queue did not answer."}
-        report.status, report.updated_at, job.updated_at = before, db.now(), db.now()
-        session.commit()
-        raise Problem(503, "queue-unavailable", "The job could not be queued",
-                      "The job queue did not answer. Try again in a moment.")
-    return {"job_id": job.id}
+                      f"The report is in status {report.status}. Planning starts from intake or outline.")
+    return start_job(session, request, report, "plan", 1, "planning")
 
 
 @router.put("/reports/{id}/outline")

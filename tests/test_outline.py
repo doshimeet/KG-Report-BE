@@ -1,3 +1,4 @@
+import contextlib
 import copy
 
 import pytest
@@ -91,14 +92,63 @@ def test_a_plan_that_cannot_be_made_fails_the_job(client, intake_request, run_jo
     assert client.post(f"/reports/{report['id']}/outline").status_code == 202
 
 
-def test_a_queue_that_is_down_answers_503_and_the_report_stays_in_intake(client, monkeypatch, report):
-    def down(job_id):
+@pytest.fixture
+def queue_down(monkeypatch):
+    """Inside "with queue_down():" no message can be sent."""
+    def refuse(kind, job_id):
         raise ConnectionError("the queue does not answer")
-    monkeypatch.setattr(queue, "send", down)
+
+    @contextlib.contextmanager
+    def down():
+        with monkeypatch.context() as patch:
+            patch.setattr(queue, "send", refuse)
+            yield
+    return down
+
+
+def send_waiting(**options):
+    with db.open_session() as session:
+        queue.send_waiting(session, **options)
+
+
+def test_a_job_started_while_the_queue_is_down_waits_and_is_sent_later(client, report, queue_down, run_jobs):
+    with queue_down():
+        reply = client.post(f"/reports/{report['id']}/outline")
+    assert reply.status_code == 202
+    job_id = reply.json()["job_id"]
+    assert client.get(f"/jobs/{job_id}").json()["status"] == "queued"
+    assert not queue.pending
+    send_waiting()
+    assert list(queue.pending) == [job_id]
+    run_jobs()
+    assert client.get(f"/reports/{report['id']}").json()["status"] == "outline"
+
+
+def test_a_message_is_sent_once(client, report, queue_down):
+    with queue_down():
+        client.post(f"/reports/{report['id']}/outline")
+    send_waiting()
+    send_waiting()
+    assert len(queue.pending) == 1
+
+
+def test_a_message_that_went_out_with_the_request_is_not_sent_again(client, report):
+    client.post(f"/reports/{report['id']}/outline")
+    send_waiting()
+    assert len(queue.pending) == 1
+
+
+def test_a_job_started_a_moment_ago_is_left_to_its_own_request(client, report, queue_down):
+    with queue_down():
+        client.post(f"/reports/{report['id']}/outline")
+    send_waiting(older_than=60)
+    assert not queue.pending
+
+
+def test_the_job_carries_the_correlation_id_of_its_request(client, report):
     reply = client.post(f"/reports/{report['id']}/outline")
-    assert reply.status_code == 503
-    assert reply.headers["content-type"] == "application/problem+json"
-    assert client.get(f"/reports/{report['id']}").json()["status"] == "intake"
+    with db.open_session() as session:
+        assert session.get(db.Job, reply.json()["job_id"]).correlation_id == reply.headers["x-correlation-id"]
 
 
 def test_another_author_gets_404_for_the_outline_and_the_job(client, planned, switch_author):

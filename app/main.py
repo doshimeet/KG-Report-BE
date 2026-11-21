@@ -26,6 +26,7 @@ for group in (config, reports, jobs):
     app.include_router(group.router, prefix=API, dependencies=[Depends(current_user)])
 
 # Enough while no deployed database holds data. After that, schema changes go through migrations.
+db.check(db.engine)
 db.Base.metadata.create_all(db.engine)
 
 
