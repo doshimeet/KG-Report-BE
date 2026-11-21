@@ -156,6 +156,7 @@ activemq-data/
 .env
 .env.*
 !.env.example
+!.env.azure.example
 .envrc
 .venv
 env/

@@ -11,4 +11,5 @@ COPY config config
 COPY data360-replies data360-replies
 ENV PATH="/srv/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# ROLE=worker starts the worker. Anything else starts the API.
+CMD ["sh", "-c", "if [ \"$ROLE\" = worker ]; then exec python -m app.worker; else exec uvicorn app.main:app --host 0.0.0.0 --port 8000; fi"]

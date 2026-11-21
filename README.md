@@ -90,9 +90,35 @@ docker compose --profile test run --rm tests
 | `config/` | Report types, persona presets, data sources, the limits on AI work and the governance checks. A file that fails validation stops the app at start. |
 | `data360-replies/` | Replies saved from the public Data360 endpoint, one file per call. |
 | `compose.yaml`, `queues.json` | The laptop stack and the queues it has. |
-| `Dockerfile` | The image of the API and the worker. |
+| `Dockerfile` | The image of the API and the worker. `ROLE=worker` starts the worker. |
+| `deploy/azure.sh`, `.env.azure.example` | The two apps on Azure Container Apps, and the settings they take. Not run yet. |
 | `tests/` | Tests. They compare replies with the example payloads. |
 | `docs/frontend-handoff/` | The API contract: endpoint list, example payloads and screens. |
+
+## Azure
+
+Nothing has run on Azure yet. `deploy/azure.sh` was checked against the help of Azure CLI 2.91 and against a stand-in for `az`, and `tests/test_deploy.py` runs it that way.
+
+```
+cp .env.azure.example .env.azure
+RESOURCE_GROUP=<group> REGISTRY=<registry> ./deploy/azure.sh
+```
+
+The script builds the image in the container registry and makes two container apps from it, `atlas-api` and `atlas-worker`. Every setting of `.env.azure` becomes an environment variable of both, and the four that hold a password or a key are kept as secrets. A second run puts a new commit in place.
+
+It expects what the settings point at to exist: an Azure SQL database, a storage account, the model gateway, and a Service Bus namespace with the three queues:
+
+```
+for queue in plan-jobs generate-jobs export-jobs; do
+  az servicebus queue create --resource-group <group> --namespace-name <namespace> --name $queue \
+    --lock-duration PT5M --max-delivery-count 3
+done
+```
+
+Two things are not built, and they shape what the script does:
+
+- Sign-in. `AUTH_MODE=entra` answers 401 to everything, and `AUTH_MODE=dev` answers anyone as one user with every role. So the API gets an address inside the Container Apps environment only, and the script refuses `INGRESS=external` with `dev`.
+- Managed identities. The database, the queue and the file store are reached with the connection strings of the settings file.
 
 ## Report types
 
