@@ -9,7 +9,9 @@ from sqlalchemy import select
 from app import db
 from app.settings import settings
 
-NAMES = ("plan-jobs", "generate-jobs")
+# The queue of each kind of job. A request to change one widget waits in line with the generate jobs.
+QUEUES = {"plan": "plan-jobs", "generate": "generate-jobs", "assist": "generate-jobs"}
+NAMES = tuple(dict.fromkeys(QUEUES.values()))
 pending: deque[str] = deque()
 senders = {}
 lock = threading.Lock()
@@ -19,7 +21,7 @@ def send(kind: str, job_id: str) -> None:
     if settings.queue_connection == "memory":
         pending.append(job_id)
         return
-    name = f"{kind}-jobs"
+    name = QUEUES[kind]
     # One sender per queue for the process, opened on first use. Opening one takes about a second, and it is not thread-safe.
     with lock:
         if name not in senders:

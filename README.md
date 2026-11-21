@@ -57,6 +57,7 @@ uv run pytest
 | `app/builders.py` | The content of a key figure, a chart and a table, made by code from claims. |
 | `app/writer.py` | The text and the insight of a widget, written from claims by the AI model or, without one, by a template. |
 | `app/model.py` | The one call to the AI model. |
+| `app/assist.py` | The assist job: a change to one widget asked of the AI model, kept as a proposal. |
 | `app/verifier.py` | The check: every shown number against the claim it names. |
 | `app/versions.py` | The report as it was at one moment, kept with its claims. |
 | `app/data360.py` | The only module that talks to Data360. For now it answers from `data360-replies/`. |

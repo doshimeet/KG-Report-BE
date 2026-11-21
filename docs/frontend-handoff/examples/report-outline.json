@@ -67,7 +67,8 @@
             }
           },
           "content": null,
-          "insight": null
+          "insight": null,
+          "proposal": null
         },
         {
           "id": "wid_text",
@@ -82,7 +83,8 @@
           "failure": null,
           "plan": null,
           "content": null,
-          "insight": null
+          "insight": null,
+          "proposal": null
         },
         {
           "id": "wid_chart",
@@ -110,7 +112,8 @@
             }
           },
           "content": null,
-          "insight": null
+          "insight": null,
+          "proposal": null
         },
         {
           "id": "wid_table",
@@ -138,7 +141,8 @@
             }
           },
           "content": null,
-          "insight": null
+          "insight": null,
+          "proposal": null
         }
       ]
     }

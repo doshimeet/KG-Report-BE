@@ -5,33 +5,6 @@ import pytest
 from app import queue
 
 
-@pytest.fixture
-def draft(client, planned, run_jobs):
-    """The Kenya report after the generate job."""
-    client.post(f"/reports/{planned['id']}/generate")
-    run_jobs()
-    return client.get(f"/reports/{planned['id']}").json()
-
-
-@pytest.fixture
-def widget(draft):
-    """widget("chart") is that widget of the draft."""
-    return lambda type: next(w for w in draft["pages"][0]["widgets"] if w["type"] == type)
-
-
-@pytest.fixture
-def claim_of(draft):
-    """claim_of("2023") is the ID of the claim for that year."""
-    return lambda period: next(id for id, claim in draft["claims"].items() if claim["period"] == period)
-
-
-@pytest.fixture
-def edit(client):
-    def send(widget, **changes):
-        return client.patch(f"/widgets/{widget['id']}/draft", json={"row_version": widget["row_version"]} | changes)
-    return send
-
-
 def paragraph(*children):
     return {"blocks": [{"type": "paragraph", "children": list(children)}]}
 

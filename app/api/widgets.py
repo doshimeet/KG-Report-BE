@@ -1,11 +1,14 @@
 """Widgets: read one, and save what the author changed by hand. Every save runs the check again."""
-from fastapi import APIRouter
+from fastapi import APIRouter, Request, Response
 from pydantic import ValidationError
+from sqlalchemy import select
 
-from app import db, verifier
+from app import db, model, plan, verifier
+from app.api.reports import own_report, start_job
 from app.auth import Caller
 from app.errors import Problem, invalid
-from app.schemas import ChartEdit, DraftEdit, TextContent, Widget
+from app.schemas import (Assist, ChartEdit, Created, DraftEdit, JobAccepted, NewWidget, Proposal, TextContent,
+                         Widget)
 
 router = APIRouter()
 
@@ -71,3 +74,129 @@ def save_edit(id: str, body: DraftEdit, user: Caller, session: db.Db) -> Widget:
     report.updated_at = db.now()
     session.commit()
     return widget
+
+
+def editable(widget: db.Widget, report: db.Report) -> None:
+    if report.status != "draft" or widget.state == "generating":
+        raise Problem(409, "wrong-state", "The widget cannot be worked on now",
+                      f"The report is in status {report.status} and the widget in state {widget.state}. "
+                      "A widget of a draft can be worked on when no job runs on it.")
+
+
+def needs_model() -> None:
+    if not model.on():
+        raise Problem(503, "model-unavailable", "No AI model is set up", "This request needs the AI model.")
+
+
+@router.post("/widgets/{id}/regenerate", status_code=202)
+def regenerate(id: str, request: Request, user: Caller, session: db.Db) -> JobAccepted:
+    """Builds one widget again from the source, whether it failed or is filled."""
+    widget, report = own_widget(session, user, id)
+    editable(widget, report)
+    widget.state = "generating"
+    return start_job(session, request, report, "generate", 1, "draft", widget)
+
+
+@router.post("/widgets/{id}/assist", status_code=202)
+def assist(id: str, body: Assist, request: Request, user: Caller, session: db.Db) -> JobAccepted:
+    """Asks the AI model to change one widget. The job ends with a proposal on the widget."""
+    widget, report = own_widget(session, user, id)
+    editable(widget, report)
+    if widget.state != "draft" or widget.proposal:
+        raise Problem(409, "wrong-state", "The widget cannot take a request now",
+                      "The widget must be filled and on show, with no proposal waiting for an answer.")
+    needs_model()
+    widget.state = "generating"
+    return start_job(session, request, report, "assist", 1, "draft", widget, body.instruction)
+
+
+@router.get("/widgets/{id}/proposals")
+def list_proposals(id: str, user: Caller, session: db.Db) -> list[Proposal]:
+    """Every proposal made for the widget, newest first, whatever became of it."""
+    return own_widget(session, user, id)[0].proposals[::-1]
+
+
+def own_proposal(session, user, id: str) -> tuple[db.Proposal, db.Widget, db.Report]:
+    proposal = session.get(db.Proposal, id)
+    report = proposal and session.get(db.Report, proposal.report_id)
+    if proposal is None or report.owner_id != user.id:
+        raise Problem(404, "not-found", "Proposal not found", "No proposal has this ID.")
+    if proposal.status != "pending":
+        raise Problem(409, "wrong-state", "The proposal is already answered", f"It was {proposal.status}.")
+    return proposal, session.get(db.Widget, proposal.widget_id), report
+
+
+@router.post("/proposals/{id}/accept")
+def accept(id: str, user: Caller, session: db.Db) -> Widget:
+    """Puts what the proposal holds in place of the widget's own, and runs the check again."""
+    proposal, widget, report = own_proposal(session, user, id)
+    editable(widget, report)
+    if proposal.based_on != widget.row_version:
+        raise Problem(409, "stale-write", "The widget changed since the proposal was made",
+                      "Reject the proposal and ask again.", current_row_version=widget.row_version)
+    change(widget, proposal.title, proposal.content)
+    if proposal.insight:
+        widget.insight = proposal.insight
+    widget.row_version += 1
+    proposal.status, proposal.decided_at = "accepted", db.now()
+    verifier.run(report)
+    report.updated_at = db.now()
+    session.commit()
+    return widget
+
+
+@router.post("/proposals/{id}/reject")
+def reject(id: str, user: Caller, session: db.Db) -> Proposal:
+    """Leaves the widget as it is. The proposal stays in the widget's history."""
+    proposal, _, report = own_proposal(session, user, id)
+    proposal.status, proposal.decided_at = "rejected", db.now()
+    report.updated_at = db.now()
+    session.commit()
+    return proposal
+
+
+@router.post("/widgets", status_code=201)
+def add_widget(body: NewWidget, request: Request, user: Caller, session: db.Db) -> Created:
+    """Adds a widget at the end of a page: an empty text to write in, or one that a job fills from the data."""
+    page = session.get(db.Page, body.page_id)
+    if page is None:
+        raise Problem(404, "not-found", "Page not found", "No page has this ID.")
+    report = own_report(session, user, page.report_id)
+    if report.status != "draft":
+        raise Problem(409, "wrong-state", "A widget cannot be added now",
+                      f"The report is in status {report.status}. A widget is added to a draft.")
+    chosen = body.indicator.model_dump() if body.indicator else next(iter(report.intake["indicators"]), None)
+    if body.by_hand and body.type != "narrative":
+        raise invalid([{"field": "type", "message": "Only a text can be written by hand."}])
+    if chosen not in report.intake["indicators"]:
+        raise invalid([{"field": "indicator", "message": "Pick one of the indicators of the report."}])
+    if body.instruction and not body.by_hand:
+        needs_model()
+    shown = plan.target(report.intake, chosen)
+    widget = plan.widget(body.type, body.title or plan.title(body.type, shown), body.width,
+                         None if body.type == "narrative" else shown)
+    widget.position = len(page.widgets)
+    page.widgets.append(widget)
+    if body.by_hand:
+        widget.state, widget.content, widget.verified = "draft", {"blocks": []}, {"n": 0, "m": 0}
+        report.updated_at = db.now()
+        session.commit()
+        return {"widget": widget, "job_id": None}
+    widget.state = "generating"
+    return {"widget": widget, **start_job(session, request, report, "generate", 1, "draft", widget, body.instruction)}
+
+
+@router.delete("/pages/{id}/widgets/{widget_id}", status_code=204)
+def remove_widget(id: str, widget_id: str, user: Caller, session: db.Db) -> Response:
+    """Takes a widget off its page for good. Hiding it, with a save of state hidden, keeps it."""
+    widget, report = own_widget(session, user, widget_id)
+    if widget.page_id != id:
+        raise Problem(404, "not-found", "Widget not found", "The page has no widget with this ID.")
+    editable(widget, report)
+    session.delete(widget)
+    session.flush()
+    session.expire(report)
+    verifier.run(report)
+    report.updated_at = db.now()
+    session.commit()
+    return Response(status_code=204)

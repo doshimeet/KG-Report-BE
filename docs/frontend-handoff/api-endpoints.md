@@ -29,7 +29,8 @@ The example files are in `examples/`. Back-end tests will check responses agains
 | Widget `type` | `kpi`, `narrative`, `chart`, `table` |
 | Widget `width` | `full`, `half`, `third` |
 | Job `status` | `queued`, `running`, `succeeded`, `failed`, `cancelled` |
-| Job `kind` | `plan`, `generate` |
+| Job `kind` | `plan`, `generate`, `assist` |
+| Proposal `status` | `pending`, `accepted`, `rejected` |
 
 A job that failed carries `error` with a `code` and a `message`, and the report goes back to the status it had before. Otherwise `error` is null.
 
@@ -46,6 +47,14 @@ The generate job ends with the check. Every number that names a claim carries `v
 `PATCH /widgets/{id}/draft` sends the widget's own `row_version` and only what changed. `title` works on every widget. `content` is `{"blocks": [...]}` on a text widget and `{"chart_type": ...}` on a chart, and answers `422` on a key figure or a table, whose numbers come from data. `state` is `hidden` or `draft`: a hidden widget keeps its content and leaves the report's count. `insight` is `{"children": [...]}` with the same text and number pieces as a paragraph, and `null` removes it. Every save runs the check again on the whole report. It answers `409` unless the report is a `draft` and the widget is filled.
 
 Every widget carries `insight`: a sentence or two on what stands out, or null. `origin` says who wrote it: `template`, `model` or `author`. The generate job writes one for a key figure, a chart and a table: the AI model when one is set up, a template otherwise. Its numbers are checked and counted like those of a paragraph.
+
+Work on one widget of a draft starts a job that carries `widget_id`. The report stays a `draft` while it runs, and the widget is `generating`.
+
+- `POST /widgets/{id}/regenerate` builds the widget again from the source, whether it failed or is filled. A text that was edited by hand is written anew. The widget's `row_version` goes up by one.
+- `POST /widgets/{id}/assist` takes `{"instruction": "..."}`, up to 1,000 characters, and asks the AI model for a change. Only the widget's own text and facts go to the model. The job ends with a proposal in the widget's `proposal` field, and the widget itself is unchanged. A proposal holds `title`, `content` and `insight`, each null where nothing would change, and its own `verified` count. On a text widget it proposes new text. On a key figure, a chart or a table it proposes a new insight, and on a chart also a `chart_type`. It answers `503` when no AI model is set up and `409` while a proposal waits.
+- `POST /proposals/{id}/accept` puts the proposal in place, runs the check and returns the widget. It answers `409` when the widget changed after the proposal was made. `POST /proposals/{id}/reject` leaves the widget as it is. `GET /widgets/{id}/proposals` lists every proposal of the widget, newest first.
+- `POST /widgets` adds a widget at the end of a page: `{"page_id", "type", "title", "width", "by_hand", "indicator", "instruction"}`, of which only the first two are needed. `by_hand: true` makes an empty text to write in. Otherwise a job fills the widget from the report's data, and `instruction` tells the AI model how to write it. The reply is `201` with `{"widget": ..., "job_id": ...}`.
+- `DELETE /pages/{id}/widgets/{wid}` removes a widget for good and answers `204`. To keep it out of sight and bring it back later, save `state: hidden`.
 
 ## 1. First build
 
@@ -70,7 +79,7 @@ Every widget carries `insight`: a sentence or two on what stands out, or null. `
 
 | Method | Path | Purpose | Request | Response |
 |---|---|---|---|---|
-| `POST` | `/widgets/{id}/regenerate` | Run one failed widget again | - | `202` and `job-accepted.json` |
+| `POST` | `/widgets/{id}/regenerate` | Build one widget again. Built | - | `202` and `job-accepted.json` |
 | `POST` | `/reports/{id}/finalise` | Create a version that never changes | - | One version, shaped like an item of `versions.json` |
 | `GET` | `/reports/{id}/versions` | The list of versions. Built | - | `versions.json` |
 
@@ -98,12 +107,13 @@ wording, and no request or response is designed yet. `{kind}` is `reports` in Ph
 | Pages and layout | `POST` | `/reports/{id}/pages` | Add a page |
 | Pages and layout | `PATCH` | `/pages/{id}/layout` | Save the layout of a page |
 | Pages and layout | `POST` | `/pages/{id}/widgets` | Put a widget on a page |
-| Pages and layout | `DELETE` | `/pages/{id}/widgets/{wid}` | Take a widget off a page |
-| Widgets and proposals | `POST` | `/widgets` | Create a widget |
+| Pages and layout | `DELETE` | `/pages/{id}/widgets/{wid}` | Take a widget off a page. Built |
+| Widgets and proposals | `POST` | `/widgets` | Create a widget. Built |
 | Widgets and proposals | `GET` | `/widgets/{id}/draft` | The draft of one widget. Built: the widget as it is in the report |
-| Widgets and proposals | `POST` | `/widgets/{id}/assist` | Ask the AI to change one widget. The answer is a proposal |
-| Widgets and proposals | `POST` | `/proposals/{id}/accept` | Accept a proposal |
-| Widgets and proposals | `POST` | `/proposals/{id}/reject` | Reject a proposal |
+| Widgets and proposals | `POST` | `/widgets/{id}/assist` | Ask the AI to change one widget. The answer is a proposal. Built |
+| Widgets and proposals | `GET` | `/widgets/{id}/proposals` | The proposals made for one widget. Built |
+| Widgets and proposals | `POST` | `/proposals/{id}/accept` | Accept a proposal. Built |
+| Widgets and proposals | `POST` | `/proposals/{id}/reject` | Reject a proposal. Built |
 | Jobs | `POST` | `/jobs/{id}/cancel` | Cancel a job |
 | Claims and checks | `GET` | `/versions/{vid}/claims/summary` | A summary of the claims of one version |
 | Claims and checks | `POST` | `/versions/{vid}/grace` | Run the GRACE checks on a version |

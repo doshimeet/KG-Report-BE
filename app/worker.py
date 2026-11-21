@@ -5,7 +5,7 @@ from contextlib import ExitStack
 
 from azure.servicebus import ServiceBusClient
 
-from app import db, generate, plan, queue, versions
+from app import assist, db, generate, plan, queue, versions
 from app.errors import Failure
 from app.settings import settings
 
@@ -22,7 +22,8 @@ def run_plan(session, report: db.Report, job: db.Job) -> None:
 
 # For each kind of job: what it does, the status of the report once it is done, and the version that marks the moment.
 # Each counts its own progress.
-JOBS = {"plan": (run_plan, "outline", None), "generate": (generate.apply, "draft", "generation_complete")}
+JOBS = {"plan": (run_plan, "outline", None), "generate": (generate.apply, "draft", "generation_complete"),
+        "assist": (assist.apply, "draft", None)}
 
 
 def run(job_id: str) -> None:
@@ -38,7 +39,7 @@ def run(job_id: str) -> None:
         try:
             work(session, report, job)
             report.status = status_when_done
-            if event:
+            if event and not job.widget_id:
                 versions.create(report, event)
             job.status = "succeeded"
         except Exception as error:
@@ -53,8 +54,9 @@ def run(job_id: str) -> None:
             for page in report.pages:
                 for widget in page.widgets:
                     if widget.state == "generating":
-                        widget.state, widget.stage = "planned", None
-            report.status = "outline" if report.pages else "intake"
+                        widget.state, widget.stage = "planned" if widget.content is None else "draft", None
+            # Work on one widget leaves the report a draft. A whole plan or generate job puts it back a step.
+            report.status = "draft" if job.widget_id else "outline" if report.pages else "intake"
         report.updated_at = job.updated_at = db.now()
         session.commit()
         log.info("job %s %s, request %s", job_id, job.status, job.correlation_id)

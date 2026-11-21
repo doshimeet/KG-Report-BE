@@ -48,3 +48,20 @@ def test_a_generate_job_goes_through_its_own_queue(client, intake_request):
     worker.main(idle=3)
     assert client.get(f"/jobs/{job_id}").json()["status"] == "succeeded"
     assert client.get(f"/reports/{report['id']}").json()["status"] == "draft"
+
+
+def test_work_on_one_widget_goes_through_the_queue(client, intake_request, answers):
+    report = client.post("/reports", json=intake_request).json()
+    client.post(f"/reports/{report['id']}/outline")
+    worker.main(idle=3)
+    client.post(f"/reports/{report['id']}/generate")
+    worker.main(idle=3)
+    text = next(w for w in client.get(f"/reports/{report['id']}").json()["pages"][0]["widgets"] if w["type"] == "narrative")
+    again = client.post(f"/widgets/{text['id']}/regenerate").json()["job_id"]
+    worker.main(idle=3)
+    assert client.get(f"/jobs/{again}").json()["status"] == "succeeded"
+    answers({"text": "Shorter: [C5]."})
+    asked = client.post(f"/widgets/{text['id']}/assist", json={"instruction": "Make it shorter."}).json()["job_id"]
+    worker.main(idle=3)
+    assert client.get(f"/jobs/{asked}").json()["status"] == "succeeded"
+    assert client.get(f"/widgets/{text['id']}/draft").json()["proposal"]["status"] == "pending"

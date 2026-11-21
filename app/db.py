@@ -123,6 +123,32 @@ class Widget(Base):
     verified: Mapped[dict | None] = mapped_column(JSON)
     # What stands out, in a sentence or two: {"children": text and numbers, "origin": who wrote it}.
     insight: Mapped[dict | None] = mapped_column(JSON)
+    proposals: Mapped[list["Proposal"]] = relationship(order_by="Proposal.created_at", cascade="all, delete-orphan")
+
+    @property
+    def proposal(self):
+        """The proposal that waits for a yes or a no, if there is one."""
+        return next((proposal for proposal in self.proposals if proposal.status == "pending"), None)
+
+
+class Proposal(Base):
+    """What the AI model made of one widget when the author asked for a change. Kept whether accepted or not."""
+    __tablename__ = "proposals"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    widget_id: Mapped[str] = mapped_column(ForeignKey("widgets.id"), index=True)
+    report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
+    instruction: Mapped[str] = mapped_column(String(1000))
+    status: Mapped[str] = mapped_column(String(20))
+    # The row_version of the widget the proposal was made from. Accepting fails once the widget has moved on.
+    based_on: Mapped[int]
+    # Each of the three is what would replace the widget's own. None leaves that part as it is.
+    title: Mapped[str | None] = mapped_column(String(200))
+    content: Mapped[dict | None] = mapped_column(JSON)
+    insight: Mapped[dict | None] = mapped_column(JSON)
+    verified: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime]
+    decided_at: Mapped[datetime | None]
 
 
 class Claim(Base):
@@ -165,6 +191,10 @@ class Job(Base):
     sent: Mapped[bool]
     # Of the request that started the job, so the worker's log lines can be found from the reply the caller got.
     correlation_id: Mapped[str] = mapped_column(String(40))
+    # Set when the job works on one widget and not on the whole report.
+    widget_id: Mapped[str | None] = mapped_column(String(40))
+    # What the author asked the AI model for, if anything.
+    instruction: Mapped[str | None] = mapped_column(String(1000))
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     report: Mapped[Report] = relationship()

@@ -97,7 +97,8 @@
               }
             ],
             "origin": "template"
-          }
+          },
+          "proposal": null
         },
         {
           "id": "wid_text",
@@ -150,7 +151,8 @@
               }
             ]
           },
-          "insight": null
+          "insight": null,
+          "proposal": null
         },
         {
           "id": "wid_chart",
@@ -245,7 +247,8 @@
               }
             ],
             "origin": "template"
-          }
+          },
+          "proposal": null
         },
         {
           "id": "wid_table",
@@ -347,7 +350,8 @@
               }
             ],
             "origin": "template"
-          }
+          },
+          "proposal": null
         }
       ]
     }

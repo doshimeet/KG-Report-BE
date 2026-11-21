@@ -14,12 +14,14 @@ FINAL = ("no-data", "too-many-rows", "indicator-not-found")
 
 
 def apply(session, report: db.Report, job: db.Job) -> None:
-    """Fills every widget that is not filled yet.
+    """Fills every widget that is not filled yet, or the one widget the job names.
 
     The rows, the claims and the widgets of one indicator are saved together. A job that stops half way keeps what
     it finished, and builds only the rest when it runs again.
     """
-    waiting = [widget for page in report.pages for widget in page.widgets if widget.state != "draft"]
+    every = [widget for page in report.pages for widget in page.widgets]
+    waiting = [widget for widget in every if widget.id == job.widget_id if job.widget_id] if job.widget_id else \
+        [widget for widget in every if widget.state != "draft"]
     job.done = job.total - len(waiting)
     for widget in waiting:
         widget.state, widget.stage = "generating", "claims" if widget.type in BUILDERS else "write"
@@ -50,8 +52,8 @@ def apply(session, report: db.Report, job: db.Job) -> None:
             made = [known[claim["fingerprint"]] for claim in fetched]
             for widget in widgets:
                 widget.content, widget.source_line = BUILDERS[widget.type](indicator, made), source_line(made)
-                widget.insight = writer.insight(widget.type, made, report.intake)
-                widget.state, widget.failure, widget.stage = "draft", None, None
+                widget.insight = writer.insight(widget.type, made, report.intake, job.instruction)
+                filled(widget, job)
         job.done += len(widgets)
         job.updated_at = report.updated_at = db.now()
         session.commit()
@@ -61,14 +63,22 @@ def apply(session, report: db.Report, job: db.Job) -> None:
         if widget.type in BUILDERS:
             continue
         if made:
-            widget.content, widget.source_line = writer.write(made, report.intake), source_line(made)
-            widget.state, widget.failure, widget.stage = "draft", None, None
+            widget.content = writer.write(made, report.intake, job.instruction)
+            widget.source_line = source_line(made)
+            filled(widget, job)
         else:
             fail(widget, job, "No data was fetched, so there is nothing to write from.", True)
         job.done += 1
         job.updated_at = report.updated_at = db.now()
         session.commit()
     verifier.run(report)
+
+
+def filled(widget: db.Widget, job: db.Job) -> None:
+    widget.state, widget.failure, widget.stage = "draft", None, None
+    if job.widget_id:
+        # A widget built again on its own is a new edit of it. An edit based on the old one is then stale.
+        widget.row_version += 1
 
 
 def fail(widget: db.Widget, job: db.Job, reason: str, retryable: bool) -> None:

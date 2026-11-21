@@ -104,6 +104,20 @@ class Version(VersionRef):
     verified: Verified | None
 
 
+class Proposal(Model):
+    """What the AI model made of a widget on request. title, content and insight are null where nothing would change."""
+    id: str
+    widget_id: str
+    instruction: str
+    status: Literal["pending", "accepted", "rejected"]
+    title: str | None
+    content: dict | None
+    insight: dict | None
+    verified: Verified | None
+    created_at: Timestamp
+    decided_at: Timestamp | None
+
+
 class IndicatorPlan(IndicatorRef):
     name: str
 
@@ -128,6 +142,7 @@ class Widget(Model):
     plan: WidgetPlan | None = None
     content: dict | None = None
     insight: dict | None = None
+    proposal: Proposal | None = None
 
 
 class Page(Model):
@@ -263,6 +278,31 @@ class DraftEdit(Model):
     insight: Insight | None = None
 
 
+Instruction = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+
+
+class Assist(Model):
+    instruction: Instruction
+
+
+class NewWidget(Model):
+    """A widget to add at the end of a page. by_hand makes an empty text for the author to write in."""
+    page_id: str
+    type: Literal["kpi", "narrative", "chart", "table"]
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    width: Literal["full", "half", "third"] = "half"
+    by_hand: bool = False
+    # One of the report's indicators. Left out, the first one is used.
+    indicator: IndicatorRef | None = None
+    # What the AI model should make of it. Needs a model.
+    instruction: Instruction | None = None
+
+
+class Created(Model):
+    widget: Widget
+    job_id: str | None
+
+
 class JobAccepted(Model):
     job_id: str
 
@@ -285,9 +325,10 @@ class JobError(Model):
 
 class Job(Model):
     id: str
-    kind: Literal["plan", "generate"]
+    kind: Literal["plan", "generate", "assist"]
     status: Literal["queued", "running", "succeeded", "failed", "cancelled"]
     report_id: str
+    widget_id: str | None = None
     progress: Progress
     widgets: list[JobWidget] = []
     error: JobError | None = None

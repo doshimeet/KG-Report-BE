@@ -17,11 +17,12 @@ RULES = ("You write short, plain text for a data report. You are given facts, ea
          "Wherever you state a value, write the marker of its fact and nothing else. Never type a value yourself, and "
          "state no value that is not among the facts. Years may be typed. Give no cause and no forecast that the "
          "facts do not show. No headings, no lists, no markdown. "
-         'Answer as JSON: {"title": "a short title", "text": "..."}')
+         'Answer as JSON: {"text": "..."}. Add "title": "..." only when the author asks for a new title.')
 TASKS = {"text": "Write one paragraph of two to four sentences on how the values moved.",
          "kpi": "Write one sentence of at most 25 words on what stands out. It goes under a key figure that shows the "
                 "latest value.",
-         "chart": "Write one sentence of at most 25 words on what stands out. It goes under a line chart.",
+         "chart": "Write one sentence of at most 25 words on what stands out. It goes under a chart. When the author "
+                  'asks for bars or for a line, add "chart_type": "bar" or "line" to the answer.',
          "table": "Write one sentence of at most 25 words on what stands out. It goes under a table of the values."}
 MARKER = re.compile(r"\[C(\d+)\]")
 # With more facts than this the request grows too long, and the template writes.
@@ -125,8 +126,8 @@ def marked(paragraphs: list[list[dict]], markers: dict) -> str:
 
 
 def by_model(task: str, made: list[dict], reader: dict | None = None, instruction: str | None = None,
-             now: list[list[dict]] | None = None) -> tuple[str | None, list[list[dict]]]:
-    """Has the model write from the claims: the title it proposes, and paragraphs of pieces.
+             now: list[list[dict]] | None = None) -> tuple[str | None, list[list[dict]], str | None]:
+    """Has the model write from the claims: the title it proposes, paragraphs of pieces, and a kind of chart.
 
     reader is the intake of the report, for its audience and tone. instruction is what the author asked for.
     now is the text as it stands. An answer that breaks a rule goes back once with the reason. After the second
@@ -156,22 +157,23 @@ def by_model(task: str, made: list[dict], reader: dict | None = None, instructio
             continue
         title = reply.get("title")
         fits = isinstance(title, str) and 0 < len(title.strip()) <= 200 and not verifier.typed(title)
-        return title.strip() if fits else None, paragraphs
+        return title.strip() if fits else None, paragraphs, reply.get("chart_type")
     raise refused
 
 
-def write(made: list[dict], reader: dict | None = None) -> dict:
+def write(made: list[dict], reader: dict | None = None, instruction: str | None = None) -> dict:
     """The content of a text widget, from the claims it may use. The model writes it, or else the template."""
     if model.on():
         try:
-            return {"blocks": [{"type": "paragraph", "children": pieces} for pieces in by_model("text", made, reader)[1]]}
+            return {"blocks": [{"type": "paragraph", "children": pieces}
+                               for pieces in by_model("text", made, reader, instruction)[1]]}
         except Failure as error:
             log.warning("the template writes the text: %s", error.message)
     # One paragraph for each indicator and economy.
     return {"blocks": [paragraph(list(series)) for _, series in groupby(in_order(made), key=subject)]}
 
 
-def insight(type: str, series: list[dict], reader: dict | None = None) -> dict | None:
+def insight(type: str, series: list[dict], reader: dict | None = None, instruction: str | None = None) -> dict | None:
     """What stands out in the claims of a key figure, a chart or a table. The model writes it, or else the template.
 
     The template types no value. It gives None when there is nothing short and true to say: one period, several
@@ -179,7 +181,7 @@ def insight(type: str, series: list[dict], reader: dict | None = None) -> dict |
     """
     if model.on():
         try:
-            return {"children": by_model(type, series, reader)[1][0], "origin": "model"}
+            return {"children": by_model(type, series, reader, instruction)[1][0], "origin": "model"}
         except Failure as error:
             log.warning("the template writes the insight: %s", error.message)
     values = [Decimal(claim["value"]) for claim in series]

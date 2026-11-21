@@ -13,10 +13,11 @@ os.environ.update(APP_ENV="test", AUTH_MODE="dev", CORS_ORIGINS='["http://localh
 import pytest
 from fastapi.testclient import TestClient
 
-from app import db, queue, worker
+from app import db, model, queue, worker
 from app.auth import current_user
 from app.main import API, app
 from app.schemas import User
+from app.settings import settings
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "docs" / "frontend-handoff" / "examples"
 
@@ -97,3 +98,48 @@ def planned(client, report, run_jobs):
     client.post(f"/reports/{report['id']}/outline")
     run_jobs()
     return client.get(f"/reports/{report['id']}").json()
+
+
+@pytest.fixture
+def draft(client, planned, run_jobs):
+    """The Kenya report after the generate job."""
+    client.post(f"/reports/{planned['id']}/generate")
+    run_jobs()
+    return client.get(f"/reports/{planned['id']}").json()
+
+
+@pytest.fixture
+def widget(draft):
+    """widget("chart") is that widget of the draft."""
+    return lambda type: next(w for w in draft["pages"][0]["widgets"] if w["type"] == type)
+
+
+@pytest.fixture
+def claim_of(draft):
+    """claim_of("2023") is the ID of the claim for that year."""
+    return lambda period: next(id for id, claim in draft["claims"].items() if claim["period"] == period)
+
+
+@pytest.fixture
+def edit(client):
+    def send(widget, **changes):
+        return client.patch(f"/widgets/{widget['id']}/draft", json={"row_version": widget["row_version"]} | changes)
+    return send
+
+
+@pytest.fixture
+def answers(monkeypatch):
+    """answers(a, b) makes the model give a, then b. A Failure in the list is raised. The requests land in answers.asked."""
+    def give(*replies):
+        waiting = list(replies)
+
+        def ask(system, user):
+            give.asked.append(user)
+            reply = waiting.pop(0)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+        monkeypatch.setattr(settings, "model_url", "http://model.test/v1")
+        monkeypatch.setattr(model, "ask", ask)
+    give.asked = []
+    return give

@@ -30,12 +30,16 @@ def own_report(session, user, id: str) -> db.Report:
     return row
 
 
-def start_job(session, request: Request, report: db.Report, kind: str, total: int, status: str) -> dict:
-    """Stores a job for the report, moves the report to status and puts the job's message on the queue."""
+def start_job(session, request: Request, report: db.Report, kind: str, total: int, status: str,
+              widget: db.Widget | None = None, instruction: str | None = None) -> dict:
+    """Stores a job for the report, moves the report to status and puts the job's message on the queue.
+
+    With a widget the job works on that widget alone.
+    """
     now = db.now()
     job = db.Job(id=db.new_id("job"), report_id=report.id, owner_id=report.owner_id, kind=kind, status="queued",
                  done=0, total=total, sent=False, correlation_id=request.state.correlation_id,
-                 created_at=now, updated_at=now)
+                 widget_id=widget and widget.id, instruction=instruction, created_at=now, updated_at=now)
     session.add(job)
     report.status, report.updated_at = status, now
     # Stored before the message is sent, so the worker always finds the job it is told about.

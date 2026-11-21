@@ -81,24 +81,6 @@ def test_a_model_that_is_not_there_is_a_failure(monkeypatch):
         model.ask("the rules", "the request")
 
 
-@pytest.fixture
-def answers(monkeypatch):
-    """answers(a, b) makes the model give a, then b. A Failure in the list is raised. The requests land in answers.asked."""
-    def give(*replies):
-        waiting = list(replies)
-
-        def ask(system, user):
-            give.asked.append(user)
-            reply = waiting.pop(0)
-            if isinstance(reply, Exception):
-                raise reply
-            return reply
-        monkeypatch.setattr(settings, "model_url", "http://model.test/v1")
-        monkeypatch.setattr(model, "ask", ask)
-    give.asked = []
-    return give
-
-
 GOOD = {"title": "Income per person", "text": "It stood at [C5] in 2023, after [C1] in 2019.\n\nThe low point was [C2]."}
 
 
