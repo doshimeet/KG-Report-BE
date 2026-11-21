@@ -148,7 +148,7 @@ To add a source, write the module, add an entry with its `id`, `name` and `modul
 `config/brand.json` sets how an exported PDF looks: the name in the bar at the top of every page, the fonts, and the colors of the bar, the headings, the text, the tables and the lines of a chart. The colors in the file are the World Bank's navy, blues and chart colors.
 
 - `fonts` names two TTF files under `config/`. When both are there they are put in the PDF. When one is missing the PDF is set in Helvetica, which every PDF reader has. No font file is in the repository. For Open Sans, which is under the SIL Open Font License, put `OpenSans-Regular.ttf` and `OpenSans-Bold.ttf` in `config/fonts/`.
-- `logo` names an image under `config/`, drawn at the left of the bar. Empty means no logo. The World Bank's logo needs the Bank's written permission, so none is in the repository.
+- `logo` names an image under `config/`, drawn at the left of the bar at half the bar's height. The one in `config/logo/` is the World Bank Group mark for dark backgrounds. Empty means no logo.
 - `footer` is a line for the foot of every page, such as a classification. Empty prints the title and the version there.
 
 A color that is not `#` and six hex digits stops the app at start.

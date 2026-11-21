@@ -8,7 +8,8 @@ Screens and API contract for the Atlas Studio front end.
 | `screens/*.png` | The same screens as images, one per state. |
 | `api-endpoints.md` | Endpoint list, conventions and status values. |
 | `examples/` | Example request and response bodies as JSON. |
-| `client-alignment.md` | The API client of the front-end repository set beside the API, call by call: what is the same, what differs and what is not built. |
+| `client-alignment.md` | What changes in the API client of the front-end repository so that it matches the API: every call, the request form, the order of calls, widgets, what is left out, and the look. |
+| `brand/` | The World Bank Group mark for the navy bar. |
 
 ## How to use it
 

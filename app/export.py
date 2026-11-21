@@ -18,7 +18,7 @@ from app import catalog, db, files
 
 # 0 leaves the text of the file readable, which the tests use: no compression and no font file.
 COMPRESS = 1
-MARGIN, BAR = 18 * mm, 12 * mm
+MARGIN, BAR = 18 * mm, 14 * mm
 WIDTH = A4[0] - 2 * MARGIN
 
 
@@ -162,13 +162,14 @@ def frame(foot: str):
         canvas.rect(0, height - BAR, width, BAR, stroke=0, fill=1)
         left = MARGIN
         if logo.is_file():
-            image, tall = ImageReader(str(logo)), 6 * mm
+            # Half the height of the bar, so the logo keeps clear space of half its own height.
+            image, tall = ImageReader(str(logo)), BAR / 2
             wide = tall * image.getSize()[0] / image.getSize()[1]
             canvas.drawImage(image, left, height - BAR + (BAR - tall) / 2, width=wide, height=tall, mask="auto")
-            left += wide + 4 * mm
+            left += wide + tall / 2
         canvas.setFillColor(white)
         canvas.setFont(bold, 10.5)
-        canvas.drawString(left, height - BAR + 4.4 * mm, brand.name)
+        canvas.drawString(left, height - BAR / 2 - 3.7, brand.name)
         canvas.setStrokeColor(HexColor(brand.colors.line))
         canvas.setLineWidth(0.5)
         canvas.line(MARGIN, 14 * mm, width - MARGIN, 14 * mm)

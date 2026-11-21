@@ -201,11 +201,16 @@ def test_the_fonts_of_the_brand_are_put_in_the_file_when_both_are_there(pdf, mon
     assert b"(Atlas Studio)" in readable and b"FontFile2" not in readable
 
 
-def test_a_logo_named_by_the_brand_is_drawn_once_for_all_pages(pdf, monkeypatch, tmp_path):
-    assert b"/Subtype /Image" not in pdf()
+def test_the_logo_of_the_brand_is_drawn_once_for_all_pages(pdf, monkeypatch, tmp_path):
+    with Image.open(catalog.CONFIG / catalog.BRAND.logo) as logo:
+        assert logo.mode == "RGBA" and logo.width / logo.height == 5
+    # A picture with a clear background is kept as the picture and its mask.
+    assert pdf().count(b"/Subtype /Image") == 2
     Image.new("RGB", (40, 10), "white").save(tmp_path / "logo.png")
     monkeypatch.setattr(catalog.BRAND, "logo", str(tmp_path / "logo.png"))
     assert pdf().count(b"/Subtype /Image") == 1
+    monkeypatch.setattr(catalog.BRAND, "logo", "")
+    assert b"/Subtype /Image" not in pdf()
 
 
 def test_a_color_of_the_brand_that_is_not_a_color_is_refused():
