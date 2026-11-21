@@ -41,7 +41,7 @@ In a claim, `value` is the text Data360 sent and is never a number. `fingerprint
 
 `POST /reports/{id}/generate` answers `409` unless the report is in status `outline`. A widget whose data could not be fetched is `failed` and carries a `failure`. The job still ends `succeeded` and the other widgets are filled.
 
-Built so far in the generate job: all four widgets. The text comes from a template until the AI model is connected. Every number carries `verified: false`, and `verdict` in a claim is null, until the verifier is built.
+The generate job ends with the check. Every number that names a claim carries `verified`: true when what is shown is the claim's value rounded half up to the decimals shown. A widget and the report carry `verified` as `{n, m}`: n numbers that passed, of m numbers shown. A number typed into text has no claim and counts in m only. A year on its own is not counted. A claim carries a `verdict` once a widget shows it, with `status` `verified` or `failed`. A successful generate job stores version 1.
 
 ## 1. First build
 
@@ -68,7 +68,7 @@ Built so far in the generate job: all four widgets. The text comes from a templa
 |---|---|---|---|---|
 | `POST` | `/widgets/{id}/regenerate` | Run one failed widget again | - | `202` and `job-accepted.json` |
 | `POST` | `/reports/{id}/finalise` | Create a version that never changes | - | One version, shaped like an item of `versions.json` |
-| `GET` | `/reports/{id}/versions` | The list of versions | - | `versions.json` |
+| `GET` | `/reports/{id}/versions` | The list of versions. Built | - | `versions.json` |
 
 ## 3. Rest of Phase 1
 

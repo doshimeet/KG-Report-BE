@@ -7,7 +7,7 @@ from sqlalchemy import select
 from app import catalog, db, queue
 from app.auth import Caller
 from app.errors import Problem, invalid
-from app.schemas import CreateReport, Intake, JobAccepted, OutlineEdit, Report, ReportSummary
+from app.schemas import CreateReport, Intake, JobAccepted, OutlineEdit, Report, ReportSummary, Version
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -73,6 +73,11 @@ def create_report(body: CreateReport, user: Caller, session: db.Db) -> Report:
 @router.get("/reports/{id}")
 def read_report(id: str, user: Caller, session: db.Db) -> Report:
     return own_report(session, user, id)
+
+
+@router.get("/reports/{id}/versions")
+def list_versions(id: str, user: Caller, session: db.Db) -> list[Version]:
+    return own_report(session, user, id).versions
 
 
 @router.post("/reports/{id}/outline", status_code=202)

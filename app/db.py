@@ -59,6 +59,8 @@ class Report(Base):
     updated_at: Mapped[datetime]
     intake: Mapped[dict] = mapped_column(JSON)
     pages: Mapped[list["Page"]] = relationship(order_by="Page.position", cascade="all, delete-orphan")
+    claim_rows: Mapped[list["Claim"]] = relationship(cascade="all, delete-orphan")
+    versions: Mapped[list["Version"]] = relationship(order_by="Version.number", cascade="all, delete-orphan")
 
     # Every update adds one to row_version and fails if another writer changed the row in between.
     __mapper_args__ = {"version_id_col": row_version}
@@ -66,6 +68,25 @@ class Report(Base):
     @property
     def owner(self):
         return {"id": self.owner_id, "name": self.owner_name}
+
+    @property
+    def verified(self):
+        """How many of the numbers in the widgets on show passed the check. None before anything is filled."""
+        counts = [widget.verified for page in self.pages for widget in page.widgets
+                  if widget.verified and widget.state != "hidden"]
+        return {key: sum(count[key] for count in counts) for key in ("n", "m")} if counts else None
+
+    @property
+    def claims(self):
+        """Each claim in short, enough to label a number without another call."""
+        return {row.id: {"id": row.id, "value": claim["value"], "unit": claim["unit"]["name"],
+                         "indicator": claim["indicator"]["name"], "economy": claim["economy"]["name"],
+                         "period": claim["period"], "source": claim["source"]["name"]}
+                for row in self.claim_rows for claim in [row.data]}
+
+    @property
+    def current_version(self):
+        return self.versions[-1] if self.versions else None
 
 
 class Page(Base):
@@ -96,6 +117,10 @@ class Widget(Base):
     content: Mapped[dict | None] = mapped_column(JSON)
     source_line: Mapped[str | None] = mapped_column(String(300))
     failure: Mapped[dict | None] = mapped_column(JSON)
+    # What the generate job is doing with the widget right now: "claims", "write" or nothing.
+    stage: Mapped[str | None] = mapped_column(String(20))
+    # Set by the verifier: {"n": numbers that match their claim, "m": numbers shown}.
+    verified: Mapped[dict | None] = mapped_column(JSON)
 
 
 class Claim(Base):
@@ -105,6 +130,22 @@ class Claim(Base):
     report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
     # The claim as the API returns it. It does not change once it is stored.
     data: Mapped[dict] = mapped_column(JSON)
+    # Set by the verifier once a widget shows the claim.
+    verdict: Mapped[dict | None] = mapped_column(JSON)
+
+
+class Version(Base):
+    """The report as it was at one moment. It is written once and never changed."""
+    __tablename__ = "versions"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
+    number: Mapped[int]
+    event: Mapped[str] = mapped_column(String(40))
+    created_at: Mapped[datetime]
+    verified: Mapped[dict | None] = mapped_column(JSON)
+    # {"report": the report as the API returned it, "claims": every claim in full}
+    snapshot: Mapped[dict] = mapped_column(JSON)
 
 
 class Job(Base):
@@ -133,5 +174,5 @@ class Job(Base):
     @property
     def widgets(self):
         """The state of each widget of the report, for the progress view."""
-        return [{"widget_id": widget.id, "state": widget.state, "stage": None}
+        return [{"widget_id": widget.id, "state": widget.state, "stage": widget.stage}
                 for page in self.report.pages for widget in page.widgets]

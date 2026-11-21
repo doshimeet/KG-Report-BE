@@ -331,47 +331,47 @@
     "clm_2019": {
       "id": "clm_2019",
       "value": "1645.709618",
-      "unit": "constant 2015 US$",
+      "unit": "US dollars, 2015 constant prices",
       "indicator": "GDP per capita (constant 2015 US$)",
       "economy": "Kenya",
       "period": "2019",
-      "source": "Data360"
+      "source": "Data360, public MCP endpoint"
     },
     "clm_2020": {
       "id": "clm_2020",
       "value": "1609.334141",
-      "unit": "constant 2015 US$",
+      "unit": "US dollars, 2015 constant prices",
       "indicator": "GDP per capita (constant 2015 US$)",
       "economy": "Kenya",
       "period": "2020",
-      "source": "Data360"
+      "source": "Data360, public MCP endpoint"
     },
     "clm_2021": {
       "id": "clm_2021",
       "value": "1698.895783",
-      "unit": "constant 2015 US$",
+      "unit": "US dollars, 2015 constant prices",
       "indicator": "GDP per capita (constant 2015 US$)",
       "economy": "Kenya",
       "period": "2021",
-      "source": "Data360"
+      "source": "Data360, public MCP endpoint"
     },
     "clm_2022": {
       "id": "clm_2022",
       "value": "1747.531988",
-      "unit": "constant 2015 US$",
+      "unit": "US dollars, 2015 constant prices",
       "indicator": "GDP per capita (constant 2015 US$)",
       "economy": "Kenya",
       "period": "2022",
-      "source": "Data360"
+      "source": "Data360, public MCP endpoint"
     },
     "clm_2023": {
       "id": "clm_2023",
       "value": "1811.216518",
-      "unit": "constant 2015 US$",
+      "unit": "US dollars, 2015 constant prices",
       "indicator": "GDP per capita (constant 2015 US$)",
       "economy": "Kenya",
       "period": "2023",
-      "source": "Data360"
+      "source": "Data360, public MCP endpoint"
     }
   }
 }

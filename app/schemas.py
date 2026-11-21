@@ -99,6 +99,11 @@ class VersionRef(Model):
     event: str
 
 
+class Version(VersionRef):
+    created_at: Timestamp
+    verified: Verified | None
+
+
 class IndicatorPlan(IndicatorRef):
     name: str
 

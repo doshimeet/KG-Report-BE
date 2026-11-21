@@ -5,7 +5,7 @@ from contextlib import ExitStack
 
 from azure.servicebus import ServiceBusClient
 
-from app import db, generate, plan, queue
+from app import db, generate, plan, queue, versions
 from app.errors import Failure
 from app.settings import settings
 
@@ -20,8 +20,9 @@ def run_plan(session, report: db.Report, job: db.Job) -> None:
     job.done = job.total
 
 
-# For each kind of job: what it does, and the status of the report once it is done. Each counts its own progress.
-JOBS = {"plan": (run_plan, "outline"), "generate": (generate.apply, "draft")}
+# For each kind of job: what it does, the status of the report once it is done, and the version that marks the moment.
+# Each counts its own progress.
+JOBS = {"plan": (run_plan, "outline", None), "generate": (generate.apply, "draft", "generation_complete")}
 
 
 def run(job_id: str) -> None:
@@ -33,10 +34,12 @@ def run(job_id: str) -> None:
         report = session.get(db.Report, job.report_id)
         job.status, job.updated_at = "running", db.now()
         session.commit()
-        work, status_when_done = JOBS[job.kind]
+        work, status_when_done, event = JOBS[job.kind]
         try:
             work(session, report, job)
             report.status = status_when_done
+            if event:
+                versions.create(report, event)
             job.status = "succeeded"
         except Exception as error:
             # Nothing of the step that failed is kept. A plan leaves the pages the report had before.
@@ -50,7 +53,7 @@ def run(job_id: str) -> None:
             for page in report.pages:
                 for widget in page.widgets:
                     if widget.state == "generating":
-                        widget.state = "planned"
+                        widget.state, widget.stage = "planned", None
             report.status = "outline" if report.pages else "intake"
         report.updated_at = job.updated_at = db.now()
         session.commit()

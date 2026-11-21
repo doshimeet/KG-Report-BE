@@ -56,8 +56,9 @@ After that come the tables under "To cover", in the order of the build: the rest
 | `test_outline.py` | `POST` and `PUT /reports/{id}/outline` and `GET /jobs/{id}`: the outline against `report-outline.json`, the job from `queued` to `succeeded`, a second start while a job waits, a message delivered twice, a plan that fails, a job started while the queue is down and sent later, the correlation ID kept on the job, the saved order, a removed widget, each 422 case, a stale `row_version`, two writers on one report. |
 | `test_data360.py` | The connector: an indicator from a saved reply, an indicator Data360 does not have, a call with no saved reply. The rows of Kenya for 2019 to 2023, oldest first, and the three replies that are refused: an error, no rows, a reply that is cut off. |
 | `test_claims.py` | A row becomes a claim: the 2023 row against `claim.json`, the value kept as the text Data360 sent, a fingerprint that follows the row and not the time of the fetch, extra columns kept, no licence at the source. How a value is shown: two decimals, a half rounded up. `GET /claims/{id}` against `claim.json`, and 404 for an unknown claim and for another author's. |
-| `test_generate.py` | `POST /reports/{id}/generate`: 202 and the job in `queued`, 409 outside `outline`, the four widgets against `report-draft.json` with every number not yet verified, each number tied to the claim of its own year, one claim per row, the job's widget list, a message delivered twice, rows Data360 does not give, a failure that is not worth a retry, a crash in the job, a job that runs again, two economies. |
+| `test_generate.py` | `POST /reports/{id}/generate`: 202 and the job in `queued`, 409 outside `outline`, the whole draft against `report-draft.json` with 14 of 14 numbers verified, a number shown wrongly caught by the check, version 1 and the list of versions, the stage of a widget while the job runs, each number tied to the claim of its own year, one claim per row, the job's widget list, a message delivered twice, rows Data360 does not give, a failure that is not worth a retry, a crash in the job, a job that runs again, two economies. |
 | `test_writer.py` | The text: the Kenya paragraph, a number as a piece that names its claim and never typed in, the sentence for each shape of a series (a rise, a fall, a dip, a peak, a flat year, one or two years), one paragraph per indicator and economy, the sentence in a chart description, the source line. |
+| `test_verify.py` | The check: a shown number against its claim for each way of rounding, a mark the caller sent, an unknown claim, numbers typed into text, years and names with digits, a chart point by point. |
 | `stack/test_queue.py` | A job goes from the API through the Floci AZ queue to the worker. A job whose message could not be sent is sent by the worker. A generate job goes through its own queue. |
 | `test_reports.py` | `POST /reports`, `GET /reports` and `GET /reports/{id}`: the created report against `report-outline.json`, the default title, each 422 case with the field it names, the list and its order, 404 for an unknown report and for another author's. |
 
@@ -72,13 +73,6 @@ Expected results come from `docs/frontend-handoff/api-endpoints.md` and the exam
 | Any error | `application/problem+json` with `type`, `title`, `status`, `detail` and `correlation_id` |
 | An ID that does not exist | 404 |
 | An object that belongs to another user | 404, the same as an unknown ID |
-
-### POST /reports/{id}/generate, once the verifier is built
-
-| Case | Expected |
-|---|---|
-| The Kenya report | 14 of 14 verified: `kpi` 1, `narrative` 3, `chart` 5, `table` 5. Values as in `report-draft.json` |
-| One widget fails | The report count leaves the failed widget out |
 
 ### PATCH /widgets/{id}/draft
 

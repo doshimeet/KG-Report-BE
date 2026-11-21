@@ -1,0 +1,81 @@
+"""The verifier: compares every number a widget shows with the claim it names. Plain code, no model."""
+import re
+from decimal import ROUND_HALF_UP, Decimal
+
+from app import db
+
+POLICY = {"id": "rounded", "version": 1}
+VERIFIER = {"id": "pcn", "version": "0.1"}
+SHOWN = re.compile(r"-?\d+(?:,\d{3})*(?:\.\d+)?")
+# A number typed into text. Digits inside a name, such as G20 or COVID-19, are not one.
+TYPED = re.compile(r"(?<![A-Za-z0-9.,])(?<![A-Za-z]-)\d+(?:,\d{3})*(?:\.\d+)?(?![A-Za-z\d])")
+# A year on its own is not counted, so a value typed as 1850 passes for one. A comma or a decimal makes it a number.
+YEAR = re.compile(r"(?:18|19|20)\d\d")
+
+
+def matches(display: str, value: str) -> bool:
+    """True when display is the value of the claim, rounded half up to the decimals that display shows."""
+    if not SHOWN.fullmatch(display):
+        return False
+    shown = Decimal(display.replace(",", ""))
+    return Decimal(value).quantize(Decimal(1).scaleb(shown.as_tuple().exponent), rounding=ROUND_HALF_UP) == shown
+
+
+def check(content, claims: dict) -> tuple:
+    """A copy of content with verified set on every number that names a claim, and the count: n verified of m numbers.
+
+    claims maps an ID to a claim. A number typed into text has no claim behind it and counts as not verified.
+    """
+    count = {"n": 0, "m": 0}
+
+    def walk(node):
+        if isinstance(node, list):
+            return [walk(item) for item in node]
+        if not isinstance(node, dict):
+            return node
+        if "claim" in node:
+            claim = claims.get(node["claim"])
+            same = claim is not None and matches(str(node.get("display")), claim["value"])
+            count["n"] += same
+            count["m"] += 1
+            return {**node, "verified": same}
+        if "text" in node:
+            count["m"] += sum(not YEAR.fullmatch(number) for number in TYPED.findall(node["text"]))
+            return node
+        return {key: walk(value) for key, value in node.items()}
+
+    return walk(content), count
+
+
+def marks(node):
+    """Each (claim ID, verified) in a checked content."""
+    if isinstance(node, dict):
+        if "claim" in node:
+            yield node["claim"], node["verified"]
+        else:
+            for value in node.values():
+                yield from marks(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from marks(item)
+
+
+def run(report: db.Report) -> None:
+    """Checks every widget of the report again and stores what it finds: the mark on each number, the count on each
+    widget, and a verdict on each claim that a widget uses."""
+    rows = {row.id: row for row in report.claim_rows}
+    known = {id: row.data for id, row in rows.items()}
+    found = {}
+    for page in report.pages:
+        for widget in page.widgets:
+            if widget.content is None:
+                widget.verified = None
+                continue
+            widget.content, widget.verified = check(widget.content, known)
+            for id, verified in marks(widget.content):
+                found.setdefault(id, []).append(verified)
+    checked_at = db.now().strftime("%Y-%m-%dT%H:%M:%SZ")
+    for id, row in rows.items():
+        status = None if id not in found else "verified" if all(found[id]) else "failed"
+        if status != (row.verdict or {}).get("status"):
+            row.verdict = status and {"status": status, "policy": POLICY, "verifier": VERIFIER, "checked_at": checked_at}

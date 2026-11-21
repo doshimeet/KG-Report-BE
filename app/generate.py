@@ -4,7 +4,7 @@ import logging
 
 from sqlalchemy import select
 
-from app import claims, data360, db, writer
+from app import claims, data360, db, verifier, writer
 from app.builders import BUILDERS, source_line
 from app.errors import Failure
 
@@ -22,7 +22,7 @@ def apply(session, report: db.Report, job: db.Job) -> None:
     waiting = [widget for page in report.pages for widget in page.widgets if widget.state != "draft"]
     job.done = job.total - len(waiting)
     for widget in waiting:
-        widget.state = "generating"
+        widget.state, widget.stage = "generating", "claims" if widget.type in BUILDERS else "write"
     session.commit()
     # A row the report already holds as a claim is not stored a second time.
     known = {claim.data["fingerprint"]: claim.data
@@ -50,7 +50,7 @@ def apply(session, report: db.Report, job: db.Job) -> None:
             made = [known[claim["fingerprint"]] for claim in fetched]
             for widget in widgets:
                 widget.content, widget.source_line = BUILDERS[widget.type](indicator, made), source_line(made)
-                widget.state, widget.failure = "draft", None
+                widget.state, widget.failure, widget.stage = "draft", None, None
         job.done += len(widgets)
         job.updated_at = report.updated_at = db.now()
         session.commit()
@@ -61,14 +61,15 @@ def apply(session, report: db.Report, job: db.Job) -> None:
             continue
         if made:
             widget.content, widget.source_line = writer.write(made), source_line(made)
-            widget.state, widget.failure = "draft", None
+            widget.state, widget.failure, widget.stage = "draft", None, None
         else:
             fail(widget, job, "No data was fetched, so there is nothing to write from.", True)
         job.done += 1
         job.updated_at = report.updated_at = db.now()
         session.commit()
+    verifier.run(report)
 
 
 def fail(widget: db.Widget, job: db.Job, reason: str, retryable: bool) -> None:
-    widget.state = "failed"
+    widget.state, widget.stage = "failed", None
     widget.failure = {"reason": reason, "retryable": retryable, "correlation_id": job.correlation_id}

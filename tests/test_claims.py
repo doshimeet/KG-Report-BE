@@ -64,7 +64,8 @@ def test_the_claim_behind_the_key_figure_reads_like_the_example(client, example,
     reply = client.get(f"/claims/{claim_2023}")
     assert reply.status_code == 200
     made = reply.json()
-    assert stable(made) == stable(example("claim") | {"verdict": None})  # the verifier adds the verdict
+    assert stable(made) == stable(example("claim"))
+    assert made["verdict"]["status"] == "verified"
     assert (made["id"], made["value"], made["retrieved_at"]) == (claim_2023, "1811.216518", "2026-11-16T16:07:17Z")
 
 

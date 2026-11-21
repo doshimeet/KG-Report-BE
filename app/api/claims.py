@@ -15,4 +15,4 @@ def read_claim(id: str, user: Caller, session: db.Db) -> Claim:
     # A claim of another author's report answers like one that does not exist.
     if claim is None or session.get(db.Report, claim.report_id).owner_id != user.id:
         raise Problem(404, "not-found", "Claim not found", "No claim has this ID.")
-    return claim.data
+    return claim.data | {"verdict": claim.verdict}

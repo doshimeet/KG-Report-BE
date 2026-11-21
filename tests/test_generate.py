@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy import select
 
-from app import builders, data360, db, worker
+from app import builders, data360, db, generate, worker
 
 
 @pytest.fixture
@@ -23,15 +23,6 @@ def states(report):
 def stored_claims():
     with db.open_session() as session:
         return {claim.id: claim.data for claim in session.scalars(select(db.Claim))}
-
-
-def not_checked_yet(value):
-    """The example as the generate job leaves it: no number is marked verified before the verifier has run."""
-    if isinstance(value, dict):
-        return {key: False if key == "verified" else not_checked_yet(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [not_checked_yet(item) for item in value]
-    return value
 
 
 def test_start_answers_202_and_the_job_waits(client, example, stable, planned):
@@ -56,10 +47,46 @@ def test_a_report_without_an_outline_cannot_be_generated(client, report):
 
 
 @pytest.mark.parametrize("type", ["kpi", "narrative", "chart", "table"])
-def test_each_widget_has_the_content_of_the_example(example, stable, generated, type):
-    made, expected = widgets(generated)[type], widgets(example("report-draft"))[type]
-    assert stable(made["content"]) == stable(not_checked_yet(expected["content"]))
-    assert (made["state"], made["failure"], made["source_line"]) == ("draft", None, expected["source_line"])
+def test_each_widget_is_the_widget_of_the_example(example, stable, generated, type):
+    assert stable(widgets(generated)[type]) == stable(widgets(example("report-draft"))[type])
+
+
+def test_the_draft_is_the_draft_of_the_example(example, stable, generated):
+    """Fourteen numbers, each checked against its claim: 14 of 14."""
+    expected = example("report-draft")
+    assert generated["verified"] == {"n": 14, "m": 14}
+    assert stable(generated | {"claims": None}) == stable(expected | {"claims": None})
+    def by_period(claims):
+        return sorted((stable(claim) for claim in claims.values()), key=lambda claim: claim["period"])
+    assert by_period(generated["claims"]) == by_period(expected["claims"])
+    assert set(generated["claims"]) == set(stored_claims())
+
+
+def test_a_number_shown_wrongly_is_caught(client, planned, run_jobs, monkeypatch):
+    """The builders are made to show every value one cent too high. The check, which is separate code, catches each."""
+    from decimal import Decimal
+    monkeypatch.setattr("app.claims.display", lambda value: f"{Decimal(value) + Decimal('0.01'):,.2f}")
+    client.post(f"/reports/{planned['id']}/generate")
+    run_jobs()
+    now = client.get(f"/reports/{planned['id']}").json()
+    assert now["verified"] == {"n": 0, "m": 14}
+    assert widgets(now)["kpi"]["content"]["items"][0]["value"]["verified"] is False
+
+
+def test_generating_makes_version_one(client, example, stable, generated):
+    assert generated["current_version"]["number"] == 1
+    reply = client.get(f"/reports/{generated['id']}/versions")
+    assert reply.status_code == 200
+    assert stable(reply.json()) == stable(example("versions"))
+
+
+def test_the_versions_of_another_author_answer_404(client, generated, switch_author):
+    switch_author()
+    assert client.get(f"/reports/{generated['id']}/versions").status_code == 404
+
+
+def test_the_list_of_reports_shows_the_count(client, generated):
+    assert client.get("/reports").json()[0]["verified"] == {"n": 14, "m": 14}
 
 
 def test_each_number_names_the_claim_of_its_own_year(generated):
@@ -98,6 +125,22 @@ def test_the_job_ends_succeeded_and_lists_every_widget(client, example, planned,
     assert list(job["widgets"][0]) == list(example("job-succeeded")["widgets"][0])
 
 
+def test_while_the_text_is_written_the_job_says_so(client, planned, run_jobs, monkeypatch):
+    seen = []
+    write = generate.writer.write
+
+    def look_then_write(*args, **kwargs):
+        seen.append(client.get(f"/jobs/{job_id}").json())
+        return write(*args, **kwargs)
+    monkeypatch.setattr(generate.writer, "write", look_then_write)
+    job_id = client.post(f"/reports/{planned['id']}/generate").json()["job_id"]
+    run_jobs()
+    types = [widget["type"] for widget in planned["pages"][0]["widgets"]]
+    assert seen[0]["status"] == "running" and seen[0]["progress"] == {"done": 3, "total": 4}
+    assert {type: (widget["state"], widget["stage"]) for type, widget in zip(types, seen[0]["widgets"])} == {
+        "kpi": ("draft", None), "narrative": ("generating", "write"), "chart": ("draft", None), "table": ("draft", None)}
+
+
 def test_a_message_delivered_twice_generates_once(client, planned):
     job_id = client.post(f"/reports/{planned['id']}/generate").json()["job_id"]
     worker.run(job_id)
@@ -113,7 +156,7 @@ def test_rows_data360_does_not_give_fail_the_widgets_and_not_the_job(client, exa
     reply = client.post(f"/reports/{report['id']}/generate")
     run_jobs()
     now = client.get(f"/reports/{report['id']}").json()
-    assert (now["status"], set(states(now).values())) == ("draft", {"failed"})
+    assert (now["status"], set(states(now).values()), now["verified"]) == ("draft", {"failed"}, None)
     assert widgets(now)["narrative"]["failure"]["reason"] == "No data was fetched, so there is nothing to write from."
     failed = widgets(now)["table"]
     assert list(failed["failure"]) == list(example("widget-failed")["failure"])
