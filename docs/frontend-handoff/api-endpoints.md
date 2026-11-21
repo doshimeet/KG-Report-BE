@@ -43,6 +43,10 @@ In a claim, `value` is the text Data360 sent and is never a number. `fingerprint
 
 The generate job ends with the check. Every number that names a claim carries `verified`: true when what is shown is the claim's value rounded half up to the decimals shown. A widget and the report carry `verified` as `{n, m}`: n numbers that passed, of m numbers shown. A number typed into text has no claim and counts in m only. A year on its own is not counted. A claim carries a `verdict` once a widget shows it, with `status` `verified` or `failed`. A successful generate job stores version 1.
 
+`PATCH /widgets/{id}/draft` sends the widget's own `row_version` and only what changed. `title` works on every widget. `content` is `{"blocks": [...]}` on a text widget and `{"chart_type": ...}` on a chart, and answers `422` on a key figure or a table, whose numbers come from data. `state` is `hidden` or `draft`: a hidden widget keeps its content and leaves the report's count. `insight` is `{"children": [...]}` with the same text and number pieces as a paragraph, and `null` removes it. Every save runs the check again on the whole report. It answers `409` unless the report is a `draft` and the widget is filled.
+
+Every widget carries `insight`: a sentence or two on what stands out, or null. `origin` says who wrote it: `template`, `model` or `author`. The generate job writes one for a key figure, a chart and a table. Its numbers are checked and counted like those of a paragraph.
+
 ## 1. First build
 
 | Method | Path | Purpose | Request | Response |
@@ -59,7 +63,7 @@ The generate job ends with the check. Every number that names a claim carries `v
 | `PUT` | `/reports/{id}/outline` | Save the outline after reordering or removing widgets | The report as in `report-outline.json`, with the widgets in their new order and the removed ones left out | The stored report, in the same shape |
 | `POST` | `/reports/{id}/generate` | Start the generate job, which fills the widgets | - | `202` and `job-accepted.json` |
 | `GET` | `/jobs/{id}` | Job progress, polled once a second | - | `job-running.json` while it runs, `job-succeeded.json` when it is done |
-| `PATCH` | `/widgets/{id}/draft` | Save a hand edit, a new title or a chart type | `patch-draft-request.json` | `patch-draft-reply.json`. A stale `row_version` returns `409`: `problem-409.json` |
+| `PATCH` | `/widgets/{id}/draft` | Save a hand edit: text, title, chart type, insight, hide or show | `patch-draft-request.json` | `patch-draft-reply.json`. A stale `row_version` returns `409`: `problem-409.json` |
 | `GET` | `/claims/{id}` | Everything the evidence panel shows for one number | - | `claim.json` |
 
 ## 2. Next
@@ -96,7 +100,7 @@ wording, and no request or response is designed yet. `{kind}` is `reports` in Ph
 | Pages and layout | `POST` | `/pages/{id}/widgets` | Put a widget on a page |
 | Pages and layout | `DELETE` | `/pages/{id}/widgets/{wid}` | Take a widget off a page |
 | Widgets and proposals | `POST` | `/widgets` | Create a widget |
-| Widgets and proposals | `GET` | `/widgets/{id}/draft` | The draft of one widget |
+| Widgets and proposals | `GET` | `/widgets/{id}/draft` | The draft of one widget. Built: the widget as it is in the report |
 | Widgets and proposals | `POST` | `/widgets/{id}/assist` | Ask the AI to change one widget. The answer is a proposal |
 | Widgets and proposals | `POST` | `/proposals/{id}/accept` | Accept a proposal |
 | Widgets and proposals | `POST` | `/proposals/{id}/reject` | Reject a proposal |

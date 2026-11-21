@@ -121,6 +121,8 @@ class Widget(Base):
     stage: Mapped[str | None] = mapped_column(String(20))
     # Set by the verifier: {"n": numbers that match their claim, "m": numbers shown}.
     verified: Mapped[dict | None] = mapped_column(JSON)
+    # What stands out, in a sentence or two: {"children": text and numbers, "origin": who wrote it}.
+    insight: Mapped[dict | None] = mapped_column(JSON)
 
 
 class Claim(Base):

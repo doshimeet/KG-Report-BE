@@ -49,10 +49,12 @@ def test_a_number_in_the_text_names_its_claim_and_no_number_is_typed_in():
     (("2", "3", "3", "4"), "was [4.00] in 2022, up from [2.00] in 2019."),
     (("4", "3", "3", "2"), "was [2.00] in 2022, down from [4.00] in 2019."),
     (("2", "5", "2"), "was [2.00] in 2021, the same as [2.00] in 2019. It peaked at [5.00] in 2020 and fell the year after."),
+    (("2", "5", "5", "2"), "was [2.00] in 2022, the same as [2.00] in 2019."),
     (("1", "2"), "was [2.00] in 2020, up from [1.00] in 2019."),
     (("7",), "was [7.00] in 2019."),
 ], ids=["rises every year", "falls every year", "a peak and then down", "a dip and then mixed", "a dip one year before the end",
-        "a flat year on the way up", "a flat year on the way down", "back where it started", "two years", "one year"])
+        "a flat year on the way up", "a flat year on the way down", "back where it started", "two years share the peak",
+        "two years", "one year"])
 def test_the_sentences_follow_the_shape_of_the_series(values, sentence):
     assert text(writer.write(series(*values))) == ["GDP per capita (constant 2015 US$) in Kenya " + sentence]
 
@@ -75,6 +77,30 @@ def test_each_indicator_and_economy_gets_its_own_paragraph():
 ], ids=["kenya", "a peak and then mixed", "rises every year", "a flat year", "two years"])
 def test_the_chart_description_says_how_the_value_moved_without_a_value(values, sentence):
     assert writer.trend(series(*values)) == sentence
+
+
+@pytest.mark.parametrize("type, values, said", [
+    ("kpi", ("1", "2", "3"), "The highest value of the period, 2019 to 2021."),
+    ("kpi", ("3", "2", "1"), "The lowest value of the period, 2019 to 2021."),
+    ("kpi", ("1", "5", "3", "4"), "Up from 2021."),
+    ("kpi", ("1", "5", "4", "3"), "Down from 2021."),
+    ("kpi", ("1", "5", "3", "3"), "Unchanged from 2021."),
+    ("kpi", ("7",), None),
+    ("chart", ("3", "1", "2", "4"), "The value is lowest in 2020 and rises in each later year."),
+    ("chart", ("2", "3", "3", "4"), "Higher in 2022 than in 2019."),
+    ("chart", ("4", "3", "3", "2"), "Lower in 2022 than in 2019."),
+    ("chart", ("2", "3", "3", "2"), "The same in 2022 as in 2019."),
+    ("table", ("3", "1", "2", "4"), "Values from 2019 to 2022. The highest is in 2022 and the lowest in 2020."),
+    ("table", ("3", "1", "1", "4"), None),
+    ("table", ("7",), None),
+])
+def test_an_insight_says_what_stands_out_without_a_value(type, values, said):
+    made = writer.insight(type, series(*values))
+    assert made == (said and {"children": [{"text": said}], "origin": "template"})
+
+
+def test_two_economies_get_no_insight_from_the_template():
+    assert writer.insight("chart", series("1", "2", "3") + series("1", "2", "3", economy=("USA", "United States"))) is None
 
 
 def test_the_source_line_names_each_database_once():

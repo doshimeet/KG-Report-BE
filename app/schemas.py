@@ -127,6 +127,7 @@ class Widget(Model):
     failure: dict | None = None
     plan: WidgetPlan | None = None
     content: dict | None = None
+    insight: dict | None = None
 
 
 class Page(Model):
@@ -221,6 +222,45 @@ class PageRef(Sent):
 class OutlineEdit(Sent):
     row_version: int
     pages: list[PageRef] = Field(max_length=50)
+
+
+class Text(Model):
+    text: Annotated[str, StringConstraints(max_length=5000)]
+
+
+class Number(Model):
+    """A number in text. It names its claim. The server decides verified, whatever is sent."""
+    claim: Annotated[str, StringConstraints(max_length=40)]
+    display: Annotated[str, StringConstraints(max_length=40)]
+    verified: bool = False
+
+
+class Block(Model):
+    type: Literal["paragraph", "heading"]
+    children: list[Number | Text] = Field(max_length=500)
+
+
+class TextContent(Model):
+    blocks: list[Block] = Field(max_length=200)
+
+
+class ChartEdit(Model):
+    chart_type: str
+
+
+class Insight(Model):
+    children: list[Number | Text] = Field(max_length=100)
+
+
+class DraftEdit(Model):
+    """What the author changed in one widget. A field that is left out stays as it is."""
+    row_version: int
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    state: Literal["draft", "hidden"] | None = None
+    # Text: {"blocks": [...]}. Chart: {"chart_type": ...}. Checked against the type of the widget.
+    content: dict | None = None
+    # null removes the insight.
+    insight: Insight | None = None
 
 
 class JobAccepted(Model):

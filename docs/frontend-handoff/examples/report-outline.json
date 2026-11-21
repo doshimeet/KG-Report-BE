@@ -66,7 +66,8 @@
               "to": 2023
             }
           },
-          "content": null
+          "content": null,
+          "insight": null
         },
         {
           "id": "wid_text",
@@ -80,7 +81,8 @@
           "verified": null,
           "failure": null,
           "plan": null,
-          "content": null
+          "content": null,
+          "insight": null
         },
         {
           "id": "wid_chart",
@@ -107,7 +109,8 @@
               "to": 2023
             }
           },
-          "content": null
+          "content": null,
+          "insight": null
         },
         {
           "id": "wid_table",
@@ -134,7 +137,8 @@
               "to": 2023
             }
           },
-          "content": null
+          "content": null,
+          "insight": null
         }
       ]
     }

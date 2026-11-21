@@ -59,6 +59,7 @@ After that come the tables under "To cover", in the order of the build: the rest
 | `test_generate.py` | `POST /reports/{id}/generate`: 202 and the job in `queued`, 409 outside `outline`, the whole draft against `report-draft.json` with 14 of 14 numbers verified, a number shown wrongly caught by the check, version 1 and the list of versions, the stage of a widget while the job runs, each number tied to the claim of its own year, one claim per row, the job's widget list, a message delivered twice, rows Data360 does not give, a failure that is not worth a retry, a crash in the job, a job that runs again, two economies. |
 | `test_writer.py` | The text: the Kenya paragraph, a number as a piece that names its claim and never typed in, the sentence for each shape of a series (a rise, a fall, a dip, a peak, a flat year, one or two years), one paragraph per indicator and economy, the sentence in a chart description, the source line. |
 | `test_verify.py` | The check: a shown number against its claim for each way of rounding, a mark the caller sent, an unknown claim, numbers typed into text, years and names with digits, a chart point by point. |
+| `test_edits.py` | `PATCH` and `GET /widgets/{id}/draft`: the edit of `patch-draft-request.json` against `patch-draft-reply.json`, the report count after it (12 of 13), a stale `row_version` against `problem-409.json`, a number shown with other decimals or another value, a mark sent by the caller, a claim of another report, the verdict of a claim shown wrongly, a chart type, each kind of content that is refused, a title alone, hide and show, the insight of each widget, an insight edited and removed. |
 | `stack/test_queue.py` | A job goes from the API through the Floci AZ queue to the worker. A job whose message could not be sent is sent by the worker. A generate job goes through its own queue. |
 | `test_reports.py` | `POST /reports`, `GET /reports` and `GET /reports/{id}`: the created report against `report-outline.json`, the default title, each 422 case with the field it names, the list and its order, 404 for an unknown report and for another author's. |
 
@@ -73,23 +74,6 @@ Expected results come from `docs/frontend-handoff/api-endpoints.md` and the exam
 | Any error | `application/problem+json` with `type`, `title`, `status`, `detail` and `correlation_id` |
 | An ID that does not exist | 404 |
 | An object that belongs to another user | 404, the same as an unknown ID |
-
-### PATCH /widgets/{id}/draft
-
-| Case | Expected |
-|---|---|
-| `patch-draft-request.json` on the text widget | A reply like `patch-draft-reply.json`: `row_version` one higher, 1 of 2 verified |
-| The report after that edit | 12 of 13 verified |
-| Stale `row_version` | 409 like `problem-409.json`, with `current_row_version` |
-| A claim reference with a changed `display` | `verified` false for that reference |
-| `verified: true` sent for a number that does not match its claim | Ignored. The server decides |
-| A reference to an unknown claim, or to a claim of another report | `verified` false |
-| A year in plain text, such as 2023 | Not counted |
-| A data number typed into the text, such as 1,850 | Counted in the total, not in the verified |
-| Chart with `chart_type` set to `bar` | Stored. No job starts |
-| Chart with a type outside `allowed_chart_types` | 422 |
-| A new `title` and nothing else | Stored |
-| Report not in `draft` | 409 |
 
 ### GET /lookup/economies and GET /lookup/indicators
 

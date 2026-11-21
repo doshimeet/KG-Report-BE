@@ -50,6 +50,7 @@ def apply(session, report: db.Report, job: db.Job) -> None:
             made = [known[claim["fingerprint"]] for claim in fetched]
             for widget in widgets:
                 widget.content, widget.source_line = BUILDERS[widget.type](indicator, made), source_line(made)
+                widget.insight = writer.insight(widget.type, made)
                 widget.state, widget.failure, widget.stage = "draft", None, None
         job.done += len(widgets)
         job.updated_at = report.updated_at = db.now()

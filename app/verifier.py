@@ -71,8 +71,10 @@ def run(report: db.Report) -> None:
             if widget.content is None:
                 widget.verified = None
                 continue
-            widget.content, widget.verified = check(widget.content, known)
-            for id, verified in marks(widget.content):
+            widget.content, count = check(widget.content, known)
+            widget.insight, more = check(widget.insight, known)
+            widget.verified = {key: count[key] + more[key] for key in count}
+            for id, verified in marks([widget.content, widget.insight]):
                 found.setdefault(id, []).append(verified)
     checked_at = db.now().strftime("%Y-%m-%dT%H:%M:%SZ")
     for id, row in rows.items():
