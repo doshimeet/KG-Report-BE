@@ -85,6 +85,8 @@ Every call to the AI model is written to a ledger with the person, the report, t
 
 `PUT /admin/ai-work` takes `{"stopped": true, "reason": "..."}` and stops new AI work for everyone, and `{"stopped": false}` lets it start again. Only a caller with the role `product_owner` may send it, and `403` answers anyone else. `GET /admin/ai-work` returns the state with who changed it and when: `ai-work.json`. While AI work is stopped the same requests answer `503` with the type `ai-work-stopped`. Reading, edits by hand, finalise and export keep working. A report that was already waiting in the queue is written by the template, and a waiting assist job fails with the code `ai-work-stopped`. With no AI model set up, neither the cap nor the switch refuses anything.
 
+`GET /jobs/{id}/events` gives the same progress as a stream of server-sent events. Each event is named `job` and its data is the job exactly as `GET /jobs/{id}` returns it. One is sent when the stream opens and one each time the job changes. The stream ends after the event in which the job is `succeeded`, `failed` or `cancelled`. A comment line keeps a quiet stream open, and a stream closes by itself after ten minutes, after which the browser opens a new one and gets the current state first. `GET /jobs/{id}` stays as the fallback.
+
 ## 2. Next
 
 | Method | Path | Purpose | Request | Response |
@@ -99,7 +101,7 @@ Two endpoints with settled behaviour:
 
 | Method | Path | Purpose | Request | Response |
 |---|---|---|---|---|
-| `GET` | `/jobs/{id}/events` | The same progress as a stream of events | - | A stream of events with the same fields as `job-running.json`. No example file yet |
+| `GET` | `/jobs/{id}/events` | The same progress as a stream of events. Built | - | A stream of events, each with the fields of `job-running.json` |
 | `POST` | `/versions/{vid}/exports` | Ask for a PDF of a version. Built | - | `202` and `export-accepted.json` |
 
 The remaining paths come from section 11 of the product spec. Only the paths are fixed. The purposes follow the spec's
