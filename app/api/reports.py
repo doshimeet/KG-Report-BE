@@ -6,7 +6,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import select
 
-from app import catalog, db, files, model, queue, usage, versions
+from app import catalog, checks, db, files, model, queue, usage, versions
 from app.auth import Caller
 from app.errors import Problem, invalid
 from app.schemas import (CreateReport, ExportAccepted, Intake, JobAccepted, OutlineEdit, Report, ReportSummary,
@@ -104,6 +104,7 @@ def finalise(id: str, user: Caller, session: db.Db) -> Version:
             widget.state = "finalised"
     report.status, report.updated_at = "finalised", db.now()
     version = versions.create(report, "finalised")
+    checks.run(version)
     session.commit()
     return version
 
@@ -115,6 +116,10 @@ def start_export(id: str, request: Request, user: Caller, session: db.Db) -> Exp
     if version is None:
         raise Problem(404, "not-found", "Version not found", "No version has this ID.")
     report = own_report(session, user, version.report_id)
+    if catalog.CHECKS.enforce and (version.checks or {}).get("decision") == "fail":
+        raise Problem(409, "checks-blocking", "The checks stop this export",
+                      "A check with a blocking finding stops the export of this version. The findings are in the "
+                      "run of the checks.", run_id=version.checks["run_id"])
     export = db.Export(id=db.new_id("exp"), report_id=report.id, version_id=version.id, status="queued",
                        file_name=f"{report.title} v{version.number}.pdf", created_at=db.now())
     export.name = f"{export.id}.pdf"

@@ -99,9 +99,50 @@ class VersionRef(Model):
     event: str
 
 
+class CheckSummary(Model):
+    run_id: str
+    decision: Literal["pass", "fail"]
+    blocking: int
+    warn: int
+    info: int
+
+
 class Version(VersionRef):
     created_at: Timestamp
     verified: Verified | None
+    checks: CheckSummary | None = None
+
+
+class Finding(Model):
+    rule: str
+    severity: Literal["info", "warn", "blocking"]
+    message: str
+    widget_id: str | None
+    claim_id: str | None
+
+
+class CheckRun(Model):
+    id: str
+    version_id: str
+    rules_version: int
+    enforced: bool
+    decision: Literal["pass", "fail"]
+    created_at: Timestamp
+    counts: dict[str, int]
+    findings: list[Finding]
+
+
+class Rule(Model):
+    id: str
+    severity: Literal["info", "warn", "blocking"]
+    title: str
+
+
+class Checks(Model):
+    version: int
+    # Off: the checks report. On: a blocking finding stops the export of the version.
+    enforce: bool
+    rules: list[Rule]
 
 
 class Proposal(Model):

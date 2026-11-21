@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "enforce": false,
+  "rules": [
+    {
+      "id": "nothing-failed",
+      "severity": "blocking",
+      "title": "No widget failed to build"
+    },
+    {
+      "id": "numbers-match",
+      "severity": "blocking",
+      "title": "Every number matches its claim"
+    },
+    {
+      "id": "numbers-have-evidence",
+      "severity": "warn",
+      "title": "Every number names a claim"
+    },
+    {
+      "id": "sources-cited",
+      "severity": "warn",
+      "title": "Every widget with data carries a source line"
+    },
+    {
+      "id": "metadata-complete",
+      "severity": "warn",
+      "title": "Every claim has a unit, a source and a time of retrieval"
+    },
+    {
+      "id": "methodology-present",
+      "severity": "info",
+      "title": "Every indicator comes with its methodology"
+    },
+    {
+      "id": "no-missing-values",
+      "severity": "info",
+      "title": "No year asked for lacks a value"
+    },
+    {
+      "id": "charts-labelled",
+      "severity": "warn",
+      "title": "Every chart names its axes and its unit"
+    }
+  ]
+}

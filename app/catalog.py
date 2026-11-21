@@ -3,7 +3,7 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from app.schemas import Limits, Persona, ReportType
+from app.schemas import Checks, Limits, Persona, ReportType
 
 CONFIG = Path(__file__).resolve().parent.parent / "config"
 
@@ -16,3 +16,5 @@ REPORT_TYPES: list[ReportType] = load(CONFIG / "report-types.json", ReportType)
 PERSONAS: list[Persona] = load(CONFIG / "personas.json", Persona)
 # What the AI model may be used for, set by the product owner.
 LIMITS: Limits = Limits.model_validate_json((CONFIG / "limits.json").read_bytes())
+# The governance checks: which rules run and how severe a finding of each is.
+CHECKS: Checks = Checks.model_validate_json((CONFIG / "checks.json").read_bytes())

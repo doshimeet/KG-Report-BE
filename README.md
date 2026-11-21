@@ -79,12 +79,13 @@ docker compose --profile test run --rm tests
 | `app/verifier.py` | The check: every shown number against the claim it names. |
 | `app/versions.py` | The report as it was at one moment, kept with its claims. |
 | `app/export.py` | The export job: one version as a PDF file. |
+| `app/checks.py` | The governance checks: rules run on a version when a report is finalised. |
 | `app/usage.py` | Cost control: the ledger of calls to the AI model, the cap for each person, the switch that stops AI work. |
 | `app/files.py` | The file store, where exported files are kept. |
 | `app/data360.py` | The only module that talks to Data360: live, or from the saved replies in `data360-replies/`. |
 | `app/claims.py` | Turns a Data360 row into a claim: the value with its indicator, economy, period, unit and source. Also how a value is shown. |
 | `app/api/` | One module per group of endpoints. |
-| `config/` | Report types, persona presets and the limits on AI work. A file that fails validation stops the app at start. |
+| `config/` | Report types, persona presets, the limits on AI work and the governance checks. A file that fails validation stops the app at start. |
 | `data360-replies/` | Replies saved from the public Data360 endpoint, one file per call. |
 | `compose.yaml`, `queues.json` | The laptop stack and the queues it has. |
 | `Dockerfile` | The image of the API and the worker. |

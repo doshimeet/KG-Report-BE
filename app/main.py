@@ -10,7 +10,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException
 
-from app import db
+from app import catalog, checks, db
+from app.api import checks as check_runs
 from app.api import claims, config, jobs, lookups, pages, reports, usage, widgets
 from app.auth import current_user
 from app.errors import Problem, invalid
@@ -22,8 +23,11 @@ log = logging.getLogger(__name__)
 
 app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
               redoc_url=None)
-for group in (config, lookups, reports, pages, jobs, claims, widgets, usage):
+for group in (config, lookups, reports, pages, jobs, claims, widgets, usage, check_runs):
     app.include_router(group.router, prefix=API, dependencies=[Depends(current_user)])
+
+if unknown := [rule.id for rule in catalog.CHECKS.rules if rule.id not in checks.RULES]:
+    raise SystemExit(f"config/checks.json names rules that do not exist: {unknown}")
 
 # Enough while no deployed database holds data. After that, schema changes go through migrations.
 db.check(db.engine)

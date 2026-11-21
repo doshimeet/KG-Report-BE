@@ -89,6 +89,8 @@ Every call to the AI model is written to a ledger with the person, the report, t
 
 Pages are laid out in an outline or a draft. `POST /reports/{id}/pages` takes `{"title", "columns"}`, both optional, and adds an empty page after the last one: `201` and the page. `PATCH /pages/{id}/layout` takes any of `title`, `columns` (1 to 3) and `widgets`, and returns the page: `layout-request.json`. `widgets` is the whole page in its new order, as `{"id", "width"}` with `width` optional. A widget of another page of the same report moves to this page. Leaving out a widget of the page answers `422`, so nothing is deleted by a layout save. A layout save changes no widget's content, `row_version` or count, and makes no version. A page with nothing on show is left out of the PDF.
 
+Finalise also runs the governance checks on the new version. They are fixed rules in code, and `config/checks.json` says which run and how severe a finding of each is: `info`, `warn` or `blocking`. The first set: no widget failed to build, every number matches its claim, every number names a claim, every widget with data has a source line, every claim has a unit, a source, a time of retrieval and a fingerprint, every indicator comes with its methodology, no year asked for lacks a value, every chart names its axes and its unit. A hidden widget is not checked. Each version carries `checks`: the ID of its last run, the decision and a count for each severity, or null when no run was made. `GET /grace-runs/{id}` returns one run with its findings: `check-run.json`. A finding names its rule, its severity, a message, and the widget or the claim it is about. `POST /versions/{vid}/grace` runs the checks again and answers `201` with the new run. Earlier runs are kept. The checks only report. With `enforce` switched on in the file, `POST /versions/{vid}/exports` answers `409` with the type `checks-blocking` for a version whose last run has a blocking finding.
+
 ## 2. Next
 
 | Method | Path | Purpose | Request | Response |
@@ -130,8 +132,8 @@ wording, and no request or response is designed yet. `{kind}` is `reports` in Ph
 | Widgets and proposals | `POST` | `/proposals/{id}/reject` | Reject a proposal. Built |
 | Jobs | `POST` | `/jobs/{id}/cancel` | Cancel a job |
 | Claims and checks | `GET` | `/versions/{vid}/claims/summary` | A summary of the claims of one version |
-| Claims and checks | `POST` | `/versions/{vid}/grace` | Run the GRACE checks on a version |
-| Claims and checks | `GET` | `/grace-runs/{id}` | The result of one GRACE run |
+| Claims and checks | `POST` | `/versions/{vid}/grace` | Run the GRACE checks on a version. Built |
+| Claims and checks | `GET` | `/grace-runs/{id}` | The result of one GRACE run. Built |
 | Exports | `GET` | `/exports/{id}/download` | Download an exported file. Built |
 
 The spec also mentions operations endpoints for the product owner (a kill switch and usage) without giving paths. Built as `GET` and `PUT /admin/ai-work` and `GET /reports/{id}/usage`.

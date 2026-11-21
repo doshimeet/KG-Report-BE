@@ -184,6 +184,36 @@ class Version(Base):
     verified: Mapped[dict | None] = mapped_column(JSON)
     # {"report": the report as the API returned it, "claims": every claim in full}
     snapshot: Mapped[dict] = mapped_column(JSON)
+    check_runs: Mapped[list["CheckRun"]] = relationship(order_by="CheckRun.created_at", cascade="all, delete-orphan")
+
+    @property
+    def checks(self):
+        """The last run of the governance checks in short. None when none was run."""
+        if not self.check_runs:
+            return None
+        last = self.check_runs[-1]
+        return {"run_id": last.id, "decision": last.decision, **last.counts}
+
+
+class CheckRun(Base):
+    """One run of the governance checks on one version: the rules in force and what they found."""
+    __tablename__ = "check_runs"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    version_id: Mapped[str] = mapped_column(ForeignKey("versions.id"), index=True)
+    report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
+    rules_version: Mapped[int]
+    # Whether a blocking finding stopped exports when the run was made.
+    enforced: Mapped[bool]
+    # pass, or fail when a finding is blocking
+    decision: Mapped[str] = mapped_column(String(10))
+    findings: Mapped[list] = mapped_column(JSON)
+    created_at: Mapped[datetime]
+
+    @property
+    def counts(self):
+        return {severity: sum(found["severity"] == severity for found in self.findings)
+                for severity in ("blocking", "warn", "info")}
 
 
 class Usage(Base):
