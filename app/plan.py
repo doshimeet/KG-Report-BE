@@ -1,5 +1,5 @@
 """The plan job: proposes the pages and widgets of a report from its intake."""
-from app import catalog, data360, db
+from app import catalog, db, sources
 from app.errors import Failure
 
 
@@ -10,7 +10,7 @@ def widget(type: str, title: str, width: str, target: dict | None) -> db.Widget:
 
 def target(intake: dict, chosen: dict) -> dict:
     """What a data widget shows: one indicator of the request, for its economies and years."""
-    name = data360.indicator(chosen["database"], chosen["id"])["name"]
+    name = sources.of(chosen).indicator(chosen["database"], chosen["id"])["name"]
     return {"indicator": {**chosen, "name": name}, "economies": intake["economies"], "period": intake["period"]}
 
 

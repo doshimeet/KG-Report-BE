@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+from app.claims import from_row
 from app.errors import Failure
 from app.settings import settings
 
@@ -147,6 +148,13 @@ def rows(database: str, indicator: str, economies: list[str], first: int, last: 
 def link(database: str, indicator: str, economies: list[str], first: int, last: int) -> str:
     """The public address that returns the same rows. The evidence panel shows it."""
     return call("data360_get_data_api_url", asked(database, indicator, economies, first, last))["result"]
+
+
+def claims(about: dict, economies: list[str], first: int, last: int) -> list[dict]:
+    """The values of one indicator as claims, oldest first. about is what indicator() gave."""
+    wanted = (about["database_id"], about["idno"], economies, first, last)
+    address = link(*wanted)
+    return [from_row(row, about, address) for row in rows(*wanted)]
 
 
 def economies(text: str) -> list[dict]:

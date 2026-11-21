@@ -1,0 +1,3 @@
+[
+  {"id": "data360", "name": "Data360", "module": "app.data360", "enabled": true}
+]

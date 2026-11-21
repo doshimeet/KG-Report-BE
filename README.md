@@ -82,10 +82,11 @@ docker compose --profile test run --rm tests
 | `app/checks.py` | The governance checks: rules run on a version when a report is finalised. |
 | `app/usage.py` | Cost control: the ledger of calls to the AI model, the cap for each person, the switch that stops AI work. |
 | `app/files.py` | The file store, where exported files are kept. |
-| `app/data360.py` | The only module that talks to Data360: live, or from the saved replies in `data360-replies/`. |
+| `app/sources.py` | The data sources named in `config/sources.json`, and which one an indicator comes from. |
+| `app/data360.py` | The first source, and the only module that talks to Data360: live, or from the saved replies in `data360-replies/`. |
 | `app/claims.py` | Turns a Data360 row into a claim: the value with its indicator, economy, period, unit and source. Also how a value is shown. |
 | `app/api/` | One module per group of endpoints. |
-| `config/` | Report types, persona presets, the limits on AI work and the governance checks. A file that fails validation stops the app at start. |
+| `config/` | Report types, persona presets, data sources, the limits on AI work and the governance checks. A file that fails validation stops the app at start. |
 | `data360-replies/` | Replies saved from the public Data360 endpoint, one file per call. |
 | `compose.yaml`, `queues.json` | The laptop stack and the queues it has. |
 | `Dockerfile` | The image of the API and the worker. |
@@ -97,6 +98,21 @@ docker compose --profile test run --rm tests
 A report type is an entry in `config/report-types.json`: its name, the fewest economies a request must name, and the pages a report of that type starts with. Each page lists its widgets as a type and a width. A key figure, a chart or a table is made once for each indicator of the request, and a text once on its page. A page with no widget starts empty.
 
 A new entry is a new report type. No code changes, and the app reads the file when it starts.
+
+## Sources
+
+A data source is a module with four functions, named in `config/sources.json`:
+
+| Function | What it returns |
+|---|---|
+| `economies(text)` | The economies that match what was typed, best match first, as `{code, name, is_group, score}`. |
+| `indicators(text, economy)` | The indicators that match, as `{database, id, name, periodicity, years, available}`. |
+| `indicator(database, id)` | What one indicator is. `name` and `measurement_unit` are needed, `periodicity` is read. |
+| `claims(about, economies, first, last)` | Its values as claims, oldest first. `about` is what `indicator()` returned. |
+
+A claim has the fields of `docs/frontend-handoff/examples/claim.json`. A function that cannot answer raises `Failure` with a code, such as `indicator-not-found`, `no-data` or `source-unavailable`.
+
+To add a source, write the module, add an entry with its `id`, `name` and `module` to the file, and restart the app. A module that is missing, or lacks one of the four functions, stops the app at start. `app/data360.py` is the one to read first, and `tests/test_sources.py` plugs in a second one.
 
 ## Settings
 

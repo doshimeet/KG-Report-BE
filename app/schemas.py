@@ -41,6 +41,14 @@ class ReportType(Model):
     pages: list[PageRecipe] = Field(min_length=1)
 
 
+class Source(Model):
+    """A data source, and the module that speaks to it."""
+    id: str
+    name: str
+    module: str
+    enabled: bool
+
+
 class Persona(Model):
     id: str
     version: int
@@ -57,6 +65,7 @@ class PersonaRef(Model):
 
 
 class IndicatorRef(Model):
+    source: str = "data360"
     database: str
     id: str
 

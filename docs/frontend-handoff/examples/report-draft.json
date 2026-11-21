@@ -24,6 +24,7 @@
     ],
     "indicators": [
       {
+        "source": "data360",
         "database": "WB_WDI",
         "id": "WB_WDI_NY_GDP_PCAP_KD"
       }
@@ -64,6 +65,7 @@
           "failure": null,
           "plan": {
             "indicator": {
+              "source": "data360",
               "database": "WB_WDI",
               "id": "WB_WDI_NY_GDP_PCAP_KD",
               "name": "GDP per capita (constant 2015 US$)"
@@ -170,6 +172,7 @@
           "failure": null,
           "plan": {
             "indicator": {
+              "source": "data360",
               "database": "WB_WDI",
               "id": "WB_WDI_NY_GDP_PCAP_KD",
               "name": "GDP per capita (constant 2015 US$)"
@@ -266,6 +269,7 @@
           "failure": null,
           "plan": {
             "indicator": {
+              "source": "data360",
               "database": "WB_WDI",
               "id": "WB_WDI_NY_GDP_PCAP_KD",
               "name": "GDP per capita (constant 2015 US$)"

@@ -4,7 +4,7 @@ import logging
 
 from sqlalchemy import select
 
-from app import claims, data360, db, verifier, writer
+from app import db, sources, verifier, writer
 from app.builders import BUILDERS, source_line
 from app.errors import Failure
 
@@ -35,12 +35,10 @@ def apply(session, report: db.Report, job: db.Job) -> None:
             groups.setdefault(json.dumps(widget.plan, sort_keys=True), []).append(widget)
     for widgets in groups.values():
         target = widgets[0].plan
-        asked = (target["indicator"]["database"], target["indicator"]["id"], target["economies"],
-                 target["period"]["from"], target["period"]["to"])
         try:
-            indicator = data360.indicator(*asked[:2])
-            link = data360.link(*asked)
-            fetched = [claims.from_row(row, indicator, link) for row in data360.rows(*asked)]
+            source = sources.of(target["indicator"])
+            indicator = source.indicator(target["indicator"]["database"], target["indicator"]["id"])
+            fetched = source.claims(indicator, target["economies"], target["period"]["from"], target["period"]["to"])
         except Failure as error:
             log.warning("job %s: %s", job.id, error.message)
             for widget in widgets:

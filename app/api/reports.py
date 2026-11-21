@@ -24,6 +24,9 @@ def not_in_the_catalog(intake: Intake) -> list[dict]:
     elif len(intake.economies) < kind.min_economies:
         errors.append({"field": "intake.economies",
                        "message": f"This report type needs at least {kind.min_economies} economies."})
+    on = {source.id for source in catalog.SOURCES if source.enabled}
+    if any(indicator.source not in on for indicator in intake.indicators):
+        errors.append({"field": "intake.indicators", "message": "This data source is not available."})
     if not any((p.id, p.version) == (intake.persona.id, intake.persona.version) for p in catalog.PERSONAS):
         errors.append({"field": "intake.persona", "message": "This preset or version does not exist."})
     return errors
