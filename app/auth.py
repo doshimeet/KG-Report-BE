@@ -7,7 +7,7 @@ from app.errors import Problem
 from app.schemas import User
 from app.settings import settings
 
-DEV_USER = User(id="usr_dev", name="Dev Author", email="dev.author@example.org", roles=["author"])
+DEV_USER = User(id="usr_dev", name="Dev Author", email="dev.author@example.org", roles=["author", "product_owner"])
 
 
 def current_user() -> User:

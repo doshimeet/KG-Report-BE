@@ -81,6 +81,10 @@ The two lookups pass what was typed to Data360, in lower case, and return its te
 
 A version is a copy of the report and its claims at one moment and never changes. `POST /versions/{vid}/exports` starts a job of kind `export` that makes a PDF of that version, and answers `202` with `job_id` and `export_id`. The report keeps its status while the job runs. Once the job has `succeeded`, `GET /exports/{id}/download` returns the file as `application/pdf` with a file name made of the report's title and the version number. Before that, and after a failed job, it answers `409`. The PDF holds every widget on show, the count of verified numbers, a star on each number that did not pass, and a table of the evidence behind each number.
 
+Every call to the AI model is written to a ledger with the person, the report, the job, the model and the tokens. `GET /usage/me` returns what the caller used since midnight UTC, the cap and whether AI work is stopped: `usage-me.json`. `GET /reports/{id}/usage` returns the calls and tokens of one report. Once a person's tokens of the day reach the cap, a request that would start AI work answers `429` with the type `usage-cap-reached`: generate, regenerate, assist, and a new widget that is not written by hand. The cap is checked when a job starts, so the job that crosses it still finishes.
+
+`PUT /admin/ai-work` takes `{"stopped": true, "reason": "..."}` and stops new AI work for everyone, and `{"stopped": false}` lets it start again. Only a caller with the role `product_owner` may send it, and `403` answers anyone else. `GET /admin/ai-work` returns the state with who changed it and when: `ai-work.json`. While AI work is stopped the same requests answer `503` with the type `ai-work-stopped`. Reading, edits by hand, finalise and export keep working. A report that was already waiting in the queue is written by the template, and a waiting assist job fails with the code `ai-work-stopped`. With no AI model set up, neither the cap nor the switch refuses anything.
+
 ## 2. Next
 
 | Method | Path | Purpose | Request | Response |
@@ -105,7 +109,7 @@ wording, and no request or response is designed yet. `{kind}` is `reports` in Ph
 |---|---|---|---|
 | Profile and configuration | `GET` | `/config/templates` | The report templates |
 | Profile and configuration | `GET` | `/sources` | The data sources a report can draw on |
-| Profile and configuration | `GET` | `/usage/me` | The signed-in person's usage against the cap |
+| Profile and configuration | `GET` | `/usage/me` | The signed-in person's usage against the cap. Built |
 | Intake and assistant | `PUT` | `/{kind}/{id}/intake` | Save a changed intake |
 | Intake and assistant | `POST` | `/{kind}/{id}/intake/validate` | Check an intake |
 | Intake and assistant | `POST` | `/{kind}/{id}/assistant/messages` | Send a message to the assistant: the clarification round, and edits aimed at one widget |
@@ -126,7 +130,7 @@ wording, and no request or response is designed yet. `{kind}` is `reports` in Ph
 | Claims and checks | `GET` | `/grace-runs/{id}` | The result of one GRACE run |
 | Exports | `GET` | `/exports/{id}/download` | Download an exported file. Built |
 
-The spec also mentions operations endpoints for the product owner (a kill switch and usage) without giving paths.
+The spec also mentions operations endpoints for the product owner (a kill switch and usage) without giving paths. Built as `GET` and `PUT /admin/ai-work` and `GET /reports/{id}/usage`.
 
 Four paths in parts 1 and 2 are not in the spec's list: the report list, the report itself and the two lookups. The
 lookups cover the job of the assistant, which is not in the first build.

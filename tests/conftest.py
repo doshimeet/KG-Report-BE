@@ -31,6 +31,7 @@ def fresh_start():
     db.Base.metadata.drop_all(db.engine)
     db.Base.metadata.create_all(db.engine)
     queue.pending.clear()
+    model.used.clear()
 
 
 @pytest.fixture
@@ -138,6 +139,7 @@ def answers(monkeypatch):
 
         def ask(system, user):
             give.asked.append(user)
+            model.used.append({"model": "writer-test", "tokens_in": 400, "tokens_out": 100, "seconds": 0.5})
             reply = waiting.pop(0)
             if isinstance(reply, Exception):
                 raise reply

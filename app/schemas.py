@@ -1,5 +1,5 @@
 """The payload models: the API contract in code."""
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints, field_validator
@@ -321,6 +321,34 @@ class Created(Model):
 
 class JobAccepted(Model):
     job_id: str
+
+
+class Limits(Model):
+    version: int
+    tokens_per_person_per_day: int = Field(gt=0)
+
+
+class Spent(Model):
+    calls: int
+    tokens: int
+
+
+class UsageToday(Spent):
+    day: date
+    cap: int
+    ai_work_stopped: bool
+
+
+class AiWork(Model):
+    stopped: bool
+    reason: str | None
+    changed_by: str | None
+    changed_at: Timestamp | None
+
+
+class SwitchChange(Model):
+    stopped: bool
+    reason: str | None = Field(None, max_length=300)
 
 
 class ExportAccepted(JobAccepted):

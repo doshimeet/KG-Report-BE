@@ -11,7 +11,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException
 
 from app import db
-from app.api import claims, config, jobs, lookups, reports, widgets
+from app.api import claims, config, jobs, lookups, reports, usage, widgets
 from app.auth import current_user
 from app.errors import Problem, invalid
 from app.settings import settings
@@ -22,7 +22,7 @@ log = logging.getLogger(__name__)
 
 app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
               redoc_url=None)
-for group in (config, lookups, reports, jobs, claims, widgets):
+for group in (config, lookups, reports, jobs, claims, widgets, usage):
     app.include_router(group.router, prefix=API, dependencies=[Depends(current_user)])
 
 # Enough while no deployed database holds data. After that, schema changes go through migrations.

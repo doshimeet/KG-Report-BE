@@ -177,6 +177,34 @@ class Version(Base):
     snapshot: Mapped[dict] = mapped_column(JSON)
 
 
+class Usage(Base):
+    """The ledger: one row for each call to the AI model. Rows are added and never changed."""
+    __tablename__ = "usage_ledger"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(String(100), index=True)
+    report_id: Mapped[str] = mapped_column(String(40), index=True)
+    job_id: Mapped[str] = mapped_column(String(40))
+    # Set when the job worked on one widget.
+    widget_id: Mapped[str | None] = mapped_column(String(40))
+    model: Mapped[str] = mapped_column(String(100))
+    tokens_in: Mapped[int]
+    tokens_out: Mapped[int]
+    seconds: Mapped[float]
+    created_at: Mapped[datetime]
+
+
+class Switch(Base):
+    """Every change to the switch that stops new AI work. The last row is the state now."""
+    __tablename__ = "ai_switch"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    stopped: Mapped[bool]
+    reason: Mapped[str | None] = mapped_column(String(300))
+    changed_by: Mapped[str] = mapped_column(String(100))
+    changed_at: Mapped[datetime]
+
+
 class Export(Base):
     """One version made into a file."""
     __tablename__ = "exports"

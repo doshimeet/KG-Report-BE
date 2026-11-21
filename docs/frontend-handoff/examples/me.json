@@ -3,6 +3,7 @@
   "name": "Dev Author",
   "email": "dev.author@example.org",
   "roles": [
-    "author"
+    "author",
+    "product_owner"
   ]
 }

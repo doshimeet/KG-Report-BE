@@ -6,7 +6,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import select
 
-from app import catalog, db, files, queue, versions
+from app import catalog, db, files, model, queue, usage, versions
 from app.auth import Caller
 from app.errors import Problem, invalid
 from app.schemas import (CreateReport, ExportAccepted, Intake, JobAccepted, OutlineEdit, Report, ReportSummary,
@@ -39,6 +39,8 @@ def start_job(session, request: Request, report: db.Report, kind: str, total: in
 
     With a widget the job works on that widget alone.
     """
+    if kind in usage.AI_WORK and model.on():
+        usage.allow(session, report.owner_id)
     now = db.now()
     job = db.Job(id=db.new_id("job"), report_id=report.id, owner_id=report.owner_id, kind=kind, status="queued",
                  done=0, total=total, sent=False, correlation_id=request.state.correlation_id,

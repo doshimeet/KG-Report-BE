@@ -5,7 +5,7 @@ from contextlib import ExitStack
 
 from azure.servicebus import ServiceBusClient
 
-from app import assist, db, export, generate, plan, queue, versions
+from app import assist, db, export, generate, model, plan, queue, usage, versions
 from app.errors import Failure
 from app.settings import settings
 
@@ -36,6 +36,9 @@ def run(job_id: str) -> None:
         job.status, job.updated_at = "running", db.now()
         session.commit()
         work, status_when_done, event = JOBS[job.kind]
+        # A job that was waiting when AI work was stopped runs without the model.
+        model.stopped = usage.stopped(session)
+        model.used.clear()
         try:
             work(session, report, job)
             report.status = status_when_done or report.status
@@ -60,6 +63,8 @@ def run(job_id: str) -> None:
             else:
                 # Work on one widget leaves the report a draft. A whole plan or generate job puts it back a step.
                 report.status = "draft" if job.widget_id else "outline" if report.pages else "intake"
+        model.stopped = False
+        usage.record(session, job)
         report.updated_at = job.updated_at = db.now()
         session.commit()
         log.info("job %s %s, request %s", job_id, job.status, job.correlation_id)

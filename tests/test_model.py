@@ -64,15 +64,19 @@ def test_each_call_is_written_down_for_the_ledger(server):
     assert [(call["model"], call["tokens_in"], call["tokens_out"]) for call in model.used] == [("writer-small", 120, 30)]
 
 
-@pytest.mark.parametrize("status, reply", [
-    (200, "not json"), (200, '{"choices": []}'), (200, '{"choices": [{"message": {"content": "plain words"}}]}'),
-    (200, '{"choices": [{"message": {"content": "[1, 2]"}}]}'), (500, "{}"), (401, "{}"),
-], ids=["no json", "no choice", "words in place of json", "a list in place of an object", "a crash", "a refused key"])
-def test_an_answer_that_cannot_be_used_is_a_failure(server, status, reply):
+@pytest.mark.parametrize("status, reply, paid", [
+    (200, "not json", 0), (200, "[]", 0), (200, '{"choices": []}', 1),
+    (200, '{"choices": [{"message": {"content": "plain words"}}], "usage": {"total_tokens": 90, "completion_tokens": 40}}', 1),
+    (200, '{"choices": [{"message": {"content": "[1, 2]"}}]}', 1), (500, "{}", 0), (401, "{}", 0),
+], ids=["no json", "a list", "no choice", "words in place of json", "a list in place of an object", "a crash",
+        "a refused key"])
+def test_an_answer_that_cannot_be_used_is_a_failure_and_is_written_down_when_it_was_paid_for(server, status, reply, paid):
     server.status, server.reply = status, reply
     with pytest.raises(Failure) as failure:
         model.ask("the rules", "the request")
-    assert failure.value.code == "model-unavailable" and not model.used
+    assert failure.value.code == "model-unavailable" and len(model.used) == paid
+    if "usage" in reply:
+        assert (model.used[0]["tokens_in"], model.used[0]["tokens_out"]) == (50, 40)
 
 
 def test_a_model_that_is_not_there_is_a_failure(monkeypatch):

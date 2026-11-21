@@ -13,11 +13,13 @@ from app.settings import settings
 PATIENCE = 120
 # One entry for each call since the list was last emptied: what the ledger needs to know.
 used = []
+# Set by the worker for the length of one job while the switch that stops AI work is on.
+stopped = False
 
 
 def on() -> bool:
-    """False when no model is set up. The template writes then."""
-    return bool(settings.model_url)
+    """False when no model is set up, or while AI work is stopped. The template writes then."""
+    return bool(settings.model_url) and not stopped
 
 
 def ask(system: str, user: str) -> dict:
@@ -34,13 +36,14 @@ def ask(system: str, user: str) -> dict:
     try:
         with urllib.request.urlopen(request, timeout=PATIENCE) as reply:
             answer = json.load(reply)
+        # Written down before the answer is read, because an answer that cannot be used was paid for too.
+        tokens = answer.get("usage") or {}
+        written = tokens.get("completion_tokens", 0)
+        used.append({"model": settings.model_name, "tokens_in": tokens.get("total_tokens", written) - written,
+                     "tokens_out": written, "seconds": round(time.monotonic() - started, 1)})
         said = json.loads(answer["choices"][0]["message"]["content"])
         if not isinstance(said, dict):
             raise ValueError("the reply is not an object")
-    except (OSError, ValueError, LookupError, TypeError) as error:
+    except (OSError, ValueError, LookupError, TypeError, AttributeError) as error:
         raise Failure("model-unavailable", "The AI model gave no usable answer.") from error
-    tokens = answer.get("usage") or {}
-    written = tokens.get("completion_tokens", 0)
-    used.append({"model": settings.model_name, "tokens_in": tokens.get("total_tokens", written) - written,
-                 "tokens_out": written, "seconds": round(time.monotonic() - started, 1)})
     return said

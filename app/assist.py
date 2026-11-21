@@ -2,7 +2,8 @@
 
 Only the widget's own text and facts go to the model. Nothing in the widget changes until the proposal is accepted.
 """
-from app import db, verifier, writer
+from app import db, model, verifier, writer
+from app.errors import Failure
 
 
 def facts(widget: db.Widget, report: db.Report) -> list[dict]:
@@ -15,6 +16,8 @@ def facts(widget: db.Widget, report: db.Report) -> list[dict]:
 
 
 def apply(session, report: db.Report, job: db.Job) -> None:
+    if not model.on():
+        raise Failure("ai-work-stopped", "AI work was stopped before this request was reached.")
     widget = session.get(db.Widget, job.widget_id)
     made, text = facts(widget, report), widget.type == "narrative"
     now = [block["children"] for block in widget.content["blocks"]] if text else \
