@@ -1,5 +1,9 @@
-"""The worker: takes one job at a time off the queue and runs it. Start it with: python -m app.worker"""
+"""The worker: takes one job at a time off the queue and runs it.
+
+Start it with: python -m app.worker. With queue names after it, it takes the jobs of those queues only.
+"""
 import logging
+import sys
 import time
 from contextlib import ExitStack
 
@@ -72,15 +76,19 @@ def run(job_id: str) -> None:
         log.info("job %s %s, request %s", job_id, job.status, job.correlation_id)
 
 
-def main(idle: float | None = None) -> None:
+def main(idle: float | None = None, names: list[str] | None = None) -> None:
     """Runs jobs as they arrive, and sends the messages that could not be sent when their job was started.
 
-    idle is how many seconds without a message before it stops. None never stops.
+    idle is how many seconds without a message before it stops. None never stops. names are the queues to take
+    jobs from. None is all of them.
     """
+    names = names or queue.NAMES
+    if unknown := [name for name in names if name not in queue.NAMES]:
+        raise SystemExit(f"No queue is named {', '.join(unknown)}. The queues are: {', '.join(queue.NAMES)}.")
     db.check(db.engine)
     with ServiceBusClient.from_connection_string(settings.queue_connection) as client, ExitStack() as opened:
-        receivers = [opened.enter_context(client.get_queue_receiver(name)) for name in queue.NAMES]
-        log.info("waiting for jobs")
+        receivers = [opened.enter_context(client.get_queue_receiver(name)) for name in names]
+        log.info("waiting for jobs on %s", ", ".join(names))
         last_message, next_sweep = time.monotonic(), 0.0
         while idle is None or time.monotonic() - last_message < idle:
             if time.monotonic() >= next_sweep:
@@ -102,4 +110,4 @@ def main(idle: float | None = None) -> None:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     logging.getLogger("azure").setLevel(logging.WARNING)
-    main()
+    main(names=sys.argv[1:])

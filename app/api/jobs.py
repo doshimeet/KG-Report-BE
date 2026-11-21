@@ -12,8 +12,8 @@ from app.schemas import Job
 router = APIRouter()
 FINISHED = ("succeeded", "failed", "cancelled")
 # Seconds between two looks at the job, seconds of silence before a comment keeps the connection open, and the
-# longest one stream stays open. A browser opens the next one by itself.
-PAUSE, QUIET, LONGEST = 0.5, 15, 600
+# longest one stream stays open. Azure cuts a request at 240 seconds. A browser opens the next stream by itself.
+PAUSE, QUIET, LONGEST = 0.5, 15, 200
 
 
 def own_job(session, user, id: str) -> db.Job:

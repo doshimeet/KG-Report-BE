@@ -31,6 +31,15 @@ def test_a_job_goes_through_the_queue_to_the_worker(client, intake_request):
     assert client.get(f"/reports/{report['id']}").json()["status"] == "outline"
 
 
+def test_a_worker_started_for_one_queue_leaves_the_jobs_of_the_others(client, intake_request):
+    report = client.post("/reports", json=intake_request).json()
+    job_id = client.post(f"/reports/{report['id']}/outline").json()["job_id"]
+    worker.main(idle=3, names=["export-jobs"])
+    assert client.get(f"/jobs/{job_id}").json()["status"] == "queued"
+    worker.main(idle=3, names=["plan-jobs"])
+    assert client.get(f"/jobs/{job_id}").json()["status"] == "succeeded"
+
+
 def test_a_job_started_while_the_queue_was_away_is_sent_by_the_worker(client, intake_request, monkeypatch):
     def refuse(kind, job_id):
         raise ConnectionError("the queue does not answer")

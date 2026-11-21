@@ -1,7 +1,7 @@
 """Work on one widget of a draft: build it again, ask the AI model for a change, add one, remove one."""
 import pytest
 
-from app import data360, generate, queue
+from app import data360, generate, queue, worker, writer
 from app.errors import Failure
 
 
@@ -198,6 +198,28 @@ def test_an_answer_refused_twice_fails_the_job_and_leaves_the_widget(client, dra
     assert (job["status"], job["error"]["code"]) == ("failed", "model-answer-refused")
     assert by_type(client, draft)["narrative"] == widget("narrative")
     assert client.get(f"/reports/{draft['id']}").json()["status"] == "draft"
+
+
+def test_a_job_that_fails_after_an_edit_on_another_widget_still_ends_as_failed(client, draft, widget, edit, ask, answers,
+                                                                                monkeypatch):
+    real, saved = writer.as_pieces, []
+
+    def meanwhile(*args):
+        if not saved:
+            saved.append(True)
+            assert edit(widget("chart"), title="Changed meanwhile").status_code == 200
+        return real(*args)
+    monkeypatch.setattr(writer, "as_pieces", meanwhile)
+    answers({"text": "It was 1,811.22."}, {"text": "It was 1,811.22 again."})
+    job = ask(widget("narrative"), "Make it shorter.")
+    assert (job["status"], job["error"]["code"]) == ("failed", "model-answer-refused")
+    now = client.get(f"/reports/{draft['id']}").json()
+    assert now["status"] == "draft" and by_type(client, draft)["chart"]["title"] == "Changed meanwhile"
+
+
+def test_a_worker_asked_for_a_queue_that_does_not_exist_stops_with_its_name():
+    with pytest.raises(SystemExit, match="No queue is named nope-jobs"):
+        worker.main(names=["export-jobs", "nope-jobs"])
 
 
 @pytest.mark.parametrize("body", [{}, {"instruction": "  "}, {"instruction": "x" * 1001}, {"instruction": "ok", "tone": "x"}],
