@@ -51,13 +51,12 @@ def change(path, value):
     (change("intake.request", ""), "intake.request"),
     (change("intake.request", "   "), "intake.request"),
     (change("intake.report_type", "weather_report"), "intake.report_type"),
-    (change("intake.report_type", "comparative_analysis"), "intake.report_type"),
     (change("intake.persona", {"id": "astronaut", "version": 1}), "intake.persona"),
     (change("intake.persona", {"id": "economist", "version": 99}), "intake.persona"),
     (change("intake.colour", "red"), "intake.colour"),
     (change("colour", "red"), "colour"),
     (change("title", "x" * 201), "title"),
-], ids=["no request", "blank request", "unknown type", "type not enabled", "unknown persona", "unknown persona version",
+], ids=["no request", "blank request", "unknown type", "unknown persona", "unknown persona version",
         "extra field in the intake", "extra field", "title too long"])
 def test_one_bad_field_answers_422_and_names_it(client, intake_request, apply, field):
     apply(intake_request)

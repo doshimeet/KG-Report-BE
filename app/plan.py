@@ -1,5 +1,5 @@
 """The plan job: proposes the pages and widgets of a report from its intake."""
-from app import data360, db
+from app import catalog, data360, db
 from app.errors import Failure
 
 
@@ -21,18 +21,26 @@ def title(type: str, shown: dict) -> str:
 
 
 def apply(report: db.Report) -> None:
-    """Replaces the pages of the report with one page: a key figure, a chart and a table per indicator, and one text."""
+    """Replaces the pages of the report with the pages of its report type.
+
+    A key figure, a chart or a table of the type is made once for each indicator of the request. A text is written
+    from every claim of the report, so a page holds it once.
+    """
     intake = report.intake
-    if not intake["indicators"]:
+    kind = next((kind for kind in catalog.REPORT_TYPES if kind.id == intake["report_type"]), None)
+    if kind is None:
+        raise Failure("report-type-not-found", "The report type of this report is no longer in the configuration.")
+    if not intake["indicators"] and any(page.widgets for page in kind.pages):
         raise Failure("no-indicator", "The request names no indicator. Pick at least one.")
-    widgets = []
-    for chosen in intake["indicators"]:
-        shown = target(intake, chosen)
-        widgets.append(widget("kpi", title("kpi", shown), "third", shown))
-        if len(widgets) == 1:
-            widgets.append(widget("narrative", title("narrative", shown), "full", None))
-        widgets.append(widget("chart", title("chart", shown), "half", shown))
-        widgets.append(widget("table", title("table", shown), "half", shown))
-    for position, planned in enumerate(widgets):
-        planned.position = position
-    report.pages = [db.Page(id=db.new_id("pg"), position=0, title="Overview", columns=2, widgets=widgets)]
+    shown = [target(intake, chosen) for chosen in intake["indicators"]]
+    pages = []
+    for page in kind.pages:
+        widgets = [widget(planned.type, title(planned.type, one), planned.width,
+                          None if planned.type == "narrative" else one)
+                   for number, one in enumerate(shown) for planned in page.widgets
+                   if planned.type != "narrative" or number == 0]
+        for position, planned in enumerate(widgets):
+            planned.position = position
+        pages.append(db.Page(id=db.new_id("pg"), position=len(pages), title=page.title, columns=page.columns,
+                             widgets=widgets))
+    report.pages = pages

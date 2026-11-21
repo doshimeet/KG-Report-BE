@@ -22,11 +22,13 @@ SWEEP_EVERY = 15
 def run_plan(session, report: db.Report, job: db.Job) -> None:
     plan.apply(report)
     job.done = job.total
+    # A report with nothing to fill in is a draft at once. Its author adds the widgets.
+    db.touch(session, report, status="outline" if any(page.widgets for page in report.pages) else "draft")
 
 
 # For each kind of job: what it does, the status of the report once it is done, and the version that marks the moment.
 # Each counts its own progress.
-JOBS = {"plan": (run_plan, "outline", None), "generate": (generate.apply, "draft", "generation_complete"),
+JOBS = {"plan": (run_plan, None, None), "generate": (generate.apply, "draft", "generation_complete"),
         "assist": (assist.apply, "draft", None), "export": (export.apply, None, None)}
 
 

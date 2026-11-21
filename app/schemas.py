@@ -21,10 +21,24 @@ class User(Model):
     roles: list[str]
 
 
+class WidgetRecipe(Model):
+    type: Literal["kpi", "narrative", "chart", "table"]
+    width: Literal["full", "half", "third"]
+
+
+class PageRecipe(Model):
+    title: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    columns: int = Field(ge=1, le=3)
+    widgets: list[WidgetRecipe]
+
+
 class ReportType(Model):
+    """A kind of report and the pages a report of that kind starts with. A page with no widget starts empty."""
     id: str
     name: str
     enabled: bool
+    min_economies: int = Field(1, ge=1)
+    pages: list[PageRecipe] = Field(min_length=1)
 
 
 class Persona(Model):

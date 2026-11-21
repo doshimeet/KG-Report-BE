@@ -70,7 +70,7 @@ docker compose --profile test run --rm tests
 | `app/db.py` | The database: the engine, a session per request and the tables. |
 | `app/queue.py` | Puts a job on the queue of its kind, and sends the messages that could not be sent earlier. |
 | `app/worker.py` | Takes jobs off the queue and runs them. |
-| `app/plan.py` | The plan job: proposes the pages and widgets of a report. |
+| `app/plan.py` | The plan job: builds the pages and widgets of a report from its report type. |
 | `app/generate.py` | The generate job: fetches the rows of each indicator, stores them as claims and fills the widgets. |
 | `app/builders.py` | The content of a key figure, a chart and a table, made by code from claims. |
 | `app/writer.py` | The text and the insight of a widget, written from claims by the AI model or, without one, by a template. |
@@ -91,6 +91,12 @@ docker compose --profile test run --rm tests
 | `Dockerfile` | The image of the API and the worker. |
 | `tests/` | Tests. They compare replies with the example payloads. |
 | `docs/frontend-handoff/` | The API contract: endpoint list, example payloads and screens. |
+
+## Report types
+
+A report type is an entry in `config/report-types.json`: its name, the fewest economies a request must name, and the pages a report of that type starts with. Each page lists its widgets as a type and a width. A key figure, a chart or a table is made once for each indicator of the request, and a text once on its page. A page with no widget starts empty.
+
+A new entry is a new report type. No code changes, and the app reads the file when it starts.
 
 ## Settings
 

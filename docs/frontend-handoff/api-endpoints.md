@@ -36,6 +36,10 @@ A job that failed carries `error` with a `code` and a `message`, and the report 
 
 `POST /reports/{id}/outline` answers `409` while a job runs on the report. When the job queue does not answer, the job is accepted all the same. It stays `queued` and starts once the queue is back.
 
+A report type carries `min_economies` and `pages`. `POST /reports` answers `422` on `intake.economies` when the request names fewer economies than `min_economies`. `pages` are the pages a report of that type starts with, each with a `title`, `columns` and `widgets` as `{type, width}`. The plan job makes a key figure, a chart or a table of the type once for each indicator of the request, and a text once on its page.
+
+A type whose pages hold no widget, such as `scratch`, gives a report with nothing to generate. Once its plan job is done the report is a `draft` with its empty pages, and `verified` and `current_version` are null. Widgets are added with `POST /widgets`. When the request names no indicator, the report takes only a text written by hand.
+
 `PUT /reports/{id}/outline` reads `row_version` and the IDs of the pages and widgets. Every other field is ignored. It answers `422` for a widget that is not in the report or is sent twice, and when no widget is left.
 
 In a claim, `value` is the text Data360 sent and is never a number. `fingerprint` is the SHA-256 of the row as Data360 sent it, 64 hex digits, and the screens show the first eight. `methodology` and `license` come from the description of the indicator at Data360 and can be null.
@@ -63,7 +67,7 @@ The two lookups pass what was typed to Data360, in lower case, and return its te
 | Method | Path | Purpose | Request | Response |
 |---|---|---|---|---|
 | `GET` | `/me` | Who is signed in, and with which roles | - | `me.json` |
-| `GET` | `/config/report-types` | The report types for the intake form | - | `report-types.json` |
+| `GET` | `/config/report-types` | The report types for the intake form, each with the pages a report of that type starts with | - | `report-types.json` |
 | `GET` | `/config/personas` | The persona presets that prefill audience, tone, length and outline | - | `personas.json` |
 | `GET` | `/lookup/economies?q=kenya` | Name to code, for the economy picker | `q`: the text typed | `lookup-economies.json` |
 | `GET` | `/lookup/indicators?q=gdp+per+capita&economy=KEN` | Indicator search, for the indicator picker | `q`: the text typed. `economy`: an economy code | `lookup-indicators.json` |

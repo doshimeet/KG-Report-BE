@@ -168,12 +168,15 @@ def add_widget(body: NewWidget, request: Request, user: Caller, session: db.Db) 
     chosen = body.indicator.model_dump() if body.indicator else next(iter(report.intake["indicators"]), None)
     if body.by_hand and body.type != "narrative":
         raise invalid([{"field": "type", "message": "Only a text can be written by hand."}])
-    if chosen not in report.intake["indicators"]:
-        raise invalid([{"field": "indicator", "message": "Pick one of the indicators of the report."}])
+    # A text written by hand needs no indicator. Anything a job fills does.
+    if chosen not in report.intake["indicators"] and (chosen or not body.by_hand):
+        raise invalid([{"field": "indicator", "message": "Pick one of the indicators of the report."
+                        if report.intake["indicators"] else "The report names no indicator, so it takes only a text "
+                        "written by hand."}])
     if body.instruction and not body.by_hand:
         needs_model()
-    shown = plan.target(report.intake, chosen)
-    widget = plan.widget(body.type, body.title or plan.title(body.type, shown), body.width,
+    shown = plan.target(report.intake, chosen) if chosen else None
+    widget = plan.widget(body.type, body.title or (plan.title(body.type, shown) if shown else "Text"), body.width,
                          None if body.type == "narrative" else shown)
     widget.position = len(page.widgets)
     page.widgets.append(widget)

@@ -18,8 +18,12 @@ log = logging.getLogger(__name__)
 
 def not_in_the_catalog(intake: Intake) -> list[dict]:
     errors = []
-    if not any(t.id == intake.report_type and t.enabled for t in catalog.REPORT_TYPES):
+    kind = next((t for t in catalog.REPORT_TYPES if t.id == intake.report_type and t.enabled), None)
+    if kind is None:
         errors.append({"field": "intake.report_type", "message": "This report type is not available."})
+    elif len(intake.economies) < kind.min_economies:
+        errors.append({"field": "intake.economies",
+                       "message": f"This report type needs at least {kind.min_economies} economies."})
     if not any((p.id, p.version) == (intake.persona.id, intake.persona.version) for p in catalog.PERSONAS):
         errors.append({"field": "intake.persona", "message": "This preset or version does not exist."})
     return errors
