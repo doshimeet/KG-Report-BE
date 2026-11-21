@@ -2,7 +2,7 @@
 
 The API client of the front end is `frontend/src/atlas/services/` in `Report-FE`. This note compares it, as of commit `16e090a` on `dev`, with the API in this repository. It lists what is already the same, what differs, and what each call of the client becomes.
 
-The client has 46 calls. 24 are paths the API has, 22 are not. The API has 35 calls, and 11 of them are not in the client yet.
+The client has 46 calls. 24 are paths the API has, 22 are not. The API has 38 calls, and 14 of them are not in the client yet.
 
 `api-endpoints.md` and `examples/` stay the reference. Where this note and they disagree, they win.
 
@@ -60,7 +60,7 @@ The client sends `{fields}` with `reportTypeId`, `personaId`, `audience`, `toneL
 | `intake.persona` | `{"id", "version"}` from `GET /config/personas`: `researcher`, `economist`, `policy_specialist`, `data_analyst`, `custom` |
 | `intake.audience`, `intake.tone`, `intake.length` | Three texts. A persona gives a value for each |
 | `intake.economies` | Codes such as `KEN`, from `GET /lookup/economies?q=kenya`. At least one, and at least `min_economies` of the report type |
-| `intake.indicators` | `{"database", "id"}`, taken from a match of `GET /lookup/indicators?q=gdp+per+capita&economy=KEN`: its `database.id` and its `id`. May be empty for `scratch` |
+| `intake.indicators` | `{"source", "database", "id"}`, taken from a match of `GET /lookup/indicators?q=gdp+per+capita&economy=KEN`: its `database.id` and its `id`. `source` is an `id` from `GET /sources` and may be left out, which means `data360`. May be empty for `scratch` |
 | `intake.period` | `{"from": 2019, "to": 2023}`, as numbers |
 
 ## The order of calls for one report
@@ -153,7 +153,9 @@ The API stores no `x` and `y`. Positions of the free-form mode are not saved by 
 |---|---|
 | `POST /reports/{id}/outline` | Starts the plan job |
 | `PUT /reports/{id}/outline` | Saves the outline after a reorder or a removal |
-| `GET /lookup/economies`, `GET /lookup/indicators` | The pickers of the request form |
+| `GET /lookup/economies`, `GET /lookup/indicators` | The pickers of the request form. Both take `source` |
+| `GET /sources` | The data sources, for a picker once there is more than one |
+| `POST /reports/{id}/suggestions`, `GET /reports/{id}/suggestions` | Widgets the AI model suggests adding to a draft, each with a reason. The first starts a job, the second lists up to three as `suggestions.json`. One is taken by sending its `type` and `indicator` to `POST /widgets` |
 | `POST /widgets` | Adds a widget |
 | `GET /exports/{id}/download` | The PDF |
 | `GET /reports/{id}/usage` | Calls and tokens of one report |
