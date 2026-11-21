@@ -10,7 +10,8 @@ from app import db
 from app.settings import settings
 
 # The queue of each kind of job. A request to change one widget waits in line with the generate jobs.
-QUEUES = {"plan": "plan-jobs", "generate": "generate-jobs", "assist": "generate-jobs", "export": "export-jobs"}
+QUEUES = {"plan": "plan-jobs", "generate": "generate-jobs", "assist": "generate-jobs", "suggest": "generate-jobs",
+          "export": "export-jobs"}
 NAMES = tuple(dict.fromkeys(QUEUES.values()))
 pending: deque[str] = deque()
 senders = {}

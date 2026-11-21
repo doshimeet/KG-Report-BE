@@ -7,7 +7,7 @@ from app import catalog, db, model
 from app.errors import Problem
 
 # The kinds of job that may call the model.
-AI_WORK = ("generate", "assist")
+AI_WORK = ("generate", "assist", "suggest")
 
 
 def spent(session, *where) -> dict:

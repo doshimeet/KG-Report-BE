@@ -3,10 +3,10 @@ from fastapi import APIRouter, Request, Response
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from app import db, model, plan, verifier
-from app.api.reports import own_report, start_job
+from app import db, plan, verifier
+from app.api.reports import needs_model, own_report, start_job
 from app.auth import Caller
-from app.errors import Problem, invalid
+from app.errors import Failure, Problem, invalid
 from app.schemas import (Assist, ChartEdit, Created, DraftEdit, JobAccepted, NewWidget, Proposal, TextContent,
                          Widget)
 
@@ -81,11 +81,6 @@ def editable(widget: db.Widget, report: db.Report) -> None:
         raise Problem(409, "wrong-state", "The widget cannot be worked on now",
                       f"The report is in status {report.status} and the widget in state {widget.state}. "
                       "A widget of a draft can be worked on when no job runs on it.")
-
-
-def needs_model() -> None:
-    if not model.on():
-        raise Problem(503, "model-unavailable", "No AI model is set up", "This request needs the AI model.")
 
 
 @router.post("/widgets/{id}/regenerate", status_code=202)
@@ -169,13 +164,17 @@ def add_widget(body: NewWidget, request: Request, user: Caller, session: db.Db) 
     if body.by_hand and body.type != "narrative":
         raise invalid([{"field": "type", "message": "Only a text can be written by hand."}])
     # A text written by hand needs no indicator. Anything a job fills does.
-    if chosen not in report.intake["indicators"] and (chosen or not body.by_hand):
-        raise invalid([{"field": "indicator", "message": "Pick one of the indicators of the report."
-                        if report.intake["indicators"] else "The report names no indicator, so it takes only a text "
-                        "written by hand."}])
+    if chosen is None and not body.by_hand:
+        raise invalid([{"field": "indicator", "message": "The report names no indicator. Send one with the widget."}])
     if body.instruction and not body.by_hand:
         needs_model()
-    shown = plan.target(report.intake, chosen) if chosen else None
+    try:
+        # Any indicator the source has can be shown, also one the request did not name.
+        shown = plan.target(report.intake, chosen) if chosen else None
+    except Failure as error:
+        if error.code in ("indicator-not-found", "source-not-found"):
+            raise invalid([{"field": "indicator", "message": error.message}])
+        raise Problem(502, "source-unavailable", "The data source gave no answer", error.message)
     widget = plan.widget(body.type, body.title or (plan.title(body.type, shown) if shown else "Text"), body.width,
                          None if body.type == "narrative" else shown)
     widget.position = len(page.widgets)

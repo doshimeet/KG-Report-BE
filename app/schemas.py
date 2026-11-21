@@ -451,9 +451,17 @@ class JobError(Model):
     message: str
 
 
+class Suggestion(Model):
+    """A widget the AI model suggests adding, and why. type and indicator go to POST /widgets as they are."""
+    type: Literal["kpi", "chart", "table"]
+    indicator: IndicatorRef
+    name: str
+    reason: str
+
+
 class Job(Model):
     id: str
-    kind: Literal["plan", "generate", "assist", "export"]
+    kind: Literal["plan", "generate", "assist", "suggest", "export"]
     status: Literal["queued", "running", "succeeded", "failed", "cancelled"]
     report_id: str
     widget_id: str | None = None

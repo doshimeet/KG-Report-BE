@@ -6,11 +6,11 @@ from urllib.parse import quote
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import select
 
-from app import catalog, checks, db, files, model, queue, usage, versions
+from app import catalog, checks, db, files, model, queue, suggest, usage, versions
 from app.auth import Caller
 from app.errors import Problem, invalid
 from app.schemas import (CreateReport, ExportAccepted, Intake, JobAccepted, OutlineEdit, Report, ReportSummary,
-                         Version)
+                         Suggestion, Version)
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -38,6 +38,11 @@ def own_report(session, user, id: str) -> db.Report:
     if row is None or row.owner_id != user.id:
         raise Problem(404, "not-found", "Report not found", "No report has this ID.")
     return row
+
+
+def needs_model() -> None:
+    if not model.on():
+        raise Problem(503, "model-unavailable", "No AI model is set up", "This request needs the AI model.")
 
 
 def start_job(session, request: Request, report: db.Report, kind: str, total: int, status: str,
@@ -164,6 +169,27 @@ def start_generate_job(id: str, request: Request, user: Caller, session: db.Db) 
                       f"The report is in status {report.status}. Generating starts from outline.")
     total = sum(len(page.widgets) for page in report.pages)
     return start_job(session, request, report, "generate", total, "generating")
+
+
+@router.post("/reports/{id}/suggestions", status_code=202)
+def start_suggest_job(id: str, request: Request, user: Caller, session: db.Db) -> JobAccepted:
+    """Asks the AI model which widgets are worth adding to a draft. The job ends with a list to read."""
+    report = own_report(session, user, id)
+    if report.status != "draft":
+        raise Problem(409, "wrong-state", "Nothing can be suggested now",
+                      f"The report is in status {report.status}. Widgets are suggested for a draft.")
+    needs_model()
+    return start_job(session, request, report, "suggest", 1, "draft")
+
+
+@router.get("/reports/{id}/suggestions")
+def list_suggestions(id: str, user: Caller, session: db.Db) -> list[Suggestion]:
+    """What the last run suggested, without what the report has since taken."""
+    report = own_report(session, user, id)
+    last = session.scalars(select(db.Suggestion).where(db.Suggestion.report_id == report.id)
+                           .order_by(db.Suggestion.id.desc())).first()
+    have = suggest.shown(report)
+    return [item for item in last.items if (item["type"], suggest.key(item["indicator"])) not in have] if last else []
 
 
 @router.put("/reports/{id}/outline")

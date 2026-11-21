@@ -280,9 +280,9 @@ def test_what_the_author_asks_also_shapes_the_insight_of_a_new_data_widget(clien
 
 @pytest.mark.parametrize("body, status", [
     ({"type": "chart", "by_hand": True}, 422), ({"type": "pie"}, 422), ({}, 422),
-    ({"type": "kpi", "indicator": {"database": "WB_WDI", "id": "WB_WDI_SP_POP_TOTL"}}, 422),
+    ({"type": "kpi", "indicator": {"database": "WB_WDI", "id": "WB_WDI_NOT_A_REAL_CODE"}}, 422),
     ({"type": "kpi", "page_id": "pg_000000"}, 404),
-], ids=["a chart by hand", "an unknown type", "no type", "an indicator the report does not have", "an unknown page"])
+], ids=["a chart by hand", "an unknown type", "no type", "an indicator the source does not have", "an unknown page"])
 def test_a_widget_that_cannot_be_added(add, body, status):
     assert add(**body).status_code == status
 

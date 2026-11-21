@@ -1,0 +1,22 @@
+[
+  {
+    "type": "chart",
+    "indicator": {
+      "source": "data360",
+      "database": "WB_WDI",
+      "id": "WB_WDI_NY_GDP_PCAP_CD"
+    },
+    "name": "GDP per capita (current US$)",
+    "reason": "It sets income beside the prices of today."
+  },
+  {
+    "type": "kpi",
+    "indicator": {
+      "source": "data360",
+      "database": "WB_WDI",
+      "id": "WB_WDI_NY_GDP_PCAP_KD_ZG"
+    },
+    "name": "GDP per capita (annual % growth)",
+    "reason": "Growth says in one figure how fast income moves."
+  }
+]

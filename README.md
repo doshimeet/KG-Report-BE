@@ -76,6 +76,7 @@ docker compose --profile test run --rm tests
 | `app/writer.py` | The text and the insight of a widget, written from claims by the AI model or, without one, by a template. |
 | `app/model.py` | The one call to the AI model. |
 | `app/assist.py` | The assist job: a change to one widget asked of the AI model, kept as a proposal. |
+| `app/suggest.py` | The suggest job: widgets the AI model picks as worth adding, from a list made by code. |
 | `app/verifier.py` | The check: every shown number against the claim it names. |
 | `app/versions.py` | The report as it was at one moment, kept with its claims. |
 | `app/export.py` | The export job: one version as a PDF file. |

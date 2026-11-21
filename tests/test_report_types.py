@@ -87,7 +87,7 @@ def test_a_report_from_scratch_with_no_indicator_takes_a_text_written_by_hand(cl
     page = report["pages"][0]["id"]
     made = client.post("/widgets", json={"page_id": page, "type": "narrative", "by_hand": True})
     assert made.status_code == 201 and made.json()["widget"]["title"] == "Text"
-    for body in ({"type": "chart"}, {"type": "narrative", "by_hand": True, "indicator": GDP}):
+    for body in ({"type": "chart"}, {"type": "narrative", "by_hand": True, "indicator": GDP | {"id": "WB_WDI_NOT_A_REAL_CODE"}}):
         refused = client.post("/widgets", json={"page_id": page} | body)
         assert refused.status_code == 422 and refused.json()["errors"][0]["field"] == "indicator"
 

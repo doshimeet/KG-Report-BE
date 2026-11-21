@@ -110,7 +110,8 @@ def ai_requests(client, report):
     text, page = widget_of(report, "narrative"), report["pages"][0]["id"]
     return [client.post(f"/widgets/{text['id']}/regenerate"),
             client.post(f"/widgets/{text['id']}/assist", json={"instruction": "Make it shorter."}),
-            client.post("/widgets", json={"page_id": page, "type": "narrative"})]
+            client.post("/widgets", json={"page_id": page, "type": "narrative"}),
+            client.post(f"/reports/{report['id']}/suggestions")]
 
 
 def test_at_the_cap_new_ai_work_is_refused(client, written, small_cap):

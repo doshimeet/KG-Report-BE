@@ -9,7 +9,7 @@ from contextlib import ExitStack
 
 from azure.servicebus import ServiceBusClient
 
-from app import assist, db, export, generate, model, plan, queue, usage, versions
+from app import assist, db, export, generate, model, plan, queue, suggest, usage, versions
 from app.errors import Failure
 from app.settings import settings
 
@@ -29,7 +29,8 @@ def run_plan(session, report: db.Report, job: db.Job) -> None:
 # For each kind of job: what it does, the status of the report once it is done, and the version that marks the moment.
 # Each counts its own progress.
 JOBS = {"plan": (run_plan, None, None), "generate": (generate.apply, "draft", "generation_complete"),
-        "assist": (assist.apply, "draft", None), "export": (export.apply, None, None)}
+        "assist": (assist.apply, "draft", None), "suggest": (suggest.apply, None, None),
+        "export": (export.apply, None, None)}
 
 
 def run(job_id: str) -> None:
@@ -67,7 +68,7 @@ def run(job_id: str) -> None:
                         widget.state, widget.stage = "planned" if widget.content is None else "draft", None
             if job.kind == "export":
                 session.get(db.Export, job.export_id).status = "failed"
-            else:
+            elif job.kind != "suggest":
                 # Work on one widget leaves the report a draft. A whole plan or generate job puts it back a step.
                 db.touch(session, report, status="draft" if job.widget_id else "outline" if report.pages else "intake")
         model.stopped = False

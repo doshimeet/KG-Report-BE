@@ -216,6 +216,17 @@ class CheckRun(Base):
                 for severity in ("blocking", "warn", "info")}
 
 
+class Suggestion(Base):
+    """What the AI model suggested adding to a report in one run. Each run adds a row, and the last one is shown."""
+    __tablename__ = "suggestions"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
+    job_id: Mapped[str] = mapped_column(String(40))
+    items: Mapped[list] = mapped_column(JSON)
+    created_at: Mapped[datetime]
+
+
 class Usage(Base):
     """The ledger: one row for each call to the AI model. Rows are added and never changed."""
     __tablename__ = "usage_ledger"
