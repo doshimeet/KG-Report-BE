@@ -8,6 +8,7 @@ Screens and API contract for the Atlas Studio front end.
 | `screens/*.png` | The same screens as images, one per state. |
 | `api-endpoints.md` | Endpoint list, conventions and status values. |
 | `examples/` | Example request and response bodies as JSON. |
+| `client-alignment.md` | The API client of the front-end repository set beside the API, call by call: what is the same, what differs and what is not built. |
 
 ## How to use it
 
