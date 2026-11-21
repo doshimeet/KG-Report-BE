@@ -15,9 +15,11 @@ log = logging.getLogger(__name__)
 # What the model is told on every call.
 RULES = ("You write short, plain text for a data report. You are given facts, each with a marker such as [C1]. "
          "Wherever you state a value, write the marker of its fact and nothing else. Never type a value yourself, and "
-         "state no value that is not among the facts. Years may be typed. Give no cause and no forecast that the "
-         "facts do not show. No headings, no lists, no markdown. When the author asks for something, such as a "
-         "length or a tone, that comes before the task as given, and these rules still hold. "
+         "state no value that is not among the facts. The reader sees the value where the marker stands, so the "
+         'sentence must read well with it there: "fell to [C2] in 2020", not "a dip in 2020 [C2]". Years may be '
+         "typed. Give no cause and no forecast that the facts do not show. No headings, no lists, no markdown. "
+         "When the author asks for something, such as a length or a tone, that comes before the task as given, "
+         "and these rules still hold. "
          'Answer as JSON: {"text": "..."}. Add "title": "..." only when the author asks for a new title.')
 TASKS = {"text": "Write one paragraph of two to four sentences on how the values moved.",
          "kpi": "Write one sentence of at most 25 words on what stands out. It goes under a key figure that shows the "
