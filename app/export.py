@@ -17,6 +17,8 @@ STYLES = getSampleStyleSheet()
 SMALL = ParagraphStyle("small", parent=STYLES["BodyText"], fontSize=8, textColor=colors.grey)
 CELL = ParagraphStyle("cell", parent=STYLES["BodyText"], fontSize=8, leading=10)
 BIG = ParagraphStyle("big", parent=STYLES["Title"], alignment=0, spaceAfter=2)
+# A heading stays on the page of what it heads.
+STYLES["Heading1"].keepWithNext = STYLES["Heading2"].keepWithNext = 1
 GRID = TableStyle([("GRID", (0, 0), (-1, -1), 0.25, colors.grey), ("BACKGROUND", (0, 0), (-1, 0), colors.whitesmoke),
                    ("FONTSIZE", (0, 0), (-1, -1), 8), ("VALIGN", (0, 0), (-1, -1), "TOP")])
 LINES = (colors.HexColor("#00538A"), colors.HexColor("#B8860B"), colors.HexColor("#2E7D32"), colors.HexColor("#8E24AA"))
