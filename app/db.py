@@ -9,7 +9,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, rela
 
 from app.settings import settings
 
-engine = create_engine(settings.database_url)
+# A connection the database closed while it sat idle is replaced before use.
+engine = create_engine(settings.database_url, pool_pre_ping=True)
 # Changes reach the database once, at commit, so one request adds exactly one to a report's row_version.
 open_session = sessionmaker(engine, autoflush=False)
 

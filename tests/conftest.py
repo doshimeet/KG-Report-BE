@@ -6,8 +6,10 @@ import tempfile
 from pathlib import Path
 
 # Set before the app is imported. No .env.test exists, so tests never read a local settings file.
+# TEST_DATABASE_URL runs the same tests on another database, such as the SQL Server of the laptop stack.
 os.environ.update(APP_ENV="test", AUTH_MODE="dev", CORS_ORIGINS='["http://localhost:3000"]',
-                  DATABASE_URL=f"sqlite:///{tempfile.mkdtemp()}/test.db", QUEUE_CONNECTION="memory",
+                  DATABASE_URL=os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{tempfile.mkdtemp()}/test.db",
+                  QUEUE_CONNECTION="memory",
                   MODEL_URL="", MODEL_NAME="", MODEL_KEY="", DATA360_URL="",
                   FILES_CONNECTION=f"folder:{tempfile.mkdtemp()}")
 

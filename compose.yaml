@@ -1,3 +1,27 @@
+# docker compose up -d                    the queue and the file store, for an API and a worker run with uv
+# docker compose --profile full up -d     the same, with SQL Server, the API and the worker as containers
+# docker compose --profile test run --rm tests     the tests on SQL Server
+
+# Settings of the API and the worker as containers. The password is for a laptop only.
+x-app: &app
+  build: .
+  profiles: [full]
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  environment:
+    APP_ENV: local
+    AUTH_MODE: dev
+    CORS_ORIGINS: '["http://localhost:3000"]'
+    DATABASE_URL: mssql+mssqlpython://sa:Atlas-laptop-1@sql:1433/atlas?Encrypt=yes&TrustServerCertificate=yes
+    # The queue's broker is a container Floci AZ starts by itself, reached through the port it publishes.
+    QUEUE_CONNECTION: Endpoint=sb://host.docker.internal:5673;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=devkey;UseDevelopmentEmulator=true;
+    FILES_CONNECTION: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://floci-az:4577/devstoreaccount1;
+    # Empty unless set in the shell that starts the stack.
+    MODEL_URL: ${MODEL_URL:-}
+    MODEL_NAME: ${MODEL_NAME:-}
+    MODEL_KEY: ${MODEL_KEY:-}
+    DATA360_URL: ${DATA360_URL:-}
+
 services:
   floci-az:
     image: floci/floci-az:0.17.0
@@ -9,3 +33,68 @@ services:
     volumes:
       - ./queues.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
       - /var/run/docker.sock:/var/run/docker.sock
+
+  sql:
+    # Built for Intel and AMD only. On Apple silicon Docker runs it under emulation.
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    profiles: [full, test]
+    ports:
+      - "1433:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: Atlas-laptop-1
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      # Healthy once the two databases exist: atlas for the app and atlas_test for the tests. Row versioning for
+      # reads is on, as it is in Azure SQL Database.
+      test:
+        - CMD-SHELL
+        - >-
+          /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q
+          "IF DB_ID('atlas') IS NULL BEGIN CREATE DATABASE atlas; ALTER DATABASE atlas SET READ_COMMITTED_SNAPSHOT ON; END;
+          IF DB_ID('atlas_test') IS NULL BEGIN CREATE DATABASE atlas_test; ALTER DATABASE atlas_test SET READ_COMMITTED_SNAPSHOT ON; END"
+      interval: 5s
+      timeout: 20s
+      retries: 40
+
+  api:
+    <<: *app
+    ports:
+      - "8000:8000"
+    depends_on:
+      sql:
+        condition: service_healthy
+      floci-az:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/config/personas')"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    # The API creates the tables at its start.
+    depends_on:
+      api:
+        condition: service_healthy
+
+  tests:
+    build: .
+    profiles: [test]
+    environment:
+      TEST_DATABASE_URL: mssql+mssqlpython://sa:Atlas-laptop-1@sql:1433/atlas_test?Encrypt=yes&TrustServerCertificate=yes
+    volumes:
+      - ./tests:/srv/tests:ro
+      - ./docs:/srv/docs:ro
+      - ./queues.json:/srv/queues.json:ro
+      - ./.env.example:/srv/.env.example:ro
+    command: ["sh", "-c", "uv sync --frozen -q && pytest -q --ignore=tests/stack -p no:cacheprovider"]
+    depends_on:
+      sql:
+        condition: service_healthy
+
+volumes:
+  sql-data:

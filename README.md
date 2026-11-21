@@ -18,6 +18,14 @@ The last two lines each need a terminal of their own. The first is the API. The 
 
 The API is at `http://localhost:8000/api/v1`. The interactive docs at `http://localhost:8000/api/v1/docs` list the endpoints built so far.
 
+Or run all of it in Docker, with SQL Server as the database:
+
+```
+docker compose --profile full up -d --build
+```
+
+The API is at the same address, and `docker compose logs -f worker` shows the jobs. Stop the two `uv run` commands first, because both ways use port 8000. In this mode the model and live Data360 calls are off unless `MODEL_URL`, `MODEL_NAME` and `DATA360_URL` are set in the shell that starts the stack. A model that runs on the laptop is reached from a container as `http://host.docker.internal:<port>/v1`.
+
 Text is written by the AI model when `MODEL_URL` in `.env.local` holds the address of a chat completions API, with `MODEL_NAME` and, if the service wants one, `MODEL_KEY`. With `MODEL_URL` empty no model is called and a template writes. The model's answer is used only when every value in it names a fact it was given. Otherwise it gets one more try, and then the template writes.
 
 Data360 answers from the saved replies in `data360-replies/` while `DATA360_URL` is empty, so nothing is called and only the saved economies, indicators and years work. With the address of the Data360 MCP endpoint in `DATA360_URL` every call is live, at most one a second, and a saved reply is used when a call fails and one exists. `uv run python -m app.data360 TOOL 'ARGUMENTS AS JSON'` makes one live call and saves its reply.
@@ -32,12 +40,20 @@ The queue and the file store run in Docker, in [Floci AZ](https://floci.io/az/),
 curl http://localhost:4577/_floci/health
 ```
 
+With `--profile full` the stack also has SQL Server on port 1433, the API and the worker. SQL Server is built for Intel and AMD only, so on Apple silicon Docker runs it under emulation. Its data is kept in a volume. On a Mac the driver, `mssql-python`, loads OpenSSL from the folder of Homebrew's `openssl` formula and takes version 3 or older. Where that formula is version 4, the driver connects from the containers and not from the Mac itself.
+
 Port 4577 is the file store and port 5673 is the queue. `queues.json` lists the queues that exist. Floci AZ starts a second container for the queue, which is why it is given the Docker socket. Messages and files are kept in memory and are gone after a restart.
 
 ## Test
 
 ```
 uv run pytest
+```
+
+The same tests on SQL Server, in a container:
+
+```
+docker compose --profile test run --rm tests
 ```
 
 `tests/README.md` has the conventions and the cases to cover.
@@ -70,6 +86,7 @@ uv run pytest
 | `config/` | Report types and persona presets. A file that fails validation stops the app at start. |
 | `data360-replies/` | Replies saved from the public Data360 endpoint, one file per call. |
 | `compose.yaml`, `queues.json` | The laptop stack and the queues it has. |
+| `Dockerfile` | The image of the API and the worker. |
 | `tests/` | Tests. They compare replies with the example payloads. |
 | `docs/frontend-handoff/` | The API contract: endpoint list, example payloads and screens. |
 
@@ -77,7 +94,7 @@ uv run pytest
 
 `APP_ENV` picks the settings file: `.env.local` on a laptop, which is the default, and `.env.azure` in Azure. An environment variable overrides the file. `.env.example` lists every setting. None has a default in code, so a missing or misspelled one stops the app at start.
 
-`DATABASE_URL` is an SQLAlchemy address. On a laptop it points at a SQLite file. In Azure it points at Azure SQL Database.
+`DATABASE_URL` is an SQLAlchemy address. With `uv run` on a laptop it points at a SQLite file. In the containers it points at SQL Server. In Azure it points at Azure SQL Database.
 
 `QUEUE_CONNECTION` is a Service Bus connection string. On a laptop it points at Floci AZ. In Azure it points at the Service Bus namespace.
 
