@@ -41,7 +41,7 @@ In a claim, `value` is the text Data360 sent and is never a number. `fingerprint
 
 `POST /reports/{id}/generate` answers `409` unless the report is in status `outline`. A widget whose data could not be fetched is `failed` and carries a `failure`. The job still ends `succeeded` and the other widgets are filled.
 
-Built so far in the generate job: the key figure, the chart and the table. The text widget stays `planned` until the writer is built. Every number carries `verified: false`, and `verdict` in a claim is null, until the verifier is built.
+Built so far in the generate job: all four widgets. The text comes from a template until the AI model is connected. Every number carries `verified: false`, and `verdict` in a claim is null, until the verifier is built.
 
 ## 1. First build
 

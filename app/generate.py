@@ -1,10 +1,10 @@
-"""The generate job: fetches the rows of each indicator, stores them as claims and fills the widgets code builds."""
+"""The generate job: fetches the rows of each indicator, stores them as claims and fills the widgets."""
 import json
 import logging
 
 from sqlalchemy import select
 
-from app import claims, data360, db
+from app import claims, data360, db, writer
 from app.builders import BUILDERS, source_line
 from app.errors import Failure
 
@@ -19,8 +19,7 @@ def apply(session, report: db.Report, job: db.Job) -> None:
     The rows, the claims and the widgets of one indicator are saved together. A job that stops half way keeps what
     it finished, and builds only the rest when it runs again.
     """
-    waiting = [widget for page in report.pages for widget in page.widgets
-               if widget.type in BUILDERS and widget.state != "draft"]
+    waiting = [widget for page in report.pages for widget in page.widgets if widget.state != "draft"]
     job.done = job.total - len(waiting)
     for widget in waiting:
         widget.state = "generating"
@@ -30,7 +29,8 @@ def apply(session, report: db.Report, job: db.Job) -> None:
              for claim in session.scalars(select(db.Claim).where(db.Claim.report_id == report.id))}
     groups = {}
     for widget in waiting:
-        groups.setdefault(json.dumps(widget.plan, sort_keys=True), []).append(widget)
+        if widget.type in BUILDERS:
+            groups.setdefault(json.dumps(widget.plan, sort_keys=True), []).append(widget)
     for widgets in groups.values():
         target = widgets[0].plan
         asked = (target["indicator"]["database"], target["indicator"]["id"], target["economies"],
@@ -42,18 +42,33 @@ def apply(session, report: db.Report, job: db.Job) -> None:
         except Failure as error:
             log.warning("job %s: %s", job.id, error.message)
             for widget in widgets:
-                widget.state = "failed"
-                widget.failure = {"reason": error.message, "retryable": error.code not in FINAL,
-                                  "correlation_id": job.correlation_id}
+                fail(widget, job, error.message, error.code not in FINAL)
         else:
             new = [claim for claim in fetched if claim["fingerprint"] not in known]
             session.add_all(db.Claim(id=claim["id"], report_id=report.id, data=claim) for claim in new)
             known.update((claim["fingerprint"], claim) for claim in new)
             made = [known[claim["fingerprint"]] for claim in fetched]
             for widget in widgets:
-                widget.content = BUILDERS[widget.type](indicator, made)
-                widget.source_line = source_line(indicator, made)
+                widget.content, widget.source_line = BUILDERS[widget.type](indicator, made), source_line(made)
                 widget.state, widget.failure = "draft", None
         job.done += len(widgets)
         job.updated_at = report.updated_at = db.now()
         session.commit()
+    # The texts come last. Each is written from the claims the report now holds, and from nothing else.
+    made = list(known.values())
+    for widget in waiting:
+        if widget.type in BUILDERS:
+            continue
+        if made:
+            widget.content, widget.source_line = writer.write(made), source_line(made)
+            widget.state, widget.failure = "draft", None
+        else:
+            fail(widget, job, "No data was fetched, so there is nothing to write from.", True)
+        job.done += 1
+        job.updated_at = report.updated_at = db.now()
+        session.commit()
+
+
+def fail(widget: db.Widget, job: db.Job, reason: str, retryable: bool) -> None:
+    widget.state = "failed"
+    widget.failure = {"reason": reason, "retryable": retryable, "correlation_id": job.correlation_id}

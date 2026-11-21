@@ -6,7 +6,6 @@ from sqlalchemy import select
 
 from app import catalog, db, queue
 from app.auth import Caller
-from app.builders import BUILDERS
 from app.errors import Problem, invalid
 from app.schemas import CreateReport, Intake, JobAccepted, OutlineEdit, Report, ReportSummary
 
@@ -91,7 +90,7 @@ def start_generate_job(id: str, request: Request, user: Caller, session: db.Db) 
     if report.status != "outline":
         raise Problem(409, "wrong-state", "The report cannot be generated now",
                       f"The report is in status {report.status}. Generating starts from outline.")
-    total = sum(widget.type in BUILDERS for page in report.pages for widget in page.widgets)
+    total = sum(len(page.widgets) for page in report.pages)
     return start_job(session, request, report, "generate", total, "generating")
 
 

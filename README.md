@@ -53,6 +53,7 @@ uv run pytest
 | `app/plan.py` | The plan job: proposes the pages and widgets of a report. |
 | `app/generate.py` | The generate job: fetches the rows of each indicator, stores them as claims and fills the widgets. |
 | `app/builders.py` | The content of a key figure, a chart and a table, made by code from claims. |
+| `app/writer.py` | The text of a widget, written from claims. A template for now. |
 | `app/data360.py` | The only module that talks to Data360. For now it answers from `data360-replies/`. |
 | `app/claims.py` | Turns a Data360 row into a claim: the value with its indicator, economy, period, unit and source. Also how a value is shown. |
 | `app/api/` | One module per group of endpoints. |

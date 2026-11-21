@@ -39,7 +39,7 @@ def test_start_answers_202_and_the_job_waits(client, example, stable, planned):
     assert reply.status_code == 202
     assert stable(reply.json()) == stable(example("job-accepted"))
     job = client.get(f"/jobs/{reply.json()['job_id']}").json()
-    assert (job["kind"], job["status"], job["progress"]) == ("generate", "queued", {"done": 0, "total": 3})
+    assert (job["kind"], job["status"], job["progress"]) == ("generate", "queued", {"done": 0, "total": 4})
     assert client.get(f"/reports/{planned['id']}").json()["status"] == "generating"
 
 
@@ -55,14 +55,10 @@ def test_a_report_without_an_outline_cannot_be_generated(client, report):
     assert client.post(f"/reports/{report['id']}/generate").status_code == 409
 
 
-@pytest.mark.parametrize("type", ["kpi", "chart", "table"])
-def test_a_widget_built_by_code_has_the_content_of_the_example(example, stable, generated, type):
+@pytest.mark.parametrize("type", ["kpi", "narrative", "chart", "table"])
+def test_each_widget_has_the_content_of_the_example(example, stable, generated, type):
     made, expected = widgets(generated)[type], widgets(example("report-draft"))[type]
-    content = not_checked_yet(expected["content"])
-    if type == "chart":
-        # the sentence on how the value moved comes with the writer
-        content["description"] = "Line chart of GDP per capita in Kenya from 2019 to 2023."
-    assert stable(made["content"]) == stable(content)
+    assert stable(made["content"]) == stable(not_checked_yet(expected["content"]))
     assert (made["state"], made["failure"], made["source_line"]) == ("draft", None, expected["source_line"])
 
 
@@ -84,16 +80,17 @@ def test_one_claim_is_stored_for_each_row(generated):
         assert {claim.report_id for claim in session.scalars(select(db.Claim))} == {generated["id"]}
 
 
-def test_the_text_waits_for_the_writer(generated):
-    text = widgets(generated)["narrative"]
-    assert (text["state"], text["content"]) == ("planned", None)
+def test_the_text_names_the_claims_of_2023_2019_and_2020(generated):
+    claims = stored_claims()
+    pieces = widgets(generated)["narrative"]["content"]["blocks"][0]["children"]
+    assert [claims[piece["claim"]]["period"] for piece in pieces if "claim" in piece] == ["2023", "2019", "2020"]
 
 
 def test_the_job_ends_succeeded_and_lists_every_widget(client, example, planned, run_jobs):
     job_id = client.post(f"/reports/{planned['id']}/generate").json()["job_id"]
     run_jobs()
     job = client.get(f"/jobs/{job_id}").json()
-    assert (job["status"], job["progress"], job["error"]) == ("succeeded", {"done": 3, "total": 3}, None)
+    assert (job["status"], job["progress"], job["error"]) == ("succeeded", {"done": 4, "total": 4}, None)
     now = client.get(f"/reports/{planned['id']}").json()
     assert now["status"] == "draft"
     assert job["widgets"] == [{"widget_id": widget["id"], "state": widget["state"], "stage": None}
@@ -116,8 +113,8 @@ def test_rows_data360_does_not_give_fail_the_widgets_and_not_the_job(client, exa
     reply = client.post(f"/reports/{report['id']}/generate")
     run_jobs()
     now = client.get(f"/reports/{report['id']}").json()
-    assert (now["status"], states(now)) == ("draft", {"kpi": "failed", "narrative": "planned", "chart": "failed",
-                                                      "table": "failed"})
+    assert (now["status"], set(states(now).values())) == ("draft", {"failed"})
+    assert widgets(now)["narrative"]["failure"]["reason"] == "No data was fetched, so there is nothing to write from."
     failed = widgets(now)["table"]
     assert list(failed["failure"]) == list(example("widget-failed")["failure"])
     assert (failed["failure"]["retryable"], failed["content"]) == (True, None)
@@ -167,16 +164,20 @@ def test_a_job_that_runs_again_builds_only_what_is_missing(client, generated, ru
     after = widgets(client.get(f"/reports/{generated['id']}").json())
     assert after["table"] == before["table"]
     assert after["chart"]["source_line"] == "kept as it was"
-    assert client.get(f"/jobs/{job_id}").json()["progress"] == {"done": 3, "total": 3}
+    assert client.get(f"/jobs/{job_id}").json()["progress"] == {"done": 4, "total": 4}
     assert len(stored_claims()) == 5
 
 
 def test_two_economies_give_two_key_figures_and_two_lines():
     indicator = data360.indicator("WB_WDI", "WB_WDI_NY_GDP_PCAP_KD")
 
-    def claim(code, name, period):
-        return {"id": f"clm_{code}{period}", "value": "1", "period": period, "economy": {"code": code, "name": name}}
-    made = [claim("KEN", "Kenya", "2022"), claim("KEN", "Kenya", "2023"), claim("USA", "United States", "2023")]
+    def claim(code, name, period, value):
+        return {"id": f"clm_{code}{period}", "value": value, "period": period, "economy": {"code": code, "name": name}}
+    made = [claim("KEN", "Kenya", "2022", "1"), claim("KEN", "Kenya", "2023", "2"),
+            claim("USA", "United States", "2023", "3")]
     assert [item["label"] for item in builders.kpi(indicator, made)["items"]] == ["Kenya, 2023", "United States, 2023"]
     assert [(line["name"], len(line["points"])) for line in builders.chart(indicator, made)["series"]] == [
         ("Kenya", 2), ("United States", 1)]
+    # one sentence on how the value moved is true for one line only
+    assert builders.chart(indicator, made)["description"] == (
+        "Line chart of GDP per capita in Kenya, United States from 2022 to 2023.")

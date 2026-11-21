@@ -112,7 +112,7 @@
                 "type": "paragraph",
                 "children": [
                   {
-                    "text": "GDP per capita in Kenya was "
+                    "text": "GDP per capita (constant 2015 US$) in Kenya was "
                   },
                   {
                     "claim": "clm_2023",
@@ -120,7 +120,7 @@
                     "verified": true
                   },
                   {
-                    "text": " in 2023, in constant 2015 US dollars, up from "
+                    "text": " in 2023, up from "
                   },
                   {
                     "claim": "clm_2019",
@@ -227,7 +227,7 @@
                 ]
               }
             ],
-            "description": "Line chart of GDP per capita in Kenya from 2019 to 2023. The value falls in 2020 and rises in each later year."
+            "description": "Line chart of GDP per capita in Kenya from 2019 to 2023. The value is lowest in 2020 and rises in each later year."
           }
         },
         {
