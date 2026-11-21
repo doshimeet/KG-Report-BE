@@ -92,6 +92,19 @@ class Widget(Base):
     row_version: Mapped[int]
     schema_version: Mapped[int]
     plan: Mapped[dict | None] = mapped_column(JSON)
+    # The three below are filled by the generate job.
+    content: Mapped[dict | None] = mapped_column(JSON)
+    source_line: Mapped[str | None] = mapped_column(String(300))
+    failure: Mapped[dict | None] = mapped_column(JSON)
+
+
+class Claim(Base):
+    __tablename__ = "claims"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
+    # The claim as the API returns it. It does not change once it is stored.
+    data: Mapped[dict] = mapped_column(JSON)
 
 
 class Job(Base):
@@ -111,7 +124,14 @@ class Job(Base):
     correlation_id: Mapped[str] = mapped_column(String(40))
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
+    report: Mapped[Report] = relationship()
 
     @property
     def progress(self):
         return {"done": self.done, "total": self.total}
+
+    @property
+    def widgets(self):
+        """The state of each widget of the report, for the progress view."""
+        return [{"widget_id": widget.id, "state": widget.state, "stage": None}
+                for page in self.report.pages for widget in page.widgets]

@@ -10,6 +10,13 @@
               "LockDuration": "PT1M",
               "MaxDeliveryCount": 3
             }
+          },
+          {
+            "Name": "generate-jobs",
+            "Properties": {
+              "LockDuration": "PT5M",
+              "MaxDeliveryCount": 3
+            }
           }
         ]
       }

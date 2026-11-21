@@ -1,6 +1,7 @@
 """Claims: one value with what is needed to say where it came from."""
 import hashlib
 import json
+from decimal import ROUND_HALF_UP, Decimal
 
 from app import db
 
@@ -36,3 +37,13 @@ def from_row(row: dict, indicator: dict, link: str) -> dict:
         "methodology": indicator.get("methodology"),
         "license": ", ".join(licence["name"] for licence in licences) or None,
     }
+
+
+def display(value: str) -> str:
+    """The value as a report shows it: two decimals, rounded half up, with a comma between thousands."""
+    return f"{Decimal(value).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):,}"
+
+
+def ref(claim: dict) -> dict:
+    """A number in a widget. It names its claim, and verified stays false until the verifier has compared the two."""
+    return {"claim": claim["id"], "display": display(claim["value"]), "verified": False}

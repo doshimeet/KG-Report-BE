@@ -154,6 +154,51 @@ class Report(Model):
     claims: dict = {}
 
 
+class Named(Model):
+    id: str
+    name: str
+
+
+class Coded(Model):
+    code: str
+    name: str
+
+
+class ClaimSource(Named):
+    version: str | None
+    source_row_id: str
+
+
+class Verdict(Model):
+    status: str
+    policy: dict
+    verifier: dict
+    checked_at: Timestamp
+
+
+class Claim(Model):
+    """One value with what is needed to say where it came from."""
+    id: str
+    origin: str
+    kind: str
+    value: str
+    unit: Coded
+    multiplier: int
+    observation_status: str | None
+    indicator: Named
+    database: Named
+    economy: Coded
+    period: str
+    disaggregations: dict
+    source: ClaimSource
+    retrieved_at: Timestamp
+    fingerprint: str
+    evidence_url: str
+    methodology: str | None
+    license: str | None
+    verdict: Verdict | None = None
+
+
 class Sent(BaseModel):
     """A request that sends a whole object back. Only the fields named here are read."""
     model_config = ConfigDict(extra="ignore")

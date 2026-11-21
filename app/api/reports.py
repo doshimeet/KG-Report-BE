@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 from app import catalog, db, queue
 from app.auth import Caller
+from app.builders import BUILDERS
 from app.errors import Problem, invalid
 from app.schemas import CreateReport, Intake, JobAccepted, OutlineEdit, Report, ReportSummary
 
@@ -82,6 +83,16 @@ def start_plan_job(id: str, request: Request, user: Caller, session: db.Db) -> J
         raise Problem(409, "wrong-state", "The report cannot be planned now",
                       f"The report is in status {report.status}. Planning starts from intake or outline.")
     return start_job(session, request, report, "plan", 1, "planning")
+
+
+@router.post("/reports/{id}/generate", status_code=202)
+def start_generate_job(id: str, request: Request, user: Caller, session: db.Db) -> JobAccepted:
+    report = own_report(session, user, id)
+    if report.status != "outline":
+        raise Problem(409, "wrong-state", "The report cannot be generated now",
+                      f"The report is in status {report.status}. Generating starts from outline.")
+    total = sum(widget.type in BUILDERS for page in report.pages for widget in page.widgets)
+    return start_job(session, request, report, "generate", total, "generating")
 
 
 @router.put("/reports/{id}/outline")

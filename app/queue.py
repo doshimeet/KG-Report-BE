@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app import db
 from app.settings import settings
 
-NAMES = ("plan-jobs",)
+NAMES = ("plan-jobs", "generate-jobs")
 pending: deque[str] = deque()
 senders = {}
 lock = threading.Lock()

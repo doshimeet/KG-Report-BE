@@ -19,7 +19,7 @@ The tests in `tests/stack/` are the exception. They need the laptop stack (`dock
 - IDs, timestamps and correlation IDs differ on every run. `stable(payload)` replaces them, so compare `stable(reply.json())` with `stable(example(...))`. A time in another format than the contract's is not replaced, so it still fails the comparison.
 - `row_version` depends on how many writes came before. Set it in the expected payload.
 - A test that needs known times uses the `clock` fixture in `test_reports.py`.
-- One file per group of endpoints: `test_reports.py`, `test_outline.py`, `test_widgets.py`, `test_claims.py`, `test_lookup.py`.
+- One file per group of endpoints: `test_reports.py`, `test_outline.py`, `test_generate.py`, `test_widgets.py`, `test_claims.py`, `test_lookup.py`.
 - A test name says what must hold: `test_stale_edit_answers_409`.
 - `switch_author()` makes every later request come from another author.
 - A job waits until the test calls `run_jobs()`, which does what the worker does. Before the call the job is `queued`, after it the job is `succeeded` or `failed`.
@@ -44,7 +44,7 @@ Three pieces of work that need nothing that is not built yet. Each has its own f
 2. `tests/test_limits.py`: requests at the edges. A request text of 2,000 and of 2,001 characters, 50 and 51 economies, a year sent as text, a year far in the past or the future, an economy code in lower case, the same economy twice. Where a reply looks wrong, keep the test, mark it `xfail` and give the reason.
 3. `tests/test_together.py`: two requests at the same moment, from two threads. Two starts of the plan job on one report: one answers 202, the other 409, and one job exists. Two saves of the outline with the same `row_version`: one answers 200, the other 409.
 
-After that come the tables under "To cover", in the order of the build: generate and jobs, hand edits, claims, lookups.
+After that come the tables under "To cover", in the order of the build: the rest of generate, hand edits, lookups.
 
 ## Covered
 
@@ -55,8 +55,9 @@ After that come the tables under "To cover", in the order of the build: generate
 | `test_settings.py` | `APP_ENV` picks the settings file. A missing sign-in mode, an unknown one, a missing database address or a misspelled name in the file stops the start. So does a database whose tables were made by older code. |
 | `test_outline.py` | `POST` and `PUT /reports/{id}/outline` and `GET /jobs/{id}`: the outline against `report-outline.json`, the job from `queued` to `succeeded`, a second start while a job waits, a message delivered twice, a plan that fails, a job started while the queue is down and sent later, the correlation ID kept on the job, the saved order, a removed widget, each 422 case, a stale `row_version`, two writers on one report. |
 | `test_data360.py` | The connector: an indicator from a saved reply, an indicator Data360 does not have, a call with no saved reply. The rows of Kenya for 2019 to 2023, oldest first, and the three replies that are refused: an error, no rows, a reply that is cut off. |
-| `test_claims.py` | A row becomes a claim: the 2023 row against `claim.json`, the value kept as the text Data360 sent, a fingerprint that follows the row and not the time of the fetch, extra columns kept, no licence at the source. |
-| `stack/test_queue.py` | A job goes from the API through the Floci AZ queue to the worker. A job whose message could not be sent is sent by the worker. |
+| `test_claims.py` | A row becomes a claim: the 2023 row against `claim.json`, the value kept as the text Data360 sent, a fingerprint that follows the row and not the time of the fetch, extra columns kept, no licence at the source. How a value is shown: two decimals, a half rounded up. `GET /claims/{id}` against `claim.json`, and 404 for an unknown claim and for another author's. |
+| `test_generate.py` | `POST /reports/{id}/generate`: 202 and the job in `queued`, 409 outside `outline`, the key figure, the chart and the table against `report-draft.json` with every number not yet verified, each number tied to the claim of its own year, one claim per row, the job's widget list, a message delivered twice, rows Data360 does not give, a failure that is not worth a retry, a crash in the job, a job that runs again, two economies. |
+| `stack/test_queue.py` | A job goes from the API through the Floci AZ queue to the worker. A job whose message could not be sent is sent by the worker. A generate job goes through its own queue. |
 | `test_reports.py` | `POST /reports`, `GET /reports` and `GET /reports/{id}`: the created report against `report-outline.json`, the default title, each 422 case with the field it names, the list and its order, 404 for an unknown report and for another author's. |
 
 ## To cover
@@ -71,16 +72,12 @@ Expected results come from `docs/frontend-handoff/api-endpoints.md` and the exam
 | An ID that does not exist | 404 |
 | An object that belongs to another user | 404, the same as an unknown ID |
 
-### POST /reports/{id}/generate and GET /jobs/{id}
+### POST /reports/{id}/generate, once the writer and the verifier are built
 
 | Case | Expected |
 |---|---|
-| POST after the outline | 202 with a `job_id`. The job ends `succeeded` and the report is `draft` |
 | The Kenya report | 14 of 14 verified: `kpi` 1, `narrative` 3, `chart` 5, `table` 5. Values as in `report-draft.json` |
-| POST before an outline exists | 409 |
-| POST while a job runs on the report | 409 |
-| Job reply at the end | The fields of `job-succeeded.json`, with `progress.done` equal to `progress.total` |
-| One widget fails | That widget is `failed` with a `failure` like `widget-failed.json`. The others are `draft`. The report count leaves the failed widget out |
+| One widget fails | The report count leaves the failed widget out |
 
 ### PATCH /widgets/{id}/draft
 
@@ -98,13 +95,6 @@ Expected results come from `docs/frontend-handoff/api-endpoints.md` and the exam
 | Chart with a type outside `allowed_chart_types` | 422 |
 | A new `title` and nothing else | Stored |
 | Report not in `draft` | 409 |
-
-### GET /claims/{id}
-
-| Case | Expected |
-|---|---|
-| The 2023 claim of the Kenya report | Like `claim.json`. `value` is the string `1811.216518` and `source.source_row_id` is `dbcc27e9` |
-| A claim of another user's report | 404 |
 
 ### GET /lookup/economies and GET /lookup/indicators
 

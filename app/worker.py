@@ -5,7 +5,7 @@ from contextlib import ExitStack
 
 from azure.servicebus import ServiceBusClient
 
-from app import db, plan, queue
+from app import db, generate, plan, queue
 from app.errors import Failure
 from app.settings import settings
 
@@ -13,6 +13,15 @@ log = logging.getLogger(__name__)
 FINISHED = ("succeeded", "failed", "cancelled")
 # Seconds between two looks for jobs whose message was never sent.
 SWEEP_EVERY = 15
+
+
+def run_plan(session, report: db.Report, job: db.Job) -> None:
+    plan.apply(report)
+    job.done = job.total
+
+
+# For each kind of job: what it does, and the status of the report once it is done. Each counts its own progress.
+JOBS = {"plan": (run_plan, "outline"), "generate": (generate.apply, "draft")}
 
 
 def run(job_id: str) -> None:
@@ -24,12 +33,13 @@ def run(job_id: str) -> None:
         report = session.get(db.Report, job.report_id)
         job.status, job.updated_at = "running", db.now()
         session.commit()
+        work, status_when_done = JOBS[job.kind]
         try:
-            plan.apply(report)
-            report.status = "outline"
-            job.status, job.done = "succeeded", job.total
+            work(session, report, job)
+            report.status = status_when_done
+            job.status = "succeeded"
         except Exception as error:
-            # Nothing of a failed attempt is kept, so the report still has the pages it had before.
+            # Nothing of the step that failed is kept. A plan leaves the pages the report had before.
             session.rollback()
             if isinstance(error, Failure):
                 job.error = {"code": error.code, "message": error.message}
@@ -37,6 +47,10 @@ def run(job_id: str) -> None:
                 log.exception("job %s failed", job_id)
                 job.error = {"code": "internal", "message": "The job failed. Its ID identifies it in the logs."}
             job.status = "failed"
+            for page in report.pages:
+                for widget in page.widgets:
+                    if widget.state == "generating":
+                        widget.state = "planned"
             report.status = "outline" if report.pages else "intake"
         report.updated_at = job.updated_at = db.now()
         session.commit()

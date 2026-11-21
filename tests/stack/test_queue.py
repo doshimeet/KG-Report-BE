@@ -38,3 +38,13 @@ def test_a_job_started_while_the_queue_was_away_is_sent_by_the_worker(client, in
     monkeypatch.setattr(worker, "SWEEP_EVERY", 0)
     worker.main(idle=3)
     assert client.get(f"/jobs/{job_id}").json()["status"] == "succeeded"
+
+
+def test_a_generate_job_goes_through_its_own_queue(client, intake_request):
+    report = client.post("/reports", json=intake_request).json()
+    client.post(f"/reports/{report['id']}/outline")
+    worker.main(idle=3)
+    job_id = client.post(f"/reports/{report['id']}/generate").json()["job_id"]
+    worker.main(idle=3)
+    assert client.get(f"/jobs/{job_id}").json()["status"] == "succeeded"
+    assert client.get(f"/reports/{report['id']}").json()["status"] == "draft"

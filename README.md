@@ -48,11 +48,13 @@ uv run pytest
 | `app/schemas.py` | The payload models. |
 | `app/catalog.py` | Loads `config/` at start. |
 | `app/db.py` | The database: the engine, a session per request and the tables. |
-| `app/queue.py` | Puts a job on the queue. |
+| `app/queue.py` | Puts a job on the queue of its kind, and sends the messages that could not be sent earlier. |
 | `app/worker.py` | Takes jobs off the queue and runs them. |
 | `app/plan.py` | The plan job: proposes the pages and widgets of a report. |
+| `app/generate.py` | The generate job: fetches the rows of each indicator, stores them as claims and fills the widgets. |
+| `app/builders.py` | The content of a key figure, a chart and a table, made by code from claims. |
 | `app/data360.py` | The only module that talks to Data360. For now it answers from `data360-replies/`. |
-| `app/claims.py` | Turns a Data360 row into a claim: the value with its indicator, economy, period, unit and source. |
+| `app/claims.py` | Turns a Data360 row into a claim: the value with its indicator, economy, period, unit and source. Also how a value is shown. |
 | `app/api/` | One module per group of endpoints. |
 | `config/` | Report types and persona presets. A file that fails validation stops the app at start. |
 | `data360-replies/` | Replies saved from the public Data360 endpoint, one file per call. |

@@ -83,3 +83,16 @@ def run_jobs():
         while queue.pending:
             worker.run(queue.pending.popleft())
     return run
+
+
+@pytest.fixture
+def report(client, intake_request):
+    return client.post("/reports", json=intake_request).json()
+
+
+@pytest.fixture
+def planned(client, report, run_jobs):
+    """The report after the plan job."""
+    client.post(f"/reports/{report['id']}/outline")
+    run_jobs()
+    return client.get(f"/reports/{report['id']}").json()
