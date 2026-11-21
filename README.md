@@ -62,7 +62,9 @@ uv run pytest
 | `app/assist.py` | The assist job: a change to one widget asked of the AI model, kept as a proposal. |
 | `app/verifier.py` | The check: every shown number against the claim it names. |
 | `app/versions.py` | The report as it was at one moment, kept with its claims. |
-| `app/data360.py` | The only module that talks to Data360. For now it answers from `data360-replies/`. |
+| `app/export.py` | The export job: one version as a PDF file. |
+| `app/files.py` | The file store, where exported files are kept. |
+| `app/data360.py` | The only module that talks to Data360: live, or from the saved replies in `data360-replies/`. |
 | `app/claims.py` | Turns a Data360 row into a claim: the value with its indicator, economy, period, unit and source. Also how a value is shown. |
 | `app/api/` | One module per group of endpoints. |
 | `config/` | Report types and persona presets. A file that fails validation stops the app at start. |
@@ -78,3 +80,5 @@ uv run pytest
 `DATABASE_URL` is an SQLAlchemy address. On a laptop it points at a SQLite file. In Azure it points at Azure SQL Database.
 
 `QUEUE_CONNECTION` is a Service Bus connection string. On a laptop it points at Floci AZ. In Azure it points at the Service Bus namespace.
+
+`FILES_CONNECTION` is a Blob Storage connection string, for the exported files. On a laptop it points at Floci AZ. In Azure it points at the storage account. `folder:<path>` keeps the files in a folder instead, which is what the tests do.

@@ -176,6 +176,22 @@ class Version(Base):
     snapshot: Mapped[dict] = mapped_column(JSON)
 
 
+class Export(Base):
+    """One version made into a file."""
+    __tablename__ = "exports"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
+    version_id: Mapped[str] = mapped_column(ForeignKey("versions.id"))
+    # queued, ready or failed
+    status: Mapped[str] = mapped_column(String(20))
+    # The name in the file store, and the name the download carries.
+    name: Mapped[str] = mapped_column(String(100))
+    file_name: Mapped[str] = mapped_column(String(250))
+    size: Mapped[int | None]
+    created_at: Mapped[datetime]
+
+
 class Job(Base):
     __tablename__ = "jobs"
 
@@ -195,6 +211,8 @@ class Job(Base):
     widget_id: Mapped[str | None] = mapped_column(String(40))
     # What the author asked the AI model for, if anything.
     instruction: Mapped[str | None] = mapped_column(String(1000))
+    # Set when the job makes a file.
+    export_id: Mapped[str | None] = mapped_column(String(40))
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     report: Mapped[Report] = relationship()

@@ -5,8 +5,10 @@ description = "Back end for Atlas Studio"
 requires-python = ">=3.13"
 dependencies = [
     "azure-servicebus>=7.15",
+    "azure-storage-blob>=12.20",
     "fastapi>=0.165",
     "pydantic-settings>=2.16",
+    "reportlab>=4.2",
     "sqlalchemy>=2.1",
     "uvicorn>=0.54",
 ]

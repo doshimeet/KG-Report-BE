@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     cors_origins: list[str]
     database_url: str
     queue_connection: str
+    # Where exported files go: a Blob Storage connection string, or folder:<path> for a folder on this machine.
+    files_connection: str
     # The three below may be empty. Without an address no model is called and the template writes.
     model_url: str
     # May be empty too. Without it Data360 answers from saved replies only.

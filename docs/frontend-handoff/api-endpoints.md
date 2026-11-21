@@ -29,7 +29,7 @@ The example files are in `examples/`. Back-end tests will check responses agains
 | Widget `type` | `kpi`, `narrative`, `chart`, `table` |
 | Widget `width` | `full`, `half`, `third` |
 | Job `status` | `queued`, `running`, `succeeded`, `failed`, `cancelled` |
-| Job `kind` | `plan`, `generate`, `assist` |
+| Job `kind` | `plan`, `generate`, `assist`, `export` |
 | Proposal `status` | `pending`, `accepted`, `rejected` |
 
 A job that failed carries `error` with a `code` and a `message`, and the report goes back to the status it had before. Otherwise `error` is null.
@@ -77,12 +77,16 @@ The two lookups pass what was typed to Data360, in lower case, and return its te
 | `PATCH` | `/widgets/{id}/draft` | Save a hand edit: text, title, chart type, insight, hide or show | `patch-draft-request.json` | `patch-draft-reply.json`. A stale `row_version` returns `409`: `problem-409.json` |
 | `GET` | `/claims/{id}` | Everything the evidence panel shows for one number | - | `claim.json` |
 
+`POST /reports/{id}/finalise` closes a draft. Every `draft` widget becomes `finalised`, a hidden one stays hidden, the report's status becomes `finalised`, and a new version with the event `finalised` is stored and returned. After that every edit, regenerate, assist, add and delete answers `409`. It answers `409` itself unless the report is a `draft` with no job running on a widget and no proposal waiting for an answer.
+
+A version is a copy of the report and its claims at one moment and never changes. `POST /versions/{vid}/exports` starts a job of kind `export` that makes a PDF of that version, and answers `202` with `job_id` and `export_id`. The report keeps its status while the job runs. Once the job has `succeeded`, `GET /exports/{id}/download` returns the file as `application/pdf` with a file name made of the report's title and the version number. Before that, and after a failed job, it answers `409`. The PDF holds every widget on show, the count of verified numbers, a star on each number that did not pass, and a table of the evidence behind each number.
+
 ## 2. Next
 
 | Method | Path | Purpose | Request | Response |
 |---|---|---|---|---|
 | `POST` | `/widgets/{id}/regenerate` | Build one widget again. Built | - | `202` and `job-accepted.json` |
-| `POST` | `/reports/{id}/finalise` | Create a version that never changes | - | One version, shaped like an item of `versions.json` |
+| `POST` | `/reports/{id}/finalise` | Create a version that never changes. Built | - | One version, shaped like an item of `versions.json` |
 | `GET` | `/reports/{id}/versions` | The list of versions. Built | - | `versions.json` |
 
 ## 3. Rest of Phase 1
@@ -92,7 +96,7 @@ Two endpoints with settled behaviour:
 | Method | Path | Purpose | Request | Response |
 |---|---|---|---|---|
 | `GET` | `/jobs/{id}/events` | The same progress as a stream of events | - | A stream of events with the same fields as `job-running.json`. No example file yet |
-| `POST` | `/versions/{vid}/exports` | Ask for a PDF of a version | - | `202` and a job ID. No example file yet |
+| `POST` | `/versions/{vid}/exports` | Ask for a PDF of a version. Built | - | `202` and `export-accepted.json` |
 
 The remaining paths come from section 11 of the product spec. Only the paths are fixed. The purposes follow the spec's
 wording, and no request or response is designed yet. `{kind}` is `reports` in Phase 1.
@@ -120,7 +124,7 @@ wording, and no request or response is designed yet. `{kind}` is `reports` in Ph
 | Claims and checks | `GET` | `/versions/{vid}/claims/summary` | A summary of the claims of one version |
 | Claims and checks | `POST` | `/versions/{vid}/grace` | Run the GRACE checks on a version |
 | Claims and checks | `GET` | `/grace-runs/{id}` | The result of one GRACE run |
-| Exports | `GET` | `/exports/{id}/download` | Download an exported file |
+| Exports | `GET` | `/exports/{id}/download` | Download an exported file. Built |
 
 The spec also mentions operations endpoints for the product owner (a kill switch and usage) without giving paths.
 

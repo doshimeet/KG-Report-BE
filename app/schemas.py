@@ -323,6 +323,10 @@ class JobAccepted(Model):
     job_id: str
 
 
+class ExportAccepted(JobAccepted):
+    export_id: str
+
+
 class Progress(Model):
     done: int
     total: int
@@ -341,10 +345,11 @@ class JobError(Model):
 
 class Job(Model):
     id: str
-    kind: Literal["plan", "generate", "assist"]
+    kind: Literal["plan", "generate", "assist", "export"]
     status: Literal["queued", "running", "succeeded", "failed", "cancelled"]
     report_id: str
     widget_id: str | None = None
+    export_id: str | None = None
     progress: Progress
     widgets: list[JobWidget] = []
     error: JobError | None = None

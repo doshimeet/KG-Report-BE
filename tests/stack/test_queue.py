@@ -8,6 +8,9 @@ from app.settings import settings
 
 FLOCI_QUEUE = ("Endpoint=sb://localhost:5673;SharedAccessKeyName=RootManageSharedAccessKey;"
                "SharedAccessKey=devkey;UseDevelopmentEmulator=true;")
+# The development account that storage emulators share. Its key is public.
+FLOCI_FILES = ("DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50u"
+               "SRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://localhost:4577/devstoreaccount1;")
 
 
 @pytest.fixture(autouse=True)
@@ -65,3 +68,18 @@ def test_work_on_one_widget_goes_through_the_queue(client, intake_request, answe
     worker.main(idle=3)
     assert client.get(f"/jobs/{asked}").json()["status"] == "succeeded"
     assert client.get(f"/widgets/{text['id']}/draft").json()["proposal"]["status"] == "pending"
+
+
+def test_an_export_goes_through_its_queue_and_the_file_store(client, intake_request, monkeypatch):
+    monkeypatch.setattr(settings, "files_connection", FLOCI_FILES)
+    report = client.post("/reports", json=intake_request).json()
+    client.post(f"/reports/{report['id']}/outline")
+    worker.main(idle=3)
+    client.post(f"/reports/{report['id']}/generate")
+    worker.main(idle=3)
+    version = client.get(f"/reports/{report['id']}").json()["current_version"]["id"]
+    made = client.post(f"/versions/{version}/exports").json()
+    worker.main(idle=3)
+    assert client.get(f"/jobs/{made['job_id']}").json()["status"] == "succeeded"
+    file = client.get(f"/exports/{made['export_id']}/download")
+    assert file.status_code == 200 and file.content.startswith(b"%PDF-")

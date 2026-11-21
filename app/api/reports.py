@@ -1,13 +1,16 @@
 """Reports: create one from an intake, list the caller's own, read one, and plan and edit its outline."""
 import logging
 
-from fastapi import APIRouter, Request
+from urllib.parse import quote
+
+from fastapi import APIRouter, Request, Response
 from sqlalchemy import select
 
-from app import catalog, db, queue
+from app import catalog, db, files, queue, versions
 from app.auth import Caller
 from app.errors import Problem, invalid
-from app.schemas import CreateReport, Intake, JobAccepted, OutlineEdit, Report, ReportSummary, Version
+from app.schemas import (CreateReport, ExportAccepted, Intake, JobAccepted, OutlineEdit, Report, ReportSummary,
+                         Version)
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -31,7 +34,7 @@ def own_report(session, user, id: str) -> db.Report:
 
 
 def start_job(session, request: Request, report: db.Report, kind: str, total: int, status: str,
-              widget: db.Widget | None = None, instruction: str | None = None) -> dict:
+              widget: db.Widget | None = None, instruction: str | None = None, export: db.Export | None = None) -> dict:
     """Stores a job for the report, moves the report to status and puts the job's message on the queue.
 
     With a widget the job works on that widget alone.
@@ -39,7 +42,8 @@ def start_job(session, request: Request, report: db.Report, kind: str, total: in
     now = db.now()
     job = db.Job(id=db.new_id("job"), report_id=report.id, owner_id=report.owner_id, kind=kind, status="queued",
                  done=0, total=total, sent=False, correlation_id=request.state.correlation_id,
-                 widget_id=widget and widget.id, instruction=instruction, created_at=now, updated_at=now)
+                 widget_id=widget and widget.id, instruction=instruction, export_id=export and export.id,
+                 created_at=now, updated_at=now)
     session.add(job)
     report.status, report.updated_at = status, now
     # Stored before the message is sent, so the worker always finds the job it is told about.
@@ -82,6 +86,51 @@ def read_report(id: str, user: Caller, session: db.Db) -> Report:
 @router.get("/reports/{id}/versions")
 def list_versions(id: str, user: Caller, session: db.Db) -> list[Version]:
     return own_report(session, user, id).versions
+
+
+@router.post("/reports/{id}/finalise")
+def finalise(id: str, user: Caller, session: db.Db) -> Version:
+    """Closes the report: a version that never changes, and no more edits."""
+    report = own_report(session, user, id)
+    widgets = [widget for page in report.pages for widget in page.widgets]
+    if report.status != "draft" or any(widget.state == "generating" or widget.proposal for widget in widgets):
+        raise Problem(409, "wrong-state", "The report cannot be finalised now",
+                      f"The report is in status {report.status}. A draft is finalised when no job runs on a widget "
+                      "and no proposal waits for an answer.")
+    for widget in widgets:
+        if widget.state == "draft":
+            widget.state = "finalised"
+    report.status, report.updated_at = "finalised", db.now()
+    version = versions.create(report, "finalised")
+    session.commit()
+    return version
+
+
+@router.post("/versions/{id}/exports", status_code=202)
+def start_export(id: str, request: Request, user: Caller, session: db.Db) -> ExportAccepted:
+    """Starts the job that makes a PDF of one version."""
+    version = session.get(db.Version, id)
+    if version is None:
+        raise Problem(404, "not-found", "Version not found", "No version has this ID.")
+    report = own_report(session, user, version.report_id)
+    export = db.Export(id=db.new_id("exp"), report_id=report.id, version_id=version.id, status="queued",
+                       file_name=f"{report.title} v{version.number}.pdf", created_at=db.now())
+    export.name = f"{export.id}.pdf"
+    session.add(export)
+    return {"export_id": export.id, **start_job(session, request, report, "export", 1, report.status, export=export)}
+
+
+@router.get("/exports/{id}/download")
+def download(id: str, user: Caller, session: db.Db) -> Response:
+    export = session.get(db.Export, id)
+    if export is None:
+        raise Problem(404, "not-found", "Export not found", "No export has this ID.")
+    own_report(session, user, export.report_id)
+    if export.status != "ready":
+        raise Problem(409, "wrong-state", "The file is not there yet", f"The export is {export.status}.")
+    name = quote(export.file_name)
+    return Response(files.get(export.name), media_type="application/pdf",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
 
 @router.post("/reports/{id}/outline", status_code=202)

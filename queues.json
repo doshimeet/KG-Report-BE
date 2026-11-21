@@ -17,6 +17,13 @@
               "LockDuration": "PT5M",
               "MaxDeliveryCount": 3
             }
+          },
+          {
+            "Name": "export-jobs",
+            "Properties": {
+              "LockDuration": "PT5M",
+              "MaxDeliveryCount": 3
+            }
           }
         ]
       }
