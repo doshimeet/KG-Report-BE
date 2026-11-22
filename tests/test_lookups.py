@@ -1,4 +1,6 @@
 import json
+import logging
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -122,6 +124,14 @@ def test_a_live_call_shakes_hands_once_and_returns_the_reply_with_its_time(endpo
                                  "arguments": {"codelist_type": "REF_AREA", "query": "tanz", "limit": 10}}
     assert headers["MCP-Protocol-Version"] == "2025-06-18" and headers["User-Agent"] == "mcp-client/0.1"
     assert "Authorization" not in headers
+
+
+def test_each_live_call_is_one_line_in_the_log(endpoint, caplog):
+    endpoint.replies["data360_find_codelist_value"] = tool_reply({"result": []})
+    with caplog.at_level(logging.INFO, logger="app.data360"):
+        data360.fetch("data360_find_codelist_value", {"query": "tanz"})
+    [line] = [record.getMessage() for record in caplog.records if record.name == "app.data360"]
+    assert re.fullmatch(r"Data360 data360_find_codelist_value answered in \d+ ms", line)
 
 
 def test_rows_that_come_in_several_replies_are_all_fetched(endpoint):

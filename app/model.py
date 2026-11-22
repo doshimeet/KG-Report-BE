@@ -3,12 +3,14 @@
 It speaks the chat completions API, which the model service in Azure and a model server on a laptop both answer.
 """
 import json
+import logging
 import time
 import urllib.request
 
 from app.errors import Failure
 from app.settings import settings
 
+log = logging.getLogger(__name__)
 # Seconds to wait for one reply.
 PATIENCE = 120
 # One entry for each call since the list was last emptied: what the ledger needs to know.
@@ -41,6 +43,8 @@ def ask(system: str, user: str) -> dict:
         written = tokens.get("completion_tokens", 0)
         used.append({"model": settings.model_name, "tokens_in": tokens.get("total_tokens", written) - written,
                      "tokens_out": written, "seconds": round(time.monotonic() - started, 1)})
+        log.info("model %s answered in %.1f s: %d tokens in, %d out", settings.model_name, used[-1]["seconds"],
+                 used[-1]["tokens_in"], written)
         said = json.loads(answer["choices"][0]["message"]["content"])
         if not isinstance(said, dict):
             raise ValueError("the reply is not an object")

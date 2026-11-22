@@ -1,4 +1,6 @@
 import json
+import logging
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -77,6 +79,13 @@ def test_an_answer_that_cannot_be_used_is_a_failure_and_is_written_down_when_it_
     assert failure.value.code == "model-unavailable" and len(model.used) == paid
     if "usage" in reply:
         assert (model.used[0]["tokens_in"], model.used[0]["tokens_out"]) == (50, 40)
+
+
+def test_each_call_is_one_line_in_the_log(server, caplog):
+    with caplog.at_level(logging.INFO, logger="app.model"):
+        model.ask("the rules", "the request")
+    [line] = [record.getMessage() for record in caplog.records if record.name == "app.model"]
+    assert re.fullmatch(r"model writer-small answered in \d+\.\d s: 120 tokens in, 30 out", line)
 
 
 def test_a_model_that_is_not_there_is_a_failure(monkeypatch):

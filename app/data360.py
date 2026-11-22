@@ -29,6 +29,8 @@ lock = threading.Lock()
 # What the handshake gave, sent with every later call of this process.
 session = {}
 last_call = 0.0
+# Seconds the endpoint took to answer the last message, after the pause between calls.
+took = 0.0
 
 
 class Data360Error(Failure):
@@ -57,8 +59,9 @@ def save(tool: str, arguments: dict, reply: dict, saved_at: str) -> Path:
 
 def post(message: dict) -> tuple[dict | None, str]:
     """One JSON-RPC message to the endpoint: its answer, and the time on the endpoint's clock."""
-    global last_call
+    global last_call, took
     time.sleep(max(0.0, last_call + PAUSE - time.monotonic()))
+    started = time.monotonic()
     headers = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json",
                "User-Agent": "mcp-client/0.1", **session}
     request = urllib.request.Request(settings.data360_url, json.dumps(message).encode(), headers)
@@ -69,6 +72,7 @@ def post(message: dict) -> tuple[dict | None, str]:
                 session["Mcp-Session-Id"] = reply.headers["Mcp-Session-Id"]
     finally:
         last_call = time.monotonic()
+        took = last_call - started
     if "text/event-stream" in kind:
         # The answer arrives as one event of a stream.
         body = next((line[5:] for line in reversed(body.splitlines()) if line.startswith("data:") and line[5:].strip()), "")
@@ -88,6 +92,7 @@ def live(tool: str, arguments: dict) -> dict:
                 post({"jsonrpc": "2.0", "method": "notifications/initialized"})
             answer, at = post({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
                                "params": {"name": tool, "arguments": arguments}})
+            log.info("Data360 %s answered in %d ms", tool, took * 1000)
             result = answer["result"]
             if result.get("isError"):
                 raise ValueError("the endpoint reports an error")
