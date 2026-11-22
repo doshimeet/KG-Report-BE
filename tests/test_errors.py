@@ -1,3 +1,6 @@
+import logging
+import re
+
 import pytest
 
 from app.auth import current_user
@@ -45,6 +48,15 @@ def test_a_crash_is_logged_under_its_correlation_id(client, crashing, caplog):
     reply = client.get("/me")
     assert "hunter2" in caplog.text
     assert reply.json()["correlation_id"] in caplog.text
+
+
+def test_every_request_is_one_line_in_the_log_with_its_status_and_correlation_id(client, caplog):
+    with caplog.at_level(logging.INFO, logger="app.requests"):
+        found, missing = client.get("/me", params={"q": "kenya"}), client.get("/nope")
+    lines = [record.getMessage() for record in caplog.records if record.name == "app.requests"]
+    assert len(lines) == 2
+    assert re.fullmatch(rf"GET {API}/me\?q=kenya 200 in \d+ ms, request {found.headers['x-correlation-id']}", lines[0])
+    assert re.fullmatch(rf"GET {API}/nope 404 in \d+ ms, request {missing.headers['x-correlation-id']}", lines[1])
 
 
 def test_every_operation_in_the_api_needs_a_caller(client, monkeypatch):

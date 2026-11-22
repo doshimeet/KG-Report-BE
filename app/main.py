@@ -1,6 +1,7 @@
 """The FastAPI app: routes, CORS, a correlation ID on every request, and errors as problem details."""
 import logging
 import secrets
+import time
 from http import HTTPStatus
 
 from fastapi import Depends, FastAPI, Request
@@ -19,7 +20,11 @@ from app.settings import settings
 
 API = "/api/v1"
 PROBLEM_TYPES = "https://atlas.example/problems/"
+# The same format as the worker's log, so that one correlation ID can be followed from a request to its job.
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+logging.getLogger("azure").setLevel(logging.WARNING)
 log = logging.getLogger(__name__)
+calls = logging.getLogger("app.requests")
 
 app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
               redoc_url=None)
@@ -74,6 +79,7 @@ async def on_http_error(request: Request, exc: HTTPException):
 @app.middleware("http")
 async def correlation_id(request: Request, call_next):
     request.state.correlation_id = secrets.token_hex(6)
+    started = time.perf_counter()
     try:
         response = await call_next(request)
     except Exception:
@@ -82,6 +88,9 @@ async def correlation_id(request: Request, call_next):
         response = problem(request, 500, "Internal Server Error",
                            "The request failed. The correlation ID identifies it in the logs.")
     response.headers["X-Correlation-ID"] = request.state.correlation_id
+    path = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+    calls.info("%s %s %s in %d ms, request %s", request.method, path, response.status_code,
+               (time.perf_counter() - started) * 1000, request.state.correlation_id)
     return response
 
 

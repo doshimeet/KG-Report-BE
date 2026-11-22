@@ -10,11 +10,11 @@ Needs [uv](https://docs.astral.sh/uv/) and Docker. uv installs Python 3.13 if it
 uv sync
 cp .env.example .env.local
 docker compose up -d
-uv run uvicorn app.main:app --reload --port 8000
+uv run uvicorn app.main:app --reload --port 8000 --no-access-log
 uv run python -m app.worker
 ```
 
-The last two lines each need a terminal of their own. The first is the API. The second is the worker, which runs the jobs the API puts on the queue. With queue names after it, as in `uv run python -m app.worker export-jobs`, a worker takes the jobs of those queues only. A job started while no worker runs waits in the queue. A job started while the queue is down waits in the database, and the worker sends its message once the queue is back.
+The last two lines each need a terminal of their own. The first is the API. The second is the worker, which runs the jobs the API puts on the queue. The API writes one line per request: method, path, status, time and the correlation ID, which the worker's line for the job of that request carries too. With queue names after it, as in `uv run python -m app.worker export-jobs`, a worker takes the jobs of those queues only. A job started while no worker runs waits in the queue. A job started while the queue is down waits in the database, and the worker sends its message once the queue is back.
 
 The API is at `http://localhost:8000/api/v1`. The interactive docs at `http://localhost:8000/api/v1/docs` list the endpoints built so far.
 
