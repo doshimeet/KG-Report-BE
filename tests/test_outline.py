@@ -1,5 +1,6 @@
 import contextlib
 import copy
+import logging
 
 import pytest
 from azure.servicebus.exceptions import ServiceBusConnectionError
@@ -170,6 +171,15 @@ def test_the_job_carries_the_correlation_id_of_its_request(client, report):
     reply = client.post(f"/reports/{report['id']}/outline")
     with db.open_session() as session:
         assert session.get(db.Job, reply.json()["job_id"]).correlation_id == reply.headers["x-correlation-id"]
+
+
+def test_the_worker_logs_when_it_takes_a_job_and_when_the_job_ends(client, report, run_jobs, caplog):
+    reply = client.post(f"/reports/{report['id']}/outline")
+    job, request = reply.json()["job_id"], reply.headers["x-correlation-id"]
+    with caplog.at_level(logging.INFO, logger="app.worker"):
+        run_jobs()
+    assert [record.getMessage() for record in caplog.records if record.name == "app.worker"] == [
+        f"job {job} (plan) taken off plan-jobs, request {request}", f"job {job} succeeded, request {request}"]
 
 
 def test_another_author_gets_404_for_the_outline_and_the_job(client, planned, switch_author):

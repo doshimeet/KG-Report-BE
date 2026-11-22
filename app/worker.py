@@ -43,6 +43,7 @@ def run(job_id: str) -> None:
         report = session.get(db.Report, job.report_id)
         job.status, job.updated_at = "running", db.now()
         session.commit()
+        log.info("job %s (%s) taken off %s, request %s", job_id, job.kind, queue.QUEUES[job.kind], job.correlation_id)
         work, status_when_done, event = JOBS[job.kind]
         # A job that was waiting when AI work was stopped runs without the model.
         model.stopped = usage.stopped(session)
