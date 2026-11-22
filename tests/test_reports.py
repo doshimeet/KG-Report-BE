@@ -56,8 +56,13 @@ def change(path, value):
     (change("intake.colour", "red"), "intake.colour"),
     (change("colour", "red"), "colour"),
     (change("title", "x" * 201), "title"),
+    (change("intake.economies", ["KEN", "KEN"]), "intake.economies"),
+    (change("intake.indicators", [{"database": "WB_WDI", "id": "WB_WDI_NY_GDP_PCAP_KD"},
+                                  {"source": "data360", "database": "WB_WDI", "id": "WB_WDI_NY_GDP_PCAP_KD"}]),
+     "intake.indicators"),
 ], ids=["no request", "blank request", "unknown type", "unknown persona", "unknown persona version",
-        "extra field in the intake", "extra field", "title too long"])
+        "extra field in the intake", "extra field", "title too long", "the same economy twice",
+        "the same indicator twice"])
 def test_one_bad_field_answers_422_and_names_it(client, intake_request, apply, field):
     apply(intake_request)
     reply = client.post("/reports", json=intake_request)

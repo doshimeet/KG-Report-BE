@@ -98,7 +98,18 @@ class Intake(Model):
     def at_least_one_economy(cls, economies):
         if not economies:
             raise PydanticCustomError("no_economy", "Pick at least one economy.")
+        if len(set(economies)) < len(economies):
+            raise PydanticCustomError("economy_twice", "Name each economy once.")
         return economies
+
+    @field_validator("indicators")
+    @classmethod
+    def each_indicator_once(cls, indicators):
+        # The plan makes a key figure, a chart and a table for each indicator, so one named twice would show twice.
+        named = [(one.source, one.database, one.id) for one in indicators]
+        if len(set(named)) < len(named):
+            raise PydanticCustomError("indicator_twice", "Name each indicator once.")
+        return indicators
 
 
 class CreateReport(Model):
