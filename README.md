@@ -2,6 +2,32 @@
 
 FastAPI service behind Atlas Studio. It builds reports from World Bank Data360 data and keeps the evidence for every number in them.
 
+## Architecture
+
+![Atlas Studio on Azure: the browser and Entra ID, a Container Apps environment with the web app, the API and the two workers, Service Bus, Azure SQL Database, Blob Storage, Key Vault, Application Insights and Container Registry, with Data360 and the LLM gateway outside](docs/architecture/azure.png)
+
+Solid parts are Phase 1 and dashed parts come later. The line under each part is what stands in for it on a laptop, and the blue path is one press of Generate. Sign-in through Entra ID, Key Vault, Application Insights, the virtual network and the short-lived download link are not built yet: `deploy/azure.sh` keeps keys as Container Apps secrets, both apps write their log lines to the console, and the API passes a PDF through itself. The export worker is the same program started for the export queue alone, as `python -m app.worker export-jobs`. The script starts one worker for all three queues.
+
+![One press of Generate, step by step across the browser, the API, Service Bus, the pipeline worker, Data360, the LLM gateway and Azure SQL](docs/architecture/generate.svg)
+
+The API saves the job and puts its message on the queue before it answers. Progress is asked for in short calls, or followed on `GET /jobs/{id}/events`.
+
+![How a number gets its mark: the row from Data360 is stored as a claim, the sentence names the claim, and code compares the two](docs/architecture/number-check.svg)
+
+The check in `app/verifier.py` is plain arithmetic. It runs after the writer, and the writer cannot switch it off.
+
+![The same code on a laptop and in Azure, with one variable that picks the settings file](docs/architecture/laptop-and-azure.svg)
+
+`APP_ENV` picks the settings file, and `app/settings.py` is the only module that reads the environment.
+
+### Later
+
+Not built yet: staged copies of a bulk source beside the live one, and a shared map of the codes each source uses.
+
+![Two ways to read a source: live from Data360, or staged copies of a bulk source that a nightly job loads](docs/architecture/sources.svg)
+
+![The shared map: each source's code for Kenya points at one identity, which belongs to groups](docs/architecture/shared-map.svg)
+
 ## Run
 
 Needs [uv](https://docs.astral.sh/uv/) and Docker. uv installs Python 3.13 if it is missing.
@@ -96,6 +122,7 @@ docker compose --profile test run --rm tests
 | `deploy/azure.sh`, `.env.azure.example` | The two apps on Azure Container Apps, and the settings they take. Not run yet. |
 | `tests/` | Tests. They compare replies with the example payloads. |
 | `docs/frontend-handoff/` | The API contract: endpoint list, example payloads and screens. |
+| `docs/architecture/` | The pictures under Architecture. |
 
 ## Azure
 
@@ -117,10 +144,11 @@ for queue in plan-jobs generate-jobs export-jobs; do
 done
 ```
 
-Two things are not built, and they shape what the script does:
+Three things are not built, and they shape what the script does:
 
 - Sign-in. `AUTH_MODE=entra` answers 401 to everything, and `AUTH_MODE=dev` answers anyone as one user with every role. So the API gets an address inside the Container Apps environment only, and the script refuses `INGRESS=external` with `dev`.
 - Managed identities. The database, the queue and the file store are reached with the connection strings of the settings file.
+- The virtual network. The script makes the Container Apps environment without one, and an environment cannot join a network later, so the subnet goes into the script before its first run.
 
 ## Report types
 
