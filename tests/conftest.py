@@ -49,7 +49,7 @@ def example():
     return load
 
 
-VARIES = re.compile(r"(rep|pg|wid|job|clm|ver)_\w+|\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
+VARIES = re.compile(r"(rep|pg|wid|job|clm|ver|prp)_\w+|\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 
 
 @pytest.fixture

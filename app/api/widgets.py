@@ -1,6 +1,7 @@
 """Widgets: read one, and save what the author changed by hand. Every save runs the check again."""
 from fastapi import APIRouter, Request, Response
 from pydantic import ValidationError
+from sqlalchemy import select
 
 from app import db, plan, verifier
 from app.api.reports import needs_model, own_report, start_job
@@ -108,6 +109,14 @@ def assist(id: str, body: Assist, request: Request, user: Caller, session: db.Db
 def list_proposals(id: str, user: Caller, session: db.Db) -> list[Proposal]:
     """Every proposal made for the widget, newest first, whatever became of it."""
     return own_widget(session, user, id)[0].proposals[::-1]
+
+
+@router.get("/reports/{id}/proposals")
+def list_report_proposals(id: str, user: Caller, session: db.Db) -> list[Proposal]:
+    """Every proposal made in the report, newest first. A widget removed for good takes its own with it."""
+    report = own_report(session, user, id)
+    return session.scalars(select(db.Proposal).where(db.Proposal.report_id == report.id)
+                           .order_by(db.Proposal.created_at.desc(), db.Proposal.id.desc())).all()
 
 
 def own_proposal(session, user, id: str) -> tuple[db.Proposal, db.Widget, db.Report]:

@@ -1,7 +1,7 @@
 """Work on one widget of a draft: build it again, ask the AI model for a change, add one, remove one."""
 import pytest
 
-from app import data360, generate, queue, worker, writer
+from app import data360, db, generate, queue, worker, writer
 from app.errors import Failure
 
 
@@ -174,6 +174,47 @@ def test_a_proposal_is_answered_once_and_only_while_the_widget_is_as_it_was(clie
     switch_author()
     assert client.post(f"/proposals/{first}/accept").status_code == 404
     assert client.get(f"/widgets/{widget('narrative')['id']}/proposals").status_code == 404
+
+
+def test_the_report_lists_every_request_made_in_it_newest_first(client, draft, widget, ask, answers, example, stable,
+                                                                 monkeypatch):
+    # Later requests get smaller IDs, so an order by ID fails as well.
+    real, made = db.new_id, iter("987")
+    monkeypatch.setattr(db, "new_id", lambda prefix: f"prp_{next(made)}" if prefix == "prp" else real(prefix))
+    plainly = {"text": "The latest value is [C1]."}
+    answers(plainly, SHORTER, plainly)
+    ask(widget("kpi"), "Say it plainly.")
+    ask(widget("narrative"), "Make it shorter.")
+    client.post(f"/proposals/{by_type(client, draft)['narrative']['proposal']['id']}/reject")
+    reply = client.get(f"/reports/{draft['id']}/proposals")
+    assert reply.status_code == 200 and stable(reply.json()) == stable(example("proposals"))
+    # The newest is neither first on the page, nor waiting first, nor the one answered last.
+    client.post(f"/proposals/{by_type(client, draft)['kpi']['proposal']['id']}/reject")
+    ask(widget("kpi"), "Say it again.")
+    history = client.get(f"/reports/{draft['id']}/proposals").json()
+    assert [old["instruction"] for old in history] == ["Say it again.", "Make it shorter.", "Say it plainly."]
+
+
+def test_a_report_lists_only_its_own_requests_and_only_for_its_author(client, draft, widget, ask, answers,
+                                                                       intake_request, switch_author):
+    answers(SHORTER)
+    ask(widget("narrative"), "Make it shorter.")
+    second = client.post("/reports", json=intake_request).json()
+    assert client.get(f"/reports/{second['id']}/proposals").json() == []
+    assert len(client.get(f"/reports/{draft['id']}/proposals").json()) == 1
+    assert client.get("/reports/rep_000000/proposals").status_code == 404
+    switch_author()
+    assert client.get(f"/reports/{draft['id']}/proposals").status_code == 404
+
+
+def test_a_hidden_widget_keeps_its_requests_and_a_removed_one_takes_them_along(client, draft, widget, ask, answers,
+                                                                                edit):
+    answers({"text": "The latest value is [C1]."}, SHORTER)
+    ask(widget("kpi"), "Say it plainly.")
+    ask(widget("narrative"), "Make it shorter.")
+    assert client.delete(f"/pages/{draft['pages'][0]['id']}/widgets/{widget('kpi')['id']}").status_code == 204
+    assert edit(widget("narrative"), state="hidden").status_code == 200
+    assert [old["instruction"] for old in client.get(f"/reports/{draft['id']}/proposals").json()] == ["Make it shorter."]
 
 
 def test_a_request_on_a_chart_proposes_an_insight_and_a_kind_of_chart(client, draft, widget, ask, answers):

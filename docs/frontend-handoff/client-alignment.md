@@ -4,7 +4,7 @@ The API client of the front end is `frontend/src/atlas/services/` in `Report-FE`
 
 The API is the fixed side. Its paths, fields and status values stay as `api-endpoints.md` and `examples/` give them, and the client changes to match. Where the client has something the API does not have, "Not in the API" says what the client does in its place.
 
-The client has 46 calls. 24 are paths the API has, 22 are not. The API has 38 calls, and 14 of them are not in the client yet.
+The client has 46 calls. 24 are paths the API has, 22 are not. The API has 39 calls, and 15 of them are not in the client yet.
 
 `api-endpoints.md` and `examples/` stay the reference. Where this note and they disagree, they win.
 
@@ -17,9 +17,10 @@ In this order. Each line has a section below.
 3. The order of calls: the plan job comes before generate.
 4. Widgets: types, states and content.
 5. The editor: the pages of the report in place of free positions and sizes, and the drawer, the header and the Reports screen read from the API.
-6. Calls to add: 14 that the client lacks.
+6. Calls to add: 15 that the client lacks.
 7. Not in the API: what the client leaves out, and what it does in its place.
 8. The look: chart colors and the logo.
+9. Editor changes: the AI box in the Properties panel, pickers in the request form, tooltips, pages that fold in the outline with the history of AI requests under them, and room around Delete page.
 
 ## Running the two together
 
@@ -132,7 +133,7 @@ Pages and the layout:
 | Selecting a page | A zero-based index in the view store. The preset last applied to a page is kept by index in `pageLayoutIds`, and wiped when pages move or turn | The page `id`, kept as view state and never sent. The active preset, if shown, is read from the page's `columns` and widths |
 | Adding a page | Add New Page in the Outline tab and Blank page in the templates raise `minPages`, and blank frames are drawn after the last page | `POST /reports/{id}/pages` with `{}` or `{"title": "..."}`. The returned page joins the frames, or the report is loaded again, and it is selected by its `id`. `minPages` goes. The control shows only while the report is in `outline` or `draft` |
 | Moving pages | The grip and the arrows on an outline card pin every widget of every page where it is drawn, with the page's new index. No call is made | In `outline`, `PUT /reports/{id}/outline` with the current `row_version` and every page in the new order, each with all its widget ids in order. A page left out keeps its old position, so every page is sent. The client draws the report the call returns, and loads it again on 409. In a `draft` no call reorders pages, so the grip and the arrows are hidden. Nothing is pinned |
-| Deleting a page | Delete page on the frame and the trash on the outline card delete every widget of the page at once, with Undo. A blank last page goes by lowering `minPages` | No call deletes one page, so both controls go. To empty a page of a draft, the client asks first and sends `DELETE /pages/{id}/widgets/{wid}` for each widget, with no Undo. It answers 409 while that widget is `generating`. A widget that may come back is hidden instead, with `PATCH /widgets/{id}/draft` and `state: "hidden"`, which works on a widget in state `draft` or `hidden`. In an outline the widgets are left out of `PUT /reports/{id}/outline`, which must name at least one widget. The emptied page stays and is left out of the PDF |
+| Deleting a page | Delete page on the frame and the trash on the outline card delete every widget of the page at once, with Undo. A blank last page goes by lowering `minPages` | No call deletes one page. Both controls stay and empty the page, as on the branch `backend-connection`: in a draft each filled widget is hidden with `PATCH /widgets/{id}/draft` and `state: "hidden"`, so Undo shows it again with `state: "draft"`, and a `failed` widget, which cannot be hidden, is removed for good with `DELETE /pages/{id}/widgets/{wid}`. Both answer 409 while the widget is `generating`. A hidden widget keeps its AI requests in `GET /reports/{id}/proposals`, and a removed one takes them along. In an outline the widgets are left out of `PUT /reports/{id}/outline`, which must name at least one widget. The emptied page stays and is left out of the PDF |
 | Moving a widget | A drop pins the widget at the nearest free spot on an 8-unit grid. With no room, it goes before or after the nearest widget in the draft array, depending on which side of it the drop lands on, and page-start flags are handed on. The outline's arrows swap neighbours and unpin | The drop gives a page and an index among its widgets, before or after the nearest one as `reorderTarget` works it out. It is saved with `PATCH /pages/{id}/layout` on that page, with all its widget ids in the new order. The report is then loaded again, so the page the widget left is current. An outline arrow inside a page is a layout save of that page, and past its first or last widget a layout save of the page before or after. No pin and no page-start flag |
 | Width and height | Besides `third`, `half` and `full`, any width from 304 to 960 and any height from 240 to 784, set by dragging the right edge, the bottom edge or the corner, or in the Width and Height fields. A row is as tall as its tallest widget, so fewer rows fit on a page | The three widths of the Size control only. The right-edge handle may stay if it snaps to `third`, `half` or `full`. A new width, from the Size control or the handle, saves with `PATCH /pages/{id}/layout` on the widget's page, every widget in order and the new width on this one. The bottom and corner handles, the Width and Height fields and the custom numbers go. All widgets have one height on screen |
 | Free places | A dropped widget is pinned at `placement`, x across the page and y down the pages. Once one is pinned, the whole report switches to a free layout. A page move, a page layout on a selected page and a template on a selected empty page pin widgets too. The Properties pane has Return to automatic placement | `placement`, the free layout (`computeFreeLayout`, the `place` result of `dropPlan`, `pinnedSizeFits`) and the button go. A drop is saved as under "Moving a widget". `placement` is never sent: the layout, add-page and outline calls drop a field they do not know with no error, and `POST /widgets` and `PATCH /widgets/{id}/draft` answer 422 when it is sent |
@@ -149,7 +150,7 @@ The structure and its widgets:
 | Changes before Generate | The title, description, size, width and height of a proposed widget can be changed, and it can be moved, resized or deleted | In an outline: the order, the page and one of the three widths of a widget, the title and the columns of a page (`PATCH /pages/{id}/layout`), removal through `PUT /reports/{id}/outline`, and empty pages. The widget title stays read-only until the report is a draft: `PATCH /widgets/{id}/draft` answers 409 in an outline, and the outline save ignores a title. The description field goes |
 | Adding a widget | Add in the dock or the palette puts a proposed widget at the end of the whole report, in any state, to wait for Generate. In the page modes the drop point and a selected page are not used | `POST /widgets` with the `page_id` of the selected page, or of the last page when none is selected, the `type` and the `width`. Only in a draft, so Add is disabled otherwise. The returned `job_id` is followed. No widget waits for Generate |
 | Start from scratch | `from-scratch` proposes no page and the canvas stays empty. Generate, which is also the only way into the drawer, shows once a widget is added | After the plan job the report is a `draft` with one empty page, "Page 1", and `POST /reports/{id}/generate` answers 409, so Generate is not offered. Add widget sends `POST /widgets` with that `page_id`: a text written by hand, or a key figure, a chart or a table with an indicator. A dock button opens the drawer without a run, so Finalise, the versions and the PDF are reached in a draft |
-| Clear | Clear in the dock removes every widget at once without asking, forgets the run and offers Undo | Left out once the report is stored. Or, in a draft, it asks first and sends one `DELETE /pages/{id}/widgets/{wid}` for each widget, with no Undo |
+| Clear | Clear in the dock removes every widget at once without asking, forgets the run and offers Undo | Stays, and empties the canvas as under "Deleting a page", as on the branch `backend-connection`: in a draft each filled widget is hidden with `PATCH /widgets/{id}/draft` and `state: "hidden"`, so Undo shows it again with `state: "draft"`, and a `failed` widget is removed for good with `DELETE /pages/{id}/widgets/{wid}`. In an outline `PUT /reports/{id}/outline` saves the widgets left on the canvas and must name at least one, so an outline cannot be cleared whole |
 
 The drawer, the header and the Reports screen:
 
@@ -228,6 +229,7 @@ The drawer, the header and the Reports screen:
 | `GET /lookup/economies`, `GET /lookup/indicators` | The pickers of the request form. Both take `source` |
 | `GET /sources` | The data sources, for a picker once there is more than one |
 | `POST /reports/{id}/suggestions`, `GET /reports/{id}/suggestions` | Widgets the AI model suggests adding to a draft, each with a reason. The first starts a job, the second lists up to three as `suggestions.json`. One is taken by sending its `type` and `indicator` to `POST /widgets` |
+| `GET /reports/{id}/proposals` | The history of AI requests under the outline: every proposal of the report, newest first, each with its `widget_id`, as `proposals.json` |
 | `POST /widgets` | Adds a widget |
 | `GET /exports/{id}/download` | The PDF |
 | `GET /reports/{id}/usage` | Calls and tokens of one report |
@@ -240,12 +242,12 @@ The client has these and the API does not. The API does not take them on. Each i
 
 | The client has | What it does in its place |
 |---|---|
-| The clarification round: `clarifyReport`, `answerClarifications`, `ClarifyStep.tsx`, and the chat in `ClarifyChat.tsx` | The step is left out. The request form leads to `POST /reports` and then `POST /reports/{id}/outline`. The outline is where the author changes the plan, before any data is fetched. The chat stays disabled as it is, since the API has no assistant call |
+| The clarification round: `clarifyReport`, `answerClarifications`, `ClarifyStep.tsx`, and the chat in `ClarifyChat.tsx` | The step is left out. The request form leads to `POST /reports` and then `POST /reports/{id}/outline`. The outline is where the author changes the plan, before any data is fetched. The chat stays disabled as it is, since the API has no clarification round. "Editor changes" says what becomes of its button |
 | Deleting a report: `deleteReport` | No delete control. A report stays in the list |
-| Deleting a page: `deletePage`, Delete page on a frame and the trash on an outline card | No such control. An emptied page stays and is left out of the PDF. Its widgets are removed one at a time, as under "The editor" |
+| Deleting a page: `deletePage` | No call deletes a page, so `deletePage` is left out. Delete page on a frame and the trash on an outline card stay and empty the page as under "The editor": a filled widget is hidden, a failed one removed. The emptied page stays in the API and is left out of the PDF |
 | A layout save of the whole report, to reorder pages or move a widget between pages: `patchReportLayout` | Pages are reordered with `PUT /reports/{id}/outline` while the report is in `outline`, and not at all in a draft. A widget moves to another page with `PATCH /pages/{id}/layout` on the page it goes to |
 | Cancelling a job: `cancelJob` | No cancel control. A job ends by itself as `succeeded` or `failed` |
-| Bringing back a deleted widget: `restoreWidget`, and the Undo of Delete page and Clear | Hide is offered for a widget that may come back: `PATCH /widgets/{id}/draft` with `state: "hidden"`, and `state: "draft"` to show it again. Delete is final, so it asks first |
+| Bringing back a deleted widget: `restoreWidget`, and the Undo of Delete page and Clear | No restore call. On the branch `backend-connection` a filled widget taken off the canvas, by its own delete, Delete page or Clear, is hidden with `PATCH /widgets/{id}/draft` and `state: "hidden"`, so Undo shows it again with `state: "draft"`. A `failed` widget is removed for good with `DELETE /pages/{id}/widgets/{wid}` |
 | Generating a whole report again: `regenerateReport`, and Generate again in the drawer | No such control in a draft. A report is generated once, from the status `outline`, and again only after a generate job failed and put it back in `outline`. After that one widget is built again with `POST /widgets/{id}/regenerate` |
 | Opening an earlier version: `getVersion`, `openVersion` | Versions are listed with `GET /reports/{id}/versions` and are read-only. An earlier version is read as its PDF, through `POST /versions/{id}/exports` |
 | Cost in money: `getVersionCost`, the cost on the version card and in the Reports list | Calls and tokens are shown: `GET /reports/{id}/usage` for a report, and `GET /usage/me` for the day against the cap. No cost on a version |
@@ -272,3 +274,61 @@ The tokens in `frontend/src/styles/globals.css` already hold the colors the PDF 
 Grid lines are `#ced4de` and dashed, axis text is `#666666`, and bars start at zero. The PDF writes the name of each series in its color under the chart. The values are in `config/brand.json` of this repository.
 
 **The logo.** `brand/world-bank-group-logo-white.svg` in this folder is the World Bank Group mark for dark backgrounds, 250 by 50. It goes straight onto the navy bar of `AppBar.tsx` (landing, reports and access screens), in place of `public/brand/world-bank-group-logo.png` on its white tile. It is at least 24 px tall, with clear space of half its height on every side, not recolored and not stretched. The name of the app follows it. The editor has its own header, `EditorHeader.tsx`, which is white and shows the PNG at 32 px with no tile. The white mark does not show there, so that header either turns navy to carry it, like the bar of the PDF, or keeps the PNG. The PNG is also in the hero of the landing page (`HeroMarks.tsx`). The PDF carries the same mark in its bar.
+
+## Editor changes
+
+These go on top of the branch `backend-connection` of `Report-FE` (pull request 1), so they work against the API. On that branch every call named here is in `frontend/src/atlas/services/` already, except the report's list of proposals and the two suggestion calls.
+
+### The AI box in the Properties panel
+
+A text box is pinned to the bottom of the Properties panel, so it stays in view while the fields above it scroll. The author describes a change to the selected widget and sends it with Enter, or adds a line with Shift and Enter. It takes up to 1,000 characters.
+
+- `assistWidget` sends it: `POST /widgets/{id}/assist`. The answer is `202` with a job, followed on `/jobs/{id}/events` the way Generate follows its job. The widget shows that it is working meanwhile.
+- Once the job has `succeeded`, the widget's `proposal` holds the change and the widget itself is unchanged. The proposed version shows in place of the widget, with Apply and Discard. Apply is `acceptProposal` (`POST /proposals/{id}/accept`): it puts the change in, checks the numbers again and returns the widget. Discard is `rejectProposal`.
+- The AI changes the wording and title of a text, the insight and title of a key figure, a chart or a table, and the type of a chart. It does not change the data (indicator, economies, years) and does not turn a widget into another type. The placeholder says so, for example "Ask for a shorter text, another angle or a bar chart".
+- The box is on only while the report is a `draft`, the widget's `state` is `draft` (filled, not hidden, and no job on it) and its `proposal` is null. Otherwise it is off, with the reason in its tooltip: no content yet, hidden, working, a proposal waiting for Apply or Discard, or the report finalised. A `409` with the type `wrong-state` on sending means one of these changed meanwhile, and the client loads the widget again. A `503` (AI work is stopped, or no AI model is set up) and a `429` (the daily AI limit is reached) show the API's message.
+- On Apply, a `409` with the type `stale-write` means the widget changed after the proposal was made: the author discards it and asks again. A `409` with the type `wrong-state` means the proposal was already answered or a job runs on the widget, and the client loads the widget again.
+- Above the box are the requests made for this widget so far: `listProposals` returns them newest first, each with what became of it.
+- Apply goes through the same write queue as the other edits (`inTurn` in `live/backend.ts`), so it never races an edit typed by hand.
+
+### Pickers in the request form
+
+Economies, Indicators and Period are typed today. On Continue a typed economy is quietly replaced by the first match the lookup returns, and a typed indicator by the match with exactly that name, else the first match with values, else the first match. The request fails only when nothing matches, so a report can be built for an economy or an indicator the author did not mean. A plain list is too long here, with a few hundred economies and groups and thousands of indicators. A searchable picker replaces each field: two letters or more, then a pick from the matches.
+
+- Economies: `GET /lookup/economies?q=`. Several can be picked, shown as chips, with regions and income groups marked (`is_group`). Comparative analysis needs two or more (`min_economies` of the report type in `GET /config/report-types`), and the form says so before Continue.
+- Indicators: `GET /lookup/indicators?q=&economy=`. Each match shows its database and the years it has values for. `available` says whether the economy in `economy` has values, and matches without values come last or are greyed out. The search text leaves out commas, since Data360 finds nothing for a search that holds one.
+- Period: two year pickers, From and To, within the years the chosen indicators have, with To never before From. They start at the last five years that have values.
+- Audience, and Tone and length: filled in from the chosen persona (`GET /config/personas` gives `audience`, `tone` and `length`) and still editable. Custom leaves them to the author.
+- A call goes out about 300 ms after the last key, with a loading state meanwhile. A `502` (Data360 did not answer) shows inside the picker with a way to try again.
+- `POST /reports` gets the codes that were picked, so Continue no longer looks names up.
+
+With `DATA360_URL` empty the API answers only its saved searches, so the pickers are tried against an API with `DATA360_URL` set.
+
+### Tooltips
+
+`components/ui` has no tooltip. The shadcn Tooltip runs on the `radix-ui` package already installed. One `TooltipProvider` goes at the root, and tooltips go on:
+
+- every button that shows only an icon, with the words of its `aria-label`: back, edit and delete on a widget, the trash icons and drag handles of the outline, zoom out and zoom in, the info button, the chat button, and the chevron of the Generate drawer
+- every control that is off, saying why: Download PDF ("Finalise the report to export the PDF"), Finalise, Generate and the AI box
+- the Verified chip and the check mark on a number: what it means, and that a click opens the source
+- the Done chip and the Waiting line in the body of a widget: what the state means. Neither takes focus today, so each is made focusable for its tooltip to show on keyboard focus
+- titles cut short in the outline, such as "GDP per capita, 2019 to ...", with the whole title
+
+The help mark next to Document tree already shows the outline's instructions on hover and focus in a popup of its own. It moves to the same component and keeps that text.
+
+Where a native `title` attribute serves as a hint, the same component replaces it, so every hint looks alike and also shows on keyboard focus. Tooltips come after a short delay, and nothing essential lives only in a tooltip, since a touch screen has no hover.
+
+### Pages that fold in the outline, and the history of AI requests
+
+- Each page of the document tree folds and unfolds with a chevron, and shows its widget count when folded ("Page 2, 2 widgets"). Collapse all and Expand all sit above the tree. A folded page can still be dragged. Selecting a widget on the canvas unfolds its page in the tree and scrolls to it. The chevron goes in the header of the page card in `OutlinePanel.tsx`, and what is folded is remembered in the browser for each report and page.
+- Under the tree, a section that folds as well lists the AI requests of the report: for each, the widget's title, what was asked, when, and Applied, Discarded or Waiting. Selecting one selects the widget and opens it in the Properties panel. `GET /reports/{id}/proposals` returns them all at once, newest first, each with its `widget_id`: `proposals.json`. The client has no function for it yet, and one goes beside `listProposals` in `services/widgets.ts`. `PaneSection` fits this section.
+- The round chat button opens the chat of the clarification step, which is switched off because the API has no clarification round ("Not in the API"). With the AI box and this history in place, the button goes, or opens the same history.
+
+### Room around Delete page
+
+`PageSheet.tsx` places Delete page 2 px above the bottom edge of the page (`insetBlockEnd: 2`), so it sits on the page border, right under the last widget. It gets a row of its own under the page content, with 12 to 16 px above and below, on the right and in line with the widget count on the left. It stays, and empties the page as under "The editor". It keeps `tabIndex={-1}`: the page frame is hidden from screen readers on purpose, and the trash on the outline card stays the way to the same action by keyboard.
+
+### Two more that the API already has
+
+- Suggestions in the Add tab: `POST /reports/{id}/suggestions` starts a job, and `GET /reports/{id}/suggestions` then lists up to three widgets worth adding, each with its reason. Adding one sends its `type` and `indicator` with the current page to `POST /widgets`. The client has no functions for these two calls yet.
+- The AI used today, near the AI box: `GET /usage/me` returns what was used since midnight UTC and the cap, so the limit does not come as a surprise.

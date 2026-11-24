@@ -56,7 +56,7 @@ Work on one widget of a draft starts a job that carries `widget_id`. The report 
 
 - `POST /widgets/{id}/regenerate` builds the widget again from the source, whether it failed or is filled. A text that was edited by hand is written anew. The widget's `row_version` goes up by one.
 - `POST /widgets/{id}/assist` takes `{"instruction": "..."}`, up to 1,000 characters, and asks the AI model for a change. Only the widget's own text and facts go to the model. The job ends with a proposal in the widget's `proposal` field, and the widget itself is unchanged. A proposal holds `title`, `content` and `insight`, each null where nothing would change, and its own `verified` count. On a text widget it proposes new text. On a key figure, a chart or a table it proposes a new insight, and on a chart also a `chart_type`. It answers `503` when no AI model is set up and `409` while a proposal waits.
-- `POST /proposals/{id}/accept` puts the proposal in place, runs the check and returns the widget. It answers `409` when the widget changed after the proposal was made. `POST /proposals/{id}/reject` leaves the widget as it is. `GET /widgets/{id}/proposals` lists every proposal of the widget, newest first.
+- `POST /proposals/{id}/accept` puts the proposal in place, runs the check and returns the widget. It answers `409` when the widget changed after the proposal was made. `POST /proposals/{id}/reject` leaves the widget as it is. `GET /widgets/{id}/proposals` lists every proposal of the widget, newest first, and `GET /reports/{id}/proposals` every proposal made in the report, newest first, each with the `widget_id` it is for. Both answer in the shape of `proposals.json`. A widget removed for good takes its proposals with it. Neither list of proposals is in the spec's list.
 - `POST /widgets` adds a widget at the end of a page: `{"page_id", "type", "title", "width", "by_hand", "indicator", "instruction"}`, of which only the first two are needed. `by_hand: true` makes an empty text to write in. Otherwise a job fills the widget from the source, and `instruction` tells the AI model how to write it. `indicator` is `{source, database, id}` and can be any indicator the source has, also one the request did not name. Left out, the first indicator of the request is used. An indicator the source does not have answers `422`. The reply is `201` with `{"widget": ..., "job_id": ...}`.
 - `DELETE /pages/{id}/widgets/{wid}` removes a widget for good and answers `204`. To keep it out of sight and bring it back later, save `state: hidden`.
 
@@ -135,7 +135,6 @@ wording, and no request or response is designed yet. `{kind}` is `reports` in Ph
 | Widgets and proposals | `POST` | `/widgets` | Create a widget. Built |
 | Widgets and proposals | `GET` | `/widgets/{id}/draft` | The draft of one widget. Built: the widget as it is in the report |
 | Widgets and proposals | `POST` | `/widgets/{id}/assist` | Ask the AI to change one widget. The answer is a proposal. Built |
-| Widgets and proposals | `GET` | `/widgets/{id}/proposals` | The proposals made for one widget. Built |
 | Widgets and proposals | `POST` | `/proposals/{id}/accept` | Accept a proposal. Built |
 | Widgets and proposals | `POST` | `/proposals/{id}/reject` | Reject a proposal. Built |
 | Jobs | `POST` | `/jobs/{id}/cancel` | Cancel a job |
@@ -159,7 +158,7 @@ Out of scope for Phase 1 according to the spec: shares, locks, refresh, restore,
 | New report | Types the request, picks a preset, an economy, an indicator and the years. | `GET /config/report-types`, `GET /config/personas`, the two lookups while typing, then `POST /reports` and `POST /reports/{id}/outline` |
 | Workspace: outline | Reorders or removes widget placeholders, then presses Generate. | `GET /jobs/{id}` until the plan job is done, `GET /reports/{id}`, `PUT /reports/{id}/outline`, `POST /reports/{id}/generate` |
 | Workspace: generating | Watches the widgets fill in one by one. | `GET /jobs/{id}` once a second, and `GET /reports/{id}` each time one more widget is done |
-| Workspace: draft | Reads, selects a badge, edits the text, switches the chart. | `GET /claims/{id}`, `PATCH /widgets/{id}/draft` |
+| Workspace: draft | Reads, selects a badge, edits the text, switches the chart, asks the AI for a change to one widget and applies or discards it, reads the history of those requests. | `GET /claims/{id}`, `PATCH /widgets/{id}/draft`, `POST /widgets/{id}/assist`, `POST /proposals/{id}/accept` or `POST /proposals/{id}/reject`, `GET /reports/{id}/proposals` |
 
 ## OpenAPI
 
