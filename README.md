@@ -30,19 +30,21 @@ Not built yet: staged copies of a bulk source beside the live one, and a shared 
 
 ## Run
 
-Needs [uv](https://docs.astral.sh/uv/) and Docker. uv installs Python 3.13 if it is missing.
+Needs [uv](https://docs.astral.sh/uv/), Docker and Node.js 20 or later. Clone this repository and [Report-FE](https://github.com/doshimeet/Report-FE) side by side. Until pull request 1 of Report-FE is merged, its connection to this API is on the branch `backend-connection`.
 
-```
-uv sync
-cp .env.example .env.local
-docker compose up -d
-uv run uvicorn app.main:app --reload --port 8000 --no-access-log
-uv run python -m app.worker
-```
+| Where | Command | What it does |
+|---|---|---|
+| This folder, once | `uv sync` | Installs the packages, and Python 3.13 if it is missing |
+| This folder, once | `cp .env.example .env.local` | Copies the example settings into `.env.local`, which the app reads. With them the app needs no key: Data360 answers from saved replies and a template writes the text |
+| `Report-FE/frontend`, once | `npm install` | Installs the packages of the front end |
+| `Report-FE/frontend`, once | `printf '%s\n' NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1 NEXT_PUBLIC_API_LIVE=all NEXT_PUBLIC_AUTH_BYPASS=true > .env.local` | Tells the front end where the API is and turns its connection on. The last setting lets Sign in work without Entra ID |
+| This folder | `docker compose up -d` | Starts Floci AZ, which stands in for Service Bus and Blob Storage |
+| This folder | `curl http://localhost:4577/_floci/health` | Checks that Floci AZ is up: the reply says `"status":"UP"` |
+| This folder, terminal 1 | `uv run uvicorn app.main:app --reload --port 8000 --no-access-log` | Starts the API at `http://localhost:8000/api/v1`, with its interactive docs at `/api/v1/docs`. It reloads when the code changes |
+| This folder, terminal 2 | `uv run python -m app.worker` | Starts the worker, which takes jobs off the queue and runs them |
+| `Report-FE/frontend`, terminal 3 | `npm run dev` | Starts the front end at `http://localhost:3000`. Sign in on the landing page, then open the editor at `/canvas` |
 
-The last two lines each need a terminal of their own. The first is the API. The second is the worker, which runs the jobs the API puts on the queue. The API writes one line per request: method, path, status, time and the correlation ID, which the worker's line for the job of that request carries too. With queue names after it, as in `uv run python -m app.worker export-jobs`, a worker takes the jobs of those queues only. A job started while no worker runs waits in the queue. A job started while the queue is down waits in the database, and the worker sends its message once the queue is back.
-
-The API is at `http://localhost:8000/api/v1`. The interactive docs at `http://localhost:8000/api/v1/docs` list the endpoints built so far.
+The last three keep running, so each gets a terminal of its own. The API writes one line per request: method, path, status, time and the correlation ID, which the worker's line for the job of that request carries too. With queue names after it, as in `uv run python -m app.worker export-jobs`, a worker takes the jobs of those queues only. A job started while no worker runs waits in the queue. A job started while the queue is down waits in the database, and the worker sends its message once the queue is back.
 
 Or run all of it in Docker, with SQL Server as the database:
 
