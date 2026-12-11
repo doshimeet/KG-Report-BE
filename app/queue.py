@@ -18,13 +18,23 @@ senders = {}
 lock = threading.Lock()
 
 
+def local() -> bool:
+    """True when the queue is the database itself (QUEUE_CONNECTION=local): no Service Bus and no container. The API only stores
+    the job, and one worker reads the jobs that wait from the jobs table (worker.main)."""
+    return settings.queue_connection == "local"
+
+
 def address() -> str:
     """Where the queue is, without its key."""
+    if local():
+        return "the database (QUEUE_CONNECTION=local)"
     parts = settings.queue_connection.split(";")
     return next((part.removeprefix("Endpoint=") for part in parts if part.startswith("Endpoint=")), "QUEUE_CONNECTION")
 
 
 def send(kind: str, job_id: str) -> None:
+    if local():
+        return      # the job is stored before this is called, and the worker finds it in the jobs table
     if settings.queue_connection == "memory":
         pending.append(job_id)
         return
