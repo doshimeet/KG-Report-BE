@@ -170,12 +170,26 @@ def dependencies(vpy):
     return json.loads(out.stdout)
 
 
+def make_venv(py):
+    say("Making the virtual environment .venv ...")
+    if run([*py, "-m", "venv", ROOT / ".venv"]) != 0:
+        stop("Could not create the virtual environment.")
+
+
 def setup_python(py):
     if not venv_python():
-        say("Making the virtual environment .venv ...")
-        if run([*py, "-m", "venv", ROOT / ".venv"]) != 0:
-            stop("Could not create the virtual environment.")
+        make_venv(py)
+    elif run([venv_python(), "-m", "pip", "--version"], quiet=True) != 0:
+        # An existing .venv made by another tool (uv makes venvs without pip): keep it and put pip into it.
+        say("The existing .venv has no pip (another tool probably made it). Adding pip to it ...")
+        if run([venv_python(), "-m", "ensurepip", "--upgrade"], quiet=True) != 0:
+            say("That did not work, so the .venv is made again.")
+            shutil.rmtree(ROOT / ".venv", ignore_errors=True)
+            (STATE / "python-installed.json").unlink(missing_ok=True)
+            make_venv(py)
     vpy = venv_python()
+    if run([vpy, "-m", "pip", "--version"], quiet=True) != 0:
+        stop("The virtual environment .venv has no pip and could not be repaired. Delete the .venv folder and run again.")
     marker = STATE / "python-installed.json"
     wanted = {"python": subprocess.run([vpy, "-c", "import sys;print(sys.version)"], capture_output=True, text=True).stdout.strip(),
               "deps": dependencies(vpy)}
