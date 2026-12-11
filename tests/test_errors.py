@@ -56,7 +56,8 @@ def test_every_request_is_one_line_in_the_log_with_its_status_and_correlation_id
     lines = [record.getMessage() for record in caplog.records if record.name == "app.requests"]
     assert len(lines) == 2
     assert re.fullmatch(rf"GET {API}/me\?q=kenya 200 in \d+ ms, request {found.headers['x-correlation-id']}", lines[0])
-    assert re.fullmatch(rf"GET {API}/nope 404 in \d+ ms, request {missing.headers['x-correlation-id']}", lines[1])
+    # An error reply also puts its message on the line, so a 4xx can be understood from the log alone.
+    assert re.fullmatch(rf"GET {API}/nope 404 in \d+ ms, request {missing.headers['x-correlation-id']} -- Not Found: Not Found", lines[1])
 
 
 def test_every_operation_in_the_api_needs_a_caller(client, monkeypatch):
