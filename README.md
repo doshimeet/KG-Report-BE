@@ -50,6 +50,24 @@ No git: download the zip (Code, Download ZIP) from this page, unzip it, open a t
 
 The first run installs everything and takes a few minutes; then the terminal prints the link to open (usually http://localhost:3000), where the API is, and whether Data360 can be reached. Stop it with `python3 run.py down`; start it again with `python3 run.py`. Nothing else needs setting up: the settings file `.env.local` is written for you.
 
+### The manual way, step by step
+
+Use this when you would rather do each step yourself, or the one command above does not suit the computer.
+
+1. Make one empty folder anywhere, for example `atlas`, and open a terminal in it.
+2. Get the two projects into that folder, side by side. With git:
+   ```
+   git clone https://github.com/doshimeet/KG-Report-BE.git
+   git clone -b dev https://github.com/doshimeet/Report-FE.git
+   ```
+   Without git, download each page's zip (Code, Download ZIP), unzip both into the folder, and rename the front end's folder to `Report-FE` (it unzips as `Report-FE-dev`) and the backend's to `KG-Report-BE`. The folder then holds exactly `KG-Report-BE` and `Report-FE`.
+3. Open the terminal in `KG-Report-BE` (`cd KG-Report-BE`).
+4. Run `python3 run.py` (Windows: `py -3.13 run.py`). It does the rest: it makes a private Python environment in the `.venv` folder, installs the packages for both projects, writes `.env.local`, starts the API, the worker and the web page, and prints the link.
+5. Open the link it prints (usually http://localhost:3000) in a browser. Use the **New report** form in the top bar: pick an economy and an indicator, then press Generate.
+6. To stop, run `python3 run.py down` in the same folder. Your reports stay in `atlas.db`.
+
+If the Python on the computer is older than 3.13 and you have a newer one installed elsewhere, run it as `ATLAS_PYTHON=/path/to/python3.13 python3 run.py`.
+
 ### What run.py does
 
 On a computer with Python 3.13 and Node.js 20.9 or later. It installs the API's packages into `.venv`, installs the front end's packages (it finds `Report-FE` beside this folder, or downloads it from GitHub, with or without git), writes `.env.local`, starts the API, the worker and the front end, and prints where to open. Jobs wait in the database and the worker runs them (`QUEUE_CONNECTION=local`), exports go to the folder `exports/`, and Data360 is called live (`DATA360_URL`), so nothing needs a container. `python run.py status`, `logs api|worker|web` and `down` do what they say. A busy port is skipped for the next free one.
