@@ -30,13 +30,29 @@ Not built yet: staged copies of a bulk source beside the live one, and a shared 
 
 ## Run
 
-### One script, no Docker
+### Quick start: two things installed, one command
+
+You need **Python 3.13 or later** and **Node.js 20.9 or later**. Nothing else: no Docker, no uv. Paste this in a terminal.
+
+macOS and Linux (with git):
 
 ```
-python run.py
+git clone https://github.com/doshimeet/KG-Report-BE.git && cd KG-Report-BE && python3 run.py
 ```
 
-On a computer with only Python 3.13 and Node.js 20.9 or later. It installs the API's packages into `.venv`, installs the front end's packages (it finds `Report-FE` beside this folder, or downloads it from GitHub, with or without git), writes `.env.local`, starts the API, the worker and the front end, and prints where to open. Jobs wait in the database and the worker runs them (`QUEUE_CONNECTION=local`), exports go to the folder `exports/`, and Data360 is called live (`DATA360_URL`), so nothing needs a container. `python run.py status`, `logs api|worker|web` and `down` do what they say. A busy port is skipped for the next free one.
+Windows (PowerShell, with git):
+
+```
+git clone https://github.com/doshimeet/KG-Report-BE.git; cd KG-Report-BE; py -3.13 run.py
+```
+
+No git: download the zip (Code, Download ZIP) from this page, unzip it, open a terminal in the folder and run `python3 run.py` (`py -3.13 run.py` on Windows).
+
+The first run installs everything and takes a few minutes; then the terminal prints the link to open (usually http://localhost:3000), where the API is, and whether Data360 can be reached. Stop it with `python3 run.py down`; start it again with `python3 run.py`. Nothing else needs setting up: the settings file `.env.local` is written for you.
+
+### What run.py does
+
+On a computer with Python 3.13 and Node.js 20.9 or later. It installs the API's packages into `.venv`, installs the front end's packages (it finds `Report-FE` beside this folder, or downloads it from GitHub, with or without git), writes `.env.local`, starts the API, the worker and the front end, and prints where to open. Jobs wait in the database and the worker runs them (`QUEUE_CONNECTION=local`), exports go to the folder `exports/`, and Data360 is called live (`DATA360_URL`), so nothing needs a container. `python run.py status`, `logs api|worker|web` and `down` do what they say. A busy port is skipped for the next free one.
 
 If the computer is behind a company proxy, set `HTTPS_PROXY`; for a company certificate set `SSL_CERT_FILE` (Python and pip) and `NODE_EXTRA_CA_CERTS` (Node and npm). The summary at the end says whether Data360 can be reached; when it cannot, only the saved replies in `data360-replies/` answer. `ATLAS_PYTHON` picks the Python, `ATLAS_API_PORT`, `ATLAS_WEB_PORT` and `ATLAS_WEB_DIR` change the ports and the front end's folder.
 
