@@ -30,6 +30,21 @@ Not built yet: staged copies of a bulk source beside the live one, and a shared 
 
 ## Run
 
+### One script, no Docker
+
+```
+python run.py
+```
+
+On a computer with only Python 3.13 and Node.js 20.9 or later. It installs the API's packages into `.venv`, installs the front end's packages (it finds `Report-FE` beside this folder, or downloads it from GitHub, with or without git), writes `.env.local`, starts the API, the worker and the front end, and prints where to open. Jobs wait in the database and the worker runs them (`QUEUE_CONNECTION=local`), exports go to the folder `exports/`, and Data360 is called live (`DATA360_URL`), so nothing needs a container. `python run.py status`, `logs api|worker|web` and `down` do what they say. A busy port is skipped for the next free one.
+
+If the computer is behind a company proxy, set `HTTPS_PROXY`; for a company certificate set `SSL_CERT_FILE` (Python and pip) and `NODE_EXTRA_CA_CERTS` (Node and npm). The summary at the end says whether Data360 can be reached; when it cannot, only the saved replies in `data360-replies/` answer. `ATLAS_PYTHON` picks the Python, `ATLAS_API_PORT`, `ATLAS_WEB_PORT` and `ATLAS_WEB_DIR` change the ports and the front end's folder.
+
+The AI model is off unless `MODEL_URL` is set in `.env.local`. It receives report content, so it must be a model you may send that to (the company gateway or one on this computer), never a public service.
+
+### With Docker (the Azure-like setup)
+
+
 Needs [uv](https://docs.astral.sh/uv/), Docker and Node.js 20 or later. Clone this repository and [Report-FE](https://github.com/doshimeet/Report-FE) side by side. Until pull request 1 of Report-FE is merged, its connection to this API is on the branch `backend-connection`.
 
 | Where | Command | What it does |

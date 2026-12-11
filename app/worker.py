@@ -9,6 +9,7 @@ from contextlib import ExitStack
 
 from azure.servicebus import ServiceBusClient
 from azure.servicebus.exceptions import ServiceBusError
+from sqlalchemy import select, update
 
 from app import assist, db, export, generate, model, plan, queue, suggest, usage, versions
 from app.errors import Failure
@@ -81,6 +82,49 @@ def run(job_id: str) -> None:
         log.info("job %s %s, request %s", job_id, job.status, job.correlation_id)
 
 
+def claim(names: list[str]) -> str | None:
+    """Local queue: the oldest job waiting on one of these queues, marked as running in the same statement that checks it still
+    waits, so that two workers never take the same job. None when nothing waits."""
+    kinds = [kind for kind, name in queue.QUEUES.items() if name in names]
+    with db.open_session() as session:
+        waiting = select(db.Job.id).where(db.Job.status == "queued", db.Job.kind.in_(kinds)).order_by(db.Job.created_at).limit(5)
+        for job_id in session.scalars(waiting).all():
+            taken = session.execute(update(db.Job).where(db.Job.id == job_id, db.Job.status == "queued").values(status="running"))
+            session.commit()
+            if taken.rowcount == 1:
+                return job_id
+    return None
+
+
+def requeue(names: list[str]) -> int:
+    """Local queue: puts back the jobs a worker that was stopped left as running, as a queue delivers a message again. Only one local
+    worker is meant to run, so a job that is running when it starts has no worker."""
+    kinds = [kind for kind, name in queue.QUEUES.items() if name in names]
+    with db.open_session() as session:
+        done = session.execute(update(db.Job).where(db.Job.status == "running", db.Job.kind.in_(kinds)).values(status="queued"))
+        session.commit()
+        return done.rowcount
+
+
+def main_local(idle: float | None, names: list[str]) -> None:
+    """The worker of the local queue: runs the jobs that wait in the database, one at a time, oldest first."""
+    db.check(db.engine)
+    if again := requeue(names):
+        log.info("%d job(s) a stopped worker left running are queued again", again)
+    log.info("waiting for jobs in the database on %s", ", ".join(names))
+    last_job = time.monotonic()
+    while idle is None or time.monotonic() - last_job < idle:
+        job_id = claim(names)
+        if job_id is None:
+            time.sleep(0.5)
+            continue
+        last_job = time.monotonic()
+        try:
+            run(job_id)
+        except Exception:
+            log.exception("job %s could not be handled", job_id)
+
+
 def main(idle: float | None = None, names: list[str] | None = None) -> None:
     """Runs jobs as they arrive, and sends the messages that could not be sent when their job was started.
 
@@ -90,6 +134,8 @@ def main(idle: float | None = None, names: list[str] | None = None) -> None:
     names = names or queue.NAMES
     if unknown := [name for name in names if name not in queue.NAMES]:
         raise SystemExit(f"No queue is named {', '.join(unknown)}. The queues are: {', '.join(queue.NAMES)}.")
+    if queue.local():
+        return main_local(idle, list(names))
     db.check(db.engine)
     try:
         with ServiceBusClient.from_connection_string(settings.queue_connection) as client, ExitStack() as opened:
