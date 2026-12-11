@@ -227,3 +227,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# run.py: process ids and logs of a local run
+.run/
+exports/

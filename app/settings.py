@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     auth_mode: Literal["dev", "entra"]
     cors_origins: list[str]
     database_url: str
+    # A Service Bus connection string, "local" (the jobs wait in the database and one worker reads them: no container needed) or "memory" (tests).
     queue_connection: str
     # Where exported files go: a Blob Storage connection string, or folder:<path> for a folder on this machine.
     files_connection: str

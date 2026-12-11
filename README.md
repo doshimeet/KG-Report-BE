@@ -30,6 +30,55 @@ Not built yet: staged copies of a bulk source beside the live one, and a shared 
 
 ## Run
 
+### Quick start: two things installed, one command
+
+You need **Python 3.13 or later** and **Node.js 20.9 or later**. Nothing else: no Docker, no uv. Paste this in a terminal.
+
+macOS and Linux (with git):
+
+```
+git clone https://github.com/doshimeet/KG-Report-BE.git && cd KG-Report-BE && python3 run.py
+```
+
+Windows (PowerShell, with git):
+
+```
+git clone https://github.com/doshimeet/KG-Report-BE.git; cd KG-Report-BE; py -3.13 run.py
+```
+
+No git: download the zip (Code, Download ZIP) from this page, unzip it, open a terminal in the folder and run `python3 run.py` (`py -3.13 run.py` on Windows).
+
+The first run installs everything and takes a few minutes; then the terminal prints the link to open (usually http://localhost:3000), where the API is, and whether Data360 can be reached. Stop it with `python3 run.py down`; start it again with `python3 run.py`. Nothing else needs setting up: the settings file `.env.local` is written for you.
+
+### The manual way, step by step
+
+Use this when you would rather do each step yourself, or the one command above does not suit the computer.
+
+1. Make one empty folder anywhere, for example `atlas`, and open a terminal in it.
+2. Get the two projects into that folder, side by side. With git:
+   ```
+   git clone https://github.com/doshimeet/KG-Report-BE.git
+   git clone -b dev https://github.com/doshimeet/Report-FE.git
+   ```
+   Without git, download each page's zip (Code, Download ZIP), unzip both into the folder, and rename the front end's folder to `Report-FE` (it unzips as `Report-FE-dev`) and the backend's to `KG-Report-BE`. The folder then holds exactly `KG-Report-BE` and `Report-FE`.
+3. Open the terminal in `KG-Report-BE` (`cd KG-Report-BE`).
+4. Run `python3 run.py` (Windows: `py -3.13 run.py`). It does the rest: it makes a private Python environment in the `.venv` folder, installs the packages for both projects, writes `.env.local`, starts the API, the worker and the web page, and prints the link.
+5. Open the link it prints (usually http://localhost:3000) in a browser. Use the **New report** form in the top bar: pick an economy and an indicator, then press Generate.
+6. To stop, run `python3 run.py down` in the same folder. Your reports stay in `atlas.db`.
+
+If the Python on the computer is older than 3.13 and you have a newer one installed elsewhere, run it as `ATLAS_PYTHON=/path/to/python3.13 python3 run.py`.
+
+### What run.py does
+
+On a computer with Python 3.13 and Node.js 20.9 or later. It installs the API's packages into `.venv`, installs the front end's packages (it finds `Report-FE` beside this folder, or downloads it from GitHub, with or without git), writes `.env.local`, starts the API, the worker and the front end, and prints where to open. Jobs wait in the database and the worker runs them (`QUEUE_CONNECTION=local`), exports go to the folder `exports/`, and Data360 is called live (`DATA360_URL`), so nothing needs a container. `python run.py status`, `logs api|worker|web` and `down` do what they say. A busy port is skipped for the next free one.
+
+If the computer is behind a company proxy, set `HTTPS_PROXY`; for a company certificate set `SSL_CERT_FILE` (Python and pip) and `NODE_EXTRA_CA_CERTS` (Node and npm). The summary at the end says whether Data360 can be reached; when it cannot, only the saved replies in `data360-replies/` answer. `ATLAS_PYTHON` picks the Python, `ATLAS_API_PORT`, `ATLAS_WEB_PORT` and `ATLAS_WEB_DIR` change the ports and the front end's folder.
+
+The AI model is off unless `MODEL_URL` is set in `.env.local`. It receives report content, so it must be a model you may send that to (the company gateway or one on this computer), never a public service.
+
+### With Docker (the Azure-like setup)
+
+
 Needs [uv](https://docs.astral.sh/uv/), Docker and Node.js 20 or later. Clone this repository and [Report-FE](https://github.com/doshimeet/Report-FE) side by side. Until pull request 1 of Report-FE is merged, its connection to this API is on the branch `backend-connection`.
 
 | Where | Command | What it does |
