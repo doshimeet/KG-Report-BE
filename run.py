@@ -369,7 +369,7 @@ def wait_for(url, what, seconds, name):
 
 # ---- commands ---------------------------------------------------------------------------------------------------------------------
 
-def cmd_up():
+def cmd_up(watch=True):
     py = python313()
     node, npm = check_node()
     vpy = setup_python(py)
@@ -400,6 +400,8 @@ def cmd_up():
     say("Checking that Data360 can be reached from this computer ...")
     env = api_env(vpy, api_port, web_port)
     summary(api_port, web_port, made, data360_check(vpy, read_env().get("DATA360_URL", ""), env))
+    if watch and sys.stdout.isatty():
+        follow_logs(("api", "worker"))
 
 
 def data360_check(vpy, url, env):
@@ -450,10 +452,48 @@ def cmd_status():
         say(f"Web  answers: {answers(f'http://127.0.0.1:{ports['web']}/')}   (http://localhost:{ports['web']})")
 
 
-def cmd_logs(name):
+def follow_logs(names, first=15):
+    """Show the newest lines of each log, then keep printing new ones until Ctrl+C. Watching never stops the program: it keeps running."""
+    say("")
+    say(f"Backend logs ({' + '.join(names)}), live. Press Ctrl+C to stop watching; the program keeps running (python run.py down stops it).")
+    say("")
+    files = {}
+    try:
+        for n in names:
+            f = LOGS / f"{n}.log"
+            if f.exists():
+                size = f.stat().st_size
+                for line in f.read_text(errors="replace").splitlines()[-first:]:
+                    say(f"[{n}] {line}")
+                files[n] = [f, size]
+        while True:
+            for n, state in files.items():
+                f, pos = state
+                size = f.stat().st_size if f.exists() else 0
+                if size < pos:        # the log was started again
+                    pos = 0
+                if size > pos:
+                    with open(f, "rb") as fh:
+                        fh.seek(pos)
+                        chunk = fh.read()
+                    state[1] = pos + len(chunk)
+                    for line in chunk.decode(errors="replace").splitlines():
+                        say(f"[{n}] {line}")
+                else:
+                    state[1] = pos
+            time.sleep(0.4)
+    except KeyboardInterrupt:
+        say("")
+        say("Stopped watching. It is still running. Stop it with: python run.py down")
+
+
+def cmd_logs(name, follow=False):
     f = LOGS / f"{name}.log"
     if name not in ("api", "worker", "web") or not f.exists():
-        stop("usage: python run.py logs api | worker | web (a log exists once it has been started)")
+        stop("usage: python run.py logs api | worker | web [-f] (a log exists once it has been started)")
+    if follow:
+        follow_logs((name,), first=60)
+        return
     for line in f.read_text(errors="replace").splitlines()[-60:]:
         say(line)
 
@@ -466,17 +506,19 @@ def cmd_down():
 
 
 def main(argv):
+    flags = [a for a in argv if a.startswith("-")]
+    argv = [a for a in argv if not a.startswith("-")]
     command = argv[0] if argv else "up"
     if command == "up":
-        cmd_up()
+        cmd_up(watch="--no-logs" not in flags and not os.environ.get("ATLAS_NO_LOGS"))
     elif command == "status":
         cmd_status()
     elif command == "logs":
-        cmd_logs(argv[1] if len(argv) > 1 else "api")
+        cmd_logs(argv[1] if len(argv) > 1 else "api", follow="-f" in flags)
     elif command == "down":
         cmd_down()
     else:
-        stop("usage: python run.py [up] | status | logs [api|worker|web] | down")
+        stop("usage: python run.py [up] [--no-logs] | status | logs [api|worker|web] [-f] | down")
 
 
 if __name__ == "__main__":

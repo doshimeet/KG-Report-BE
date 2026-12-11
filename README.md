@@ -48,7 +48,7 @@ git clone https://github.com/doshimeet/KG-Report-BE.git; cd KG-Report-BE; py -3.
 
 No git: download the zip (Code, Download ZIP) from this page, unzip it, open a terminal in the folder and run `python3 run.py` (`py -3.13 run.py` on Windows).
 
-The first run installs everything and takes a few minutes; then the terminal prints the link to open (usually http://localhost:3000), where the API is, and whether Data360 can be reached. Stop it with `python3 run.py down`; start it again with `python3 run.py`. Nothing else needs setting up: the settings file `.env.local` is written for you.
+The first run installs everything and takes a few minutes; then the terminal prints the link to open (usually http://localhost:3000), where the API is, and whether Data360 can be reached. After that the terminal keeps showing the backend logs (the API and the worker) live. Ctrl+C only stops the watching: the program keeps running. Add `--no-logs` to get your prompt back instead. Stop it with `python3 run.py down`; start it again with `python3 run.py`. Nothing else needs setting up: the settings file `.env.local` is written for you.
 
 ### The manual way, step by step
 
@@ -64,7 +64,7 @@ Use this when you would rather do each step yourself, or the one command above d
 3. Open the terminal in `KG-Report-BE` (`cd KG-Report-BE`).
 4. Run `python3 run.py` (Windows: `py -3.13 run.py`). It does the rest: it makes a private Python environment in the `.venv` folder, installs the packages for both projects, writes `.env.local`, starts the API, the worker and the web page, and prints the link.
 5. Open the link it prints (usually http://localhost:3000) in a browser. Use the **New report** form in the top bar: pick an economy and an indicator, then press Generate.
-6. To stop, run `python3 run.py down` in the same folder. Your reports stay in `atlas.db`.
+6. The terminal now shows the backend logs live. Ctrl+C stops the watching only; the program keeps running. To stop it, run `python3 run.py down` in the same folder. Your reports stay in `atlas.db`.
 
 If the Python on the computer is older than 3.13 and you have a newer one installed elsewhere, run it as `ATLAS_PYTHON=/path/to/python3.13 python3 run.py`.
 
