@@ -401,7 +401,7 @@ def cmd_up(watch=True):
     env = api_env(vpy, api_port, web_port)
     summary(api_port, web_port, made, data360_check(vpy, read_env().get("DATA360_URL", ""), env))
     if watch and sys.stdout.isatty():
-        follow_logs(("api", "worker"))
+        follow_logs(("api", "worker", "web"))
 
 
 def data360_check(vpy, url, env):
@@ -455,7 +455,7 @@ def cmd_status():
 def follow_logs(names, first=15):
     """Show the newest lines of each log, then keep printing new ones until Ctrl+C. Watching never stops the program: it keeps running."""
     say("")
-    say(f"Backend logs ({' + '.join(names)}), live. Press Ctrl+C to stop watching; the program keeps running (python run.py down stops it).")
+    say(f"Logs ({' + '.join(names)}), live. Press Ctrl+C to stop watching; the program keeps running (python run.py down stops it).")
     say("")
     files = {}
     try:
