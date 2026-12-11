@@ -47,6 +47,7 @@ def health():
 def problem(request: Request, status: int, title: str, detail: str, kind: str | None = None, headers=None, **extra):
     body = {"type": PROBLEM_TYPES + kind if kind else "about:blank", "title": title, "status": status, "detail": detail,
             "correlation_id": request.state.correlation_id, **extra}
+    request.state.problem = f"{title}: {detail}" + (f" {extra}" if extra else "")  # shown on the request's log line
     return JSONResponse(body, status, headers, media_type="application/problem+json")
 
 
@@ -89,8 +90,9 @@ async def correlation_id(request: Request, call_next):
                            "The request failed. The correlation ID identifies it in the logs.")
     response.headers["X-Correlation-ID"] = request.state.correlation_id
     path = request.url.path + (f"?{request.url.query}" if request.url.query else "")
-    calls.info("%s %s %s in %d ms, request %s", request.method, path, response.status_code,
-               (time.perf_counter() - started) * 1000, request.state.correlation_id)
+    note = getattr(request.state, "problem", None)
+    calls.info("%s %s %s in %d ms, request %s%s", request.method, path, response.status_code,
+               (time.perf_counter() - started) * 1000, request.state.correlation_id, f" -- {note[:300]}" if note else "")
     return response
 
 
