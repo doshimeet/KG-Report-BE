@@ -29,6 +29,9 @@ lock = threading.Lock()
 # What the handshake gave, sent with every later call of this process.
 session = {}
 last_call = 0.0
+# Replies to read-only calls, kept for CACHE seconds: the data changes rarely, and each call to the endpoint costs a second.
+CACHE = 600
+kept: dict[str, tuple[float, dict]] = {}
 # Seconds the endpoint took to answer the last message, after the pause between calls.
 took = 0.0
 
@@ -107,8 +110,13 @@ def fetch(tool: str, arguments: dict) -> dict:
     """One call with the time of its reply: live when an address is set, otherwise the saved reply."""
     if not settings.data360_url:
         return load(tool, arguments)
+    key = json.dumps([tool, arguments], sort_keys=True)
+    if key in kept and time.monotonic() - kept[key][0] < CACHE:
+        return kept[key][1]
     try:
-        return live(tool, arguments)
+        made = live(tool, arguments)
+        kept[key] = (time.monotonic(), made)
+        return made
     except Data360Error:
         if not path(tool, arguments).exists():
             raise
@@ -129,14 +137,16 @@ def indicator(database: str, id: str) -> dict:
     return reply["indicator_metadata"]
 
 
-def asked(database: str, indicator: str, economies: list[str], first: int, last: int) -> dict:
+def asked(database: str, indicator: str, economies: list[str], first: int, last: int, filters: dict | None = None) -> dict:
     return {"database_id": database, "indicator_id": indicator, "country_code": ";".join(economies),
-            "start_year": first, "end_year": last}
+            "start_year": first, "end_year": last} | ({"disaggregation_filters": filters} if filters else {})
 
 
-def rows(database: str, indicator: str, economies: list[str], first: int, last: int) -> list[dict]:
-    """The values of one indicator for some economies and years, oldest first. A value stays the text Data360 sent."""
-    wanted, found, offset = asked(database, indicator, economies, first, last), [], 0
+def rows(database: str, indicator: str, economies: list[str], first: int, last: int, filters: dict | None = None) -> list[dict]:
+    """The values of one indicator for some economies and years, oldest first. A value stays the text Data360 sent.
+
+    filters picks one value of a dimension (SEX, AGE and so on). Left out, Data360 answers with the totals."""
+    wanted, found, offset = asked(database, indicator, economies, first, last, filters), [], 0
     for _ in range(MOST_PAGES):
         saved = fetch("data360_get_data", wanted | ({"offset": offset, "limit": PAGE} if offset else {}))
         reply = saved["reply"]
@@ -150,33 +160,82 @@ def rows(database: str, indicator: str, economies: list[str], first: int, last: 
     raise Data360Error("too-many-rows", f"Data360 has more than {len(found)} values for {indicator}. Narrow the request.")
 
 
-def link(database: str, indicator: str, economies: list[str], first: int, last: int) -> str:
+def link(database: str, indicator: str, economies: list[str], first: int, last: int, filters: dict | None = None) -> str:
     """The public address that returns the same rows. The evidence panel shows it."""
-    return call("data360_get_data_api_url", asked(database, indicator, economies, first, last))["result"]
+    return call("data360_get_data_api_url", asked(database, indicator, economies, first, last, filters))["result"]
 
 
-def claims(about: dict, economies: list[str], first: int, last: int) -> list[dict]:
+def claims(about: dict, economies: list[str], first: int, last: int, filters: dict | None = None) -> list[dict]:
     """The values of one indicator as claims, oldest first. about is what indicator() gave."""
-    wanted = (about["database_id"], about["idno"], economies, first, last)
+    wanted = (about["database_id"], about["idno"], economies, first, last, filters)
     address = link(*wanted)
     return [from_row(row, about, address) for row in rows(*wanted)]
 
 
+def members(code: str) -> list[dict] | None:
+    """The economies of a group such as LIC or SSF. None when Data360 does not say."""
+    try:
+        found = call("data360_expand_country_group", {"group_code": code})
+    except Failure as error:
+        log.warning("group %s was not expanded: %s", code, error.message)
+        return None
+    return [{"code": one["code"], "name": one["name"]} for one in found.get("countries") or []] or None
+
+
 def economies(text: str) -> list[dict]:
-    """Economies and groups of economies whose name or code matches the text, best match first."""
+    """Economies and groups of economies whose name or code matches the text, best match first.
+
+    A group carries its members, for the best three groups of the answer."""
     found = call("data360_find_codelist_value", {"codelist_type": "REF_AREA", "query": text, "limit": 10})
-    return [{"code": match["id"], "name": match["name"], "is_group": match["is_group"], "score": match["score"]}
-            for match in found.get("result") or []]
+    matches = [{"code": match["id"], "name": match["name"], "is_group": match["is_group"], "score": match["score"],
+                "members": None} for match in found.get("result") or []]
+    for match in [match for match in matches if match["is_group"]][:3]:
+        match["members"] = members(match["code"])
+    return matches
 
 
-def indicators(text: str, economy: str | None = None) -> list[dict]:
-    """Indicators that match the text. With an economy, each says whether it has values for it."""
+def years(span: str | None) -> tuple[int, int] | None:
+    """The first and the last year of a range Data360 writes as "1960-2024"."""
+    first, _, last = (span or "").partition("-")
+    return (int(first), int(last)) if first.isdigit() and last.isdigit() else None
+
+
+def indicators(text: str, economy: str | None = None, first: int | None = None, last: int | None = None) -> list[dict]:
+    """Indicators that match the text. With an economy, each says whether it has values for it, and for which years.
+
+    first and last narrow "available" to the indicators that have values in those years."""
     arguments = {"query": text, "limit": 10} | ({"required_country": economy} if economy else {})
     found = call("data360_search_indicators", arguments)
-    return [{"database": {"id": match["database_id"], "name": match["database_name"]}, "id": match["idno"],
-             "name": match["name"], "periodicity": match.get("periodicity"), "years": match.get("time_period_range"),
-             "available": (match.get("covers_country") or {}).get(economy) if economy else None}
-            for match in found.get("indicators") or []]
+    out = []
+    for match in found.get("indicators") or []:
+        span = years(match.get("time_period_range"))
+        # Data360 names the economies it has values for. Left out, nothing is claimed.
+        covered = (match.get("covers_country") or {}).get(economy) if economy else None
+        if covered and span and first is not None and last is not None and (span[1] < first or span[0] > last):
+            covered = False
+        latest = match.get("latest_data")
+        dimensions = match.get("dimensions")
+        out.append({"database": {"id": match["database_id"], "name": match["database_name"]}, "id": match["idno"],
+                    "name": match["name"], "description": match.get("truncated_definition"), "unit": None,
+                    "periodicity": match.get("periodicity"), "years": match.get("time_period_range"),
+                    "available": covered,
+                    "available_years": {"from": span[0], "to": int(latest) if str(latest).isdigit() else span[1]}
+                    if span and economy else None,
+                    "dimensions": sorted(dimensions) if isinstance(dimensions, dict) else dimensions})
+    return out
+
+
+def metadata(database: str, id: str) -> dict:
+    """What Data360 says about one indicator, with its stale flag. Raises when it has none."""
+    reply = call("data360_get_metadata", {"database_id": database, "indicator_id": id, "fetch_disaggregation": False})
+    if reply.get("error") or not reply.get("indicator_metadata"):
+        raise Data360Error("indicator-not-found", reply.get("error") or f"Data360 has no indicator {id}.")
+    return reply
+
+
+def disaggregation(database: str, id: str) -> list[dict]:
+    """The dimensions of one indicator and the values each can take."""
+    return call("data360_get_disaggregation", {"database_id": database, "indicator_id": id}).get("dimensions") or []
 
 
 if __name__ == "__main__":

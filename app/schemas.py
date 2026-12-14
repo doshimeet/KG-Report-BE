@@ -263,17 +263,32 @@ class Coded(Model):
 class EconomyMatch(Coded):
     is_group: bool
     score: int
+    # The economies of a group. null for an economy, and for a group that Data360 did not expand.
+    members: list[Coded] | None = None
+
+
+class YearSpan(Model):
+    from_: int = Field(alias="from")
+    to: int
 
 
 class IndicatorMatch(Model):
     database: Named
     id: str
     name: str
+    # The start of Data360's definition, cut short.
+    description: str | None = None
+    # null in a search: Data360 gives the unit in the metadata of one indicator (GET /indicators/{database}/{id}).
+    unit: str | None = None
     periodicity: str | None
     # The first and the last year with values, as Data360 writes them: "1960-2024".
     years: str | None
     # Whether the economy asked about has values. null when no economy was named.
     available: bool | None
+    # The years the economy asked about has values for. null when no economy was named.
+    available_years: YearSpan | None = None
+    # The dimensions the indicator is split by (SEX, AGE ...). null when no economy was named.
+    dimensions: list[str] | None = None
 
 
 class ClaimSource(Named):

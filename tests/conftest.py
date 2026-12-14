@@ -16,7 +16,7 @@ os.environ.update(APP_ENV="test", AUTH_MODE="dev", CORS_ORIGINS='["http://localh
 import pytest
 from fastapi.testclient import TestClient
 
-from app import db, model, queue, worker
+from app import data360, db, model, queue, worker
 from app.auth import current_user
 from app.main import API, app
 from app.schemas import User
@@ -32,6 +32,7 @@ def fresh_start():
     db.Base.metadata.create_all(db.engine)
     queue.pending.clear()
     model.used.clear()
+    data360.kept.clear()
 
 
 @pytest.fixture

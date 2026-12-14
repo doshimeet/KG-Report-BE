@@ -6,9 +6,16 @@
     },
     "id": "WB_WDI_NY_GDP_PCAP_CD",
     "name": "GDP per capita (current US$)",
+    "description": "Gross domestic product is the total income earned through the production of goods and services in an",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1960-2024",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1960,
+      "to": 2024
+    },
+    "dimensions": null
   },
   {
     "database": {
@@ -17,9 +24,16 @@
     },
     "id": "WB_WDI_NY_GDP_PCAP_KN",
     "name": "GDP per capita (constant LCU)",
+    "description": "Gross domestic product is the total income earned through the production of goods and services in an",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1960-2024",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1960,
+      "to": 2024
+    },
+    "dimensions": null
   },
   {
     "database": {
@@ -28,9 +42,16 @@
     },
     "id": "WB_WDI_NY_GDP_PCAP_KD",
     "name": "GDP per capita (constant 2015 US$)",
+    "description": "Gross domestic product is the total income earned through the production of goods and services in an",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1960-2024",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1960,
+      "to": 2024
+    },
+    "dimensions": null
   },
   {
     "database": {
@@ -39,9 +60,16 @@
     },
     "id": "WB_WDI_NY_GDP_PCAP_CN",
     "name": "GDP per capita (current LCU)",
+    "description": "Gross domestic product is the total income earned through the production of goods and services in an",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1960-2024",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1960,
+      "to": 2024
+    },
+    "dimensions": null
   },
   {
     "database": {
@@ -50,9 +78,16 @@
     },
     "id": "WB_WDI_NY_GDP_PCAP_KD_ZG",
     "name": "GDP per capita (annual % growth)",
+    "description": "Gross domestic product is the total income earned through the production of goods and services in an",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1961-2024",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1961,
+      "to": 2024
+    },
+    "dimensions": null
   },
   {
     "database": {
@@ -61,9 +96,16 @@
     },
     "id": "WB_WDI_NY_GDP_PCAP_PP_CD",
     "name": "GDP per capita, PPP (current international $)",
+    "description": "This indicator provides values for gross domestic product (GDP) per person expressed in current inte",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1990-2024",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1990,
+      "to": 2024
+    },
+    "dimensions": null
   },
   {
     "database": {
@@ -72,9 +114,16 @@
     },
     "id": "CONPRVTPC",
     "name": "Private Consumption per capita",
+    "description": "Please refer to: https://mtimodelling.worldbank.org/resources/MTI_Macro_Econometric_Model.pdf",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1980-2028",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1980,
+      "to": 2028
+    },
+    "dimensions": null
   },
   {
     "database": {
@@ -83,9 +132,16 @@
     },
     "id": "WB_WDI_NY_GNP_PCAP_CN",
     "name": "GNI per capita (current LCU)",
+    "description": "Gross national income is the total income earned by all residents within an economic territory durin",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1960-2024",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1960,
+      "to": 2024
+    },
+    "dimensions": null
   },
   {
     "database": {
@@ -94,9 +150,16 @@
     },
     "id": "WB_WDI_NY_GNP_PCAP_KN",
     "name": "GNI per capita (constant LCU)",
+    "description": "Gross national income is the total income earned by all residents within an economic territory durin",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1960-2024",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1960,
+      "to": 2024
+    },
+    "dimensions": null
   },
   {
     "database": {
@@ -105,8 +168,15 @@
     },
     "id": "WB_WDI_NY_GNP_PCAP_KD",
     "name": "GNI per capita (constant 2015 US$)",
+    "description": "Gross national income is the total income earned by all residents within an economic territory durin",
+    "unit": null,
     "periodicity": "Annual",
     "years": "1960-2024",
-    "available": true
+    "available": true,
+    "available_years": {
+      "from": 1960,
+      "to": 2024
+    },
+    "dimensions": null
   }
 ]
