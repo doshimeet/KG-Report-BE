@@ -9,7 +9,7 @@
 
 What it does, in order:
   1. checks Python 3.13 and Node.js 20.9 or later (it says what to install when one is missing);
-  2. finds the front end (the folder Report-FE beside this one, or ATLAS_WEB_DIR) and clones it from GitHub when it is not there;
+  2. finds the front end (the folder Report-FE beside this one, or ATLAS_WEB_DIR); it says so when it is not there: you clone it yourself;
   3. makes .venv and installs the API's packages, and runs "npm ci" in the front end (both only when something changed);
   4. writes .env.local from .env.example when there is none, with the local queue (jobs wait in the database, no Service Bus) and
      exports in the folder exports/;
@@ -23,16 +23,14 @@ codes, years and the search text a person types are sent) and the AI model (MODE
 A model address must be one you may send report content to (the company gateway or a model on this computer), never a public service.
 Only the Python standard library is used here.
 
-On a locked-down computer (only Python and Node.js, no Docker, no git):
+On a locked-down computer (only Python and Node.js, no Docker):
   - Python 3.13 is needed. ATLAS_PYTHON=<path to python.exe or python3> picks one when several are installed. ATLAS_ALLOW_OLDER_PYTHON=1
     accepts 3.11 or 3.12 (NOT tested: the project declares 3.13).
-  - Without git, the front end is downloaded from GitHub as a zip. Both need access to github.com.
   - Behind a company proxy set HTTPS_PROXY (pip, npm and git use it). For a company certificate set SSL_CERT_FILE (Python, pip) and
     NODE_EXTRA_CA_CERTS (Node, npm). run.py's own checks of this computer never go through the proxy.
   - The summary says whether Data360 can be reached from this computer; when it cannot, only the saved replies in data360-replies/ answer.
 """
 import json
-import io
 import os
 import re
 import shutil
@@ -42,7 +40,6 @@ import sys
 import time
 import urllib.error
 import urllib.request
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -50,8 +47,6 @@ STATE = ROOT / ".run"
 RUN, LOGS = STATE / "pids", STATE / "logs"
 ENV_FILE = ROOT / ".env.local"
 WINDOWS = os.name == "nt"
-WEB_REPO = "https://github.com/doshimeet/Report-FE"
-WEB_BRANCH = "dev"
 DATA360 = "https://maimcpext.worldbank.org/ext/data360/mcp"
 API_PORT = int(os.environ.get("ATLAS_API_PORT", "8000"))
 WEB_PORT = int(os.environ.get("ATLAS_WEB_PORT", "3000"))
@@ -120,42 +115,14 @@ def check_node():
     return node, npm
 
 
-def download_web(vpy, repo):
-    """The front end as a zip from GitHub, for a computer without git. Done with the virtual environment's Python (it has certifi)."""
-    say(f"Downloading the front end from {WEB_REPO} (branch {WEB_BRANCH}) as a zip ...")
-    code = (
-        "import io,sys,shutil,urllib.request,zipfile,pathlib\n"
-        "url,dest=sys.argv[1],pathlib.Path(sys.argv[2])\n"
-        "data=urllib.request.urlopen(url,timeout=180).read()\n"
-        "tmp=dest.parent/(dest.name+'.download'); shutil.rmtree(tmp,ignore_errors=True)\n"
-        "zipfile.ZipFile(io.BytesIO(data)).extractall(tmp)\n"
-        "inner=next(p for p in tmp.iterdir() if p.is_dir()); inner.rename(dest); shutil.rmtree(tmp,ignore_errors=True)\n")
-    env = dict(os.environ)
-    ca = subprocess.run([vpy, "-c", "import certifi;print(certifi.where())"], capture_output=True, text=True)
-    if "SSL_CERT_FILE" not in env and ca.returncode == 0 and ca.stdout.strip():
-        env["SSL_CERT_FILE"] = ca.stdout.strip()
-    if run([vpy, "-c", code, f"{WEB_REPO}/archive/refs/heads/{WEB_BRANCH}.zip", repo], env=env) != 0:
-        stop(f"The download failed. Download {WEB_REPO} yourself (Code, Download ZIP), unzip it as {repo}, and run this again. "
-             "Behind a company proxy set HTTPS_PROXY (and SSL_CERT_FILE for a company certificate).")
-
-
-def find_web(vpy):
-    """The front end's folder (the one with package.json). Fetched from GitHub when it is missing: cloned with git, or as a zip without it."""
+def find_web():
+    """The front end's folder (the one with package.json). You clone it yourself: Report-FE beside this folder, or any folder named in ATLAS_WEB_DIR."""
     if (WEB_DIR / "package.json").exists():
         return WEB_DIR
-    repo = WEB_DIR.parent
-    if "ATLAS_WEB_DIR" in os.environ:
-        stop(f"ATLAS_WEB_DIR is {WEB_DIR} but there is no package.json in it.")
-    if repo.exists():
-        stop(f"{repo} exists but has no frontend/package.json. Remove it or set ATLAS_WEB_DIR to the front end's folder.")
-    if shutil.which("git"):
-        say(f"The front end is not beside this folder: cloning {WEB_REPO} (branch {WEB_BRANCH}) into {repo} ...")
-        if run(["git", "clone", "--branch", WEB_BRANCH, WEB_REPO, repo]) != 0:
-            stop("git clone failed. Clone the front end yourself, or set ATLAS_WEB_DIR. Behind a company proxy set HTTPS_PROXY.")
-    else:
-        download_web(vpy, repo)
-    if not (WEB_DIR / "package.json").exists():
-        stop(f"The front end was fetched but {WEB_DIR / 'package.json'} is missing. Set ATLAS_WEB_DIR to the folder with package.json.")
+    where = "ATLAS_WEB_DIR" if "ATLAS_WEB_DIR" in os.environ else "the default place (a folder Report-FE beside this one)"
+    stop(f"The front end was not found: there is no package.json in {WEB_DIR}, which is {where}.\n"
+         "Clone the front end yourself and either put it beside this folder as Report-FE (so that Report-FE/frontend/package.json exists) "
+         "or set ATLAS_WEB_DIR to the folder that holds its package.json, then run this file again.")
     return WEB_DIR
 
 
@@ -373,7 +340,7 @@ def cmd_up(watch=True):
     py = python313()
     node, npm = check_node()
     vpy = setup_python(py)
-    web = find_web(vpy)
+    web = find_web()
     setup_web(web, npm)
     made = init_env()
     saved = saved_ports() if pid_of("api") else None
