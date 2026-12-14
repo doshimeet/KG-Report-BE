@@ -18,7 +18,8 @@ def lists(monkeypatch):
     def indicators(text, economy=None, first=None, last=None):
         found = INDICATORS.get(text.lower())
         return [{"database": {"id": found[0], "name": "WDI"}, "id": found[1], "name": found[2], "years": found[3],
-                 "available": True}] if found else []
+                 "available": True, "description": None, "unit": None, "periodicity": "Annual", "available_years": None,
+                 "dimensions": None}] if found else []
     monkeypatch.setattr(data360, "economies", economies)
     monkeypatch.setattr(data360, "indicators", indicators)
 

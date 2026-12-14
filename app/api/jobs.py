@@ -28,6 +28,29 @@ def read_job(id: str, user: Caller, session: db.Db) -> Job:
     return own_job(session, user, id)
 
 
+@router.post("/jobs/{id}/cancel")
+def cancel_job(id: str, user: Caller, session: db.Db) -> Job:
+    """Stops a job. A job that waits never starts. One that runs stops before the next widget, and keeps what it finished.
+
+    The report goes back to the status it had before the job."""
+    job = own_job(session, user, id)
+    if job.status in FINISHED:
+        raise Problem(409, "wrong-state", "The job is finished", f"The job is {job.status}.")
+    job.status, job.updated_at = "cancelled", db.now()
+    report = job.report
+    if job.kind == "export":
+        session.get(db.Export, job.export_id).status = "failed"
+    elif job.kind in ("plan", "generate"):
+        for page in report.pages:
+            for widget in page.widgets:
+                if widget.state == "generating":
+                    widget.state, widget.stage = "planned" if widget.content is None else "draft", None
+        report.status = "draft" if job.widget_id else "outline" if report.pages else "intake"
+    report.updated_at = db.now()
+    session.commit()
+    return job
+
+
 @router.get("/jobs/{id}/events", response_class=StreamingResponse)
 def stream_job(id: str, user: Caller, session: db.Db):
     """The same progress as server-sent events: one event named job each time the job changes, until it is finished."""

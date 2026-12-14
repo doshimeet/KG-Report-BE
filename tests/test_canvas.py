@@ -177,3 +177,18 @@ def test_an_unknown_format_is_refused(client, draft):
 def test_an_error_carries_a_code_for_the_front_end(client):
     assert client.get("/reports/rep_nope").json()["code"] == "not_found"
     assert client.get("/nope").json()["code"] == "not_found"
+
+
+def test_a_job_that_waits_is_cancelled_and_never_starts(client, report, run_jobs):
+    job = client.post(f"/reports/{report['id']}/plan").json()["job_id"]
+    cancelled = client.post(f"/jobs/{job}/cancel")
+    assert (cancelled.status_code, cancelled.json()["status"]) == (200, "cancelled")
+    run_jobs()
+    assert client.get(f"/jobs/{job}").json()["status"] == "cancelled"
+    assert client.get(f"/reports/{report['id']}").json()["status"] == "intake"
+
+
+def test_a_finished_job_cannot_be_cancelled(client, report, run_jobs):
+    job = client.post(f"/reports/{report['id']}/plan").json()["job_id"]
+    run_jobs()
+    assert client.post(f"/jobs/{job}/cancel").status_code == 409

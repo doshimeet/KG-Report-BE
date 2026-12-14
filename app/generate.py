@@ -34,6 +34,8 @@ def apply(session, report: db.Report, job: db.Job) -> None:
         if widget.type in BUILDERS:
             groups.setdefault(json.dumps(widget.plan, sort_keys=True), []).append(widget)
     for widgets in groups.values():
+        if session.scalar(select(db.Job.status).where(db.Job.id == job.id)) == "cancelled":
+            return
         target = widgets[0].plan
         try:
             source = sources.of(target["indicator"])
