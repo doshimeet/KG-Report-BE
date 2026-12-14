@@ -1,0 +1,117 @@
+{
+  "tool": "data360_expand_country_group",
+  "arguments": {
+    "group_code": "LIC"
+  },
+  "saved_at": "2026-12-14T01:58:53Z",
+  "reply": {
+    "group_code": "LIC",
+    "group_name": "Low income",
+    "group_type": "INCOME",
+    "countries": [
+      {
+        "code": "AFG",
+        "name": "Afghanistan"
+      },
+      {
+        "code": "BDI",
+        "name": "Burundi"
+      },
+      {
+        "code": "BFA",
+        "name": "Burkina Faso"
+      },
+      {
+        "code": "CAF",
+        "name": "Central African Republic"
+      },
+      {
+        "code": "COD",
+        "name": "Congo, Dem. Rep."
+      },
+      {
+        "code": "ERI",
+        "name": "Eritrea"
+      },
+      {
+        "code": "ETH",
+        "name": "Ethiopia"
+      },
+      {
+        "code": "GMB",
+        "name": "Gambia, The"
+      },
+      {
+        "code": "GNB",
+        "name": "Guinea-Bissau"
+      },
+      {
+        "code": "LBR",
+        "name": "Liberia"
+      },
+      {
+        "code": "MDG",
+        "name": "Madagascar"
+      },
+      {
+        "code": "MLI",
+        "name": "Mali"
+      },
+      {
+        "code": "MOZ",
+        "name": "Mozambique"
+      },
+      {
+        "code": "MWI",
+        "name": "Malawi"
+      },
+      {
+        "code": "NER",
+        "name": "Niger"
+      },
+      {
+        "code": "PRK",
+        "name": "Korea, Dem. People's Rep."
+      },
+      {
+        "code": "RWA",
+        "name": "Rwanda"
+      },
+      {
+        "code": "SDN",
+        "name": "Sudan"
+      },
+      {
+        "code": "SLE",
+        "name": "Sierra Leone"
+      },
+      {
+        "code": "SOM",
+        "name": "Somalia"
+      },
+      {
+        "code": "SSD",
+        "name": "South Sudan"
+      },
+      {
+        "code": "SYR",
+        "name": "Syrian Arab Republic"
+      },
+      {
+        "code": "TCD",
+        "name": "Chad"
+      },
+      {
+        "code": "UGA",
+        "name": "Uganda"
+      },
+      {
+        "code": "YEM",
+        "name": "Yemen, Rep."
+      }
+    ],
+    "country_codes": "AFG,BDI,BFA,CAF,COD,ERI,ETH,GMB,GNB,LBR,MDG,MLI,MOZ,MWI,NER,PRK,RWA,SDN,SLE,SOM,SSD,SYR,TCD,UGA,YEM",
+    "count": 25,
+    "hierarchy_version": "39.2.0"
+  }
+}

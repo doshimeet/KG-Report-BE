@@ -1,0 +1,153 @@
+{
+  "tool": "data360_get_data",
+  "arguments": {
+    "database_id": "WB_WDI",
+    "indicator_id": "WB_WDI_FP_CPI_TOTL_ZG",
+    "country_code": "KEN;UGA",
+    "start_year": 2015,
+    "end_year": 2020
+  },
+  "saved_at": "2026-12-14T01:58:42Z",
+  "reply": {
+    "count": 12,
+    "total_count": null,
+    "offset": 0,
+    "has_more": false,
+    "next_offset": null,
+    "data": [
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2020",
+        "OBS_VALUE": "3.313323",
+        "claim_id": "c2a89bf8",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2020",
+        "OBS_VALUE": "5.405162",
+        "claim_id": "0ebf8617",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2019",
+        "OBS_VALUE": "2.867588",
+        "claim_id": "7ca20a23",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2019",
+        "OBS_VALUE": "5.239638",
+        "claim_id": "75a8b711",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2018",
+        "OBS_VALUE": "4.689806",
+        "claim_id": "bc175b08",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2018",
+        "OBS_VALUE": "2.616012",
+        "claim_id": "c5b08570",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2017",
+        "OBS_VALUE": "8.00565",
+        "claim_id": "2efe0521",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2017",
+        "OBS_VALUE": "5.209717",
+        "claim_id": "9c851efd",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2016",
+        "OBS_VALUE": "5.706375",
+        "claim_id": "13f5bd00",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2016",
+        "OBS_VALUE": "6.29725",
+        "claim_id": "b7340e31",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2015",
+        "OBS_VALUE": "5.589686",
+        "claim_id": "cc9ca261",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2015",
+        "OBS_VALUE": "6.582154",
+        "claim_id": "2779a71b",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      }
+    ],
+    "metadata": {
+      "idno": "WB_WDI_FP_CPI_TOTL_ZG",
+      "name": "Inflation, consumer prices (annual % growth)",
+      "database_id": "WB_WDI",
+      "database_name": "World Development Indicators (WDI)",
+      "measurement_unit": "%",
+      "periodicity": "Annual",
+      "definition_short": null
+    },
+    "error": null,
+    "failed_validation": [
+      "ref_area_filter=member_economies_only applies only when REF_AREA is unpinned (omit country_code and do not set REF_AREA to specific codes); filter was not applied."
+    ]
+  }
+}
