@@ -12,7 +12,7 @@ from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app import catalog, db, files
 
@@ -141,6 +141,18 @@ def body(widget: dict, styles: dict) -> list:
         named = ", ".join(f'<font color="#{series_color(position).hexval()[2:]}">{escape(line["name"])}</font>'
                           for position, line in enumerate(content["series"]))
         return [picture(content), Paragraph(f"{escape(content['y']['title'])}: {named}", styles["caption"])]
+    if type == "image":
+        from app.export_formats import image_bytes
+        data = image_bytes(content.get("image_id"))
+        if not data:
+            return []
+        wide, tall = ImageReader(BytesIO(data)).getSize()
+        scale = min(WIDTH / wide, 90 * mm / tall)
+        return [Image(BytesIO(data), width=wide * scale, height=tall * scale, hAlign="LEFT")]
+    if type == "map":
+        from app.export_formats import rows_of
+        head, found = rows_of(widget)
+        return [table([head, *found], styles, (1,))]
     columns = content["columns"]
     rows = [[column["label"] for column in columns]]
     rows += [[shown(row[column["key"]]) if isinstance(row[column["key"]], dict) else row[column["key"]]
@@ -222,7 +234,9 @@ def render(version: db.Version) -> bytes:
 
 
 def apply(session, report: db.Report, job: db.Job) -> None:
+    from app.export_formats import RENDERERS
     export = session.get(db.Export, job.export_id)
-    data = render(session.get(db.Version, export.version_id))
+    version = session.get(db.Version, export.version_id)
+    data = RENDERERS[export.format](version) if export.format in RENDERERS else render(version)
     files.put(export.name, data)
     export.status, export.size, job.done = "ready", len(data), 1

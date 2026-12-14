@@ -9,7 +9,8 @@ from sqlalchemy import select
 from app import catalog, checks, db, files, model, queue, suggest, usage, versions
 from app.auth import Caller
 from app.errors import Problem, invalid
-from app.schemas import (CreateReport, ExportAccepted, Intake, JobAccepted, OutlineEdit, Report, ReportSummary,
+from app.export_formats import CONTENT_TYPES
+from app.schemas import (CreateReport, ExportAccepted, ExportOut, ExportRequest, Intake, JobAccepted, OutlineEdit, Report, ReportSummary,
                          Suggestion, Version)
 
 router = APIRouter()
@@ -45,10 +46,10 @@ def not_in_the_catalog(intake: Intake) -> list[dict]:
     return errors
 
 
-def own_report(session, user, id: str) -> db.Report:
+def own_report(session, user, id: str, deleted: bool = False) -> db.Report:
     row = session.get(db.Report, id)
-    # Another author's report answers like one that does not exist.
-    if row is None or row.owner_id != user.id:
+    # Another author's report answers like one that does not exist. So does a deleted one, until it is restored.
+    if row is None or row.owner_id != user.id or bool(row.deleted_at) != deleted:
         raise Problem(404, "not-found", "Report not found", "No report has this ID.")
     return row
 
@@ -89,7 +90,8 @@ def start_job(session, request: Request, report: db.Report, kind: str, total: in
 
 @router.get("/reports")
 def list_reports(user: Caller, session: db.Db) -> list[ReportSummary]:
-    newest_first = select(db.Report).where(db.Report.owner_id == user.id).order_by(db.Report.updated_at.desc())
+    newest_first = select(db.Report).where(db.Report.owner_id == user.id, db.Report.deleted_at.is_(None)) \
+        .order_by(db.Report.updated_at.desc())
     return session.scalars(newest_first).all()
 
 
@@ -109,6 +111,24 @@ def create_report(body: CreateReport, user: Caller, session: db.Db) -> Report:
 @router.get("/reports/{id}")
 def read_report(id: str, user: Caller, session: db.Db) -> Report:
     return own_report(session, user, id)
+
+
+@router.delete("/reports/{id}", status_code=204)
+def delete_report(id: str, user: Caller, session: db.Db):
+    """Takes the report off the list. It is kept, so that POST /reports/{id}/restore brings it back (Undo)."""
+    report = own_report(session, user, id)
+    if report.status in ("planning", "generating"):
+        raise Problem(409, "wrong-state", "The report cannot be deleted now", f"A job runs on the report (status {report.status}).")
+    report.deleted_at = db.now()
+    session.commit()
+
+
+@router.post("/reports/{id}/restore")
+def restore_report(id: str, user: Caller, session: db.Db) -> Report:
+    report = own_report(session, user, id, deleted=True)
+    report.deleted_at = None
+    session.commit()
+    return report
 
 
 @router.get("/reports/{id}/versions")
@@ -136,8 +156,9 @@ def finalise(id: str, user: Caller, session: db.Db) -> Version:
 
 
 @router.post("/versions/{id}/exports", status_code=202)
-def start_export(id: str, request: Request, user: Caller, session: db.Db) -> ExportAccepted:
-    """Starts the job that makes a PDF of one version."""
+def start_export(id: str, request: Request, user: Caller, session: db.Db, body: ExportRequest | None = None) -> ExportAccepted:
+    """Starts the job that makes a file of one version: pdf (the default), html, docx or pptx."""
+    kind = body.format if body else "pdf"
     version = session.get(db.Version, id)
     if version is None:
         raise Problem(404, "not-found", "Version not found", "No version has this ID.")
@@ -147,10 +168,21 @@ def start_export(id: str, request: Request, user: Caller, session: db.Db) -> Exp
                       "A check with a blocking finding stops the export of this version. The findings are in the "
                       "run of the checks.", run_id=version.checks["run_id"])
     export = db.Export(id=db.new_id("exp"), report_id=report.id, version_id=version.id, status="queued",
-                       file_name=f"{report.title} v{version.number}.pdf", created_at=db.now())
-    export.name = f"{export.id}.pdf"
+                       file_name=f"{report.title} v{version.number}.{kind}", created_at=db.now(), format=kind)
+    export.name = f"{export.id}.{kind}"
     session.add(export)
     return {"export_id": export.id, **start_job(session, request, report, "export", 1, report.status, export=export)}
+
+
+@router.get("/exports/{id}")
+def read_export(id: str, user: Caller, session: db.Db) -> ExportOut:
+    """The state of one export: queued, ready or failed."""
+    export = session.get(db.Export, id)
+    if export is None:
+        raise Problem(404, "not-found", "Export not found", "No export has this ID.")
+    own_report(session, user, export.report_id)
+    return {"id": export.id, "version_id": export.version_id, "status": export.status, "format": export.format or "pdf",
+            "file_name": export.file_name, "size_bytes": export.size, "created_at": export.created_at}
 
 
 @router.get("/exports/{id}/download")
@@ -162,7 +194,7 @@ def download(id: str, user: Caller, session: db.Db) -> Response:
     if export.status != "ready":
         raise Problem(409, "wrong-state", "The file is not there yet", f"The export is {export.status}.")
     name = quote(export.file_name)
-    return Response(files.get(export.name), media_type="application/pdf",
+    return Response(files.get(export.name), media_type=CONTENT_TYPES[export.format or "pdf"],
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
 

@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException
 
 from app import catalog, checks, db
 from app.api import checks as check_runs
-from app.api import chats, claims, config, data, documents, images, jobs, lookups, pages, plans, reports, usage, widgets
+from app.api import canvas, chats, claims, config, data, documents, images, jobs, lookups, pages, plans, reports, usage, widgets
 from app.auth import current_user
 from app.errors import Problem, invalid
 from app.settings import settings
@@ -28,7 +28,7 @@ calls = logging.getLogger("app.requests")
 
 app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
               redoc_url=None)
-for group in (config, data, documents, images, chats, lookups, reports, plans, pages, jobs, claims, widgets, usage, check_runs):
+for group in (config, data, documents, images, chats, canvas, lookups, reports, plans, pages, jobs, claims, widgets, usage, check_runs):
     app.include_router(group.router, prefix=API, dependencies=[Depends(current_user)])
 
 if unknown := [rule.id for rule in catalog.CHECKS.rules if rule.id not in checks.RULES]:
@@ -44,9 +44,17 @@ def health():
     return {"status": "ok"}
 
 
+# What the front end maps to its own text: a code, never display text. A kind that is not here is its own code, with _ for -.
+CODES = {"not-signed-in": "unauthenticated", "not-allowed": "access", "stale-write": "conflict", "wrong-state": "conflict",
+         "validation": "validation", "source-unavailable": "data_source_unavailable", "ai-work-stopped": "kill_switch",
+         "usage-cap-reached": "rate_limited"}
+PHRASES = {401: "unauthenticated", 403: "access", 404: "not_found", 409: "conflict", 422: "validation", 429: "rate_limited"}
+
+
 def problem(request: Request, status: int, title: str, detail: str, kind: str | None = None, headers=None, **extra):
-    body = {"type": PROBLEM_TYPES + kind if kind else "about:blank", "title": title, "status": status, "detail": detail,
-            "correlation_id": request.state.correlation_id, **extra}
+    code = CODES.get(kind) or (kind or PHRASES.get(status, HTTPStatus(status).phrase.lower().replace(" ", "_"))).replace("-", "_")
+    body = {"type": PROBLEM_TYPES + kind if kind else "about:blank", "title": title, "status": status, "code": code,
+            "detail": detail, "correlation_id": request.state.correlation_id, **extra}
     request.state.problem = f"{title}: {detail}" + (f" {extra}" if extra else "")  # shown on the request's log line
     return JSONResponse(body, status, headers, media_type="application/problem+json")
 

@@ -165,6 +165,18 @@ class Version(VersionRef):
     checks: CheckSummary | None = None
 
 
+class VersionDetail(Version):
+    """One version with the report as it was, and the claims it was written from."""
+    report: dict
+    claims: list[dict]
+
+
+class WidgetVersion(Model):
+    version: VersionRef
+    created_at: Timestamp
+    widget: dict
+
+
 class Finding(Model):
     rule: str
     severity: Literal["info", "warn", "blocking"]
@@ -364,14 +376,44 @@ class PageRef(Sent):
     widgets: list[WidgetRef] = Field(max_length=200)
 
 
+class PageEdit(Sent):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    columns: int | None = Field(None, ge=1, le=3)
+    # Where the page goes in the report, counted from 0.
+    position: int | None = Field(None, ge=0, le=200)
+
+
+class ReportLayout(Sent):
+    """The pages of the report in their new order."""
+    pages: list[WidgetRef] = Field(max_length=200)
+
+
 class NewPage(Sent):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] = "New page"
     columns: int = Field(2, ge=1, le=3)
 
 
+class WidgetLayout(Sent):
+    """Layout only: it makes no new version of a widget. Sizes are in canvas units."""
+    width_px: int | None = Field(None, ge=100, le=4000)
+    height_px: int | None = Field(None, ge=100, le=4000)
+    page_break_before: bool | None = None
+    row_break_before: bool | None = None
+    # The order and the format of the parts of a widget: title, description, content, source.
+    sections: list[Annotated[str, StringConstraints(max_length=30)]] | None = Field(None, max_length=10)
+
+
 class Placed(Sent):
     id: str
     width: Literal["full", "half", "third"] | None = None
+    layout: WidgetLayout | None = None
+
+
+class WidgetPatch(Sent):
+    """Layout and title of a widget. It touches no content, so it makes no new version and needs no row version."""
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    width: Literal["full", "half", "third"] | None = None
+    layout: WidgetLayout | None = None
 
 
 class LayoutEdit(Sent):
@@ -444,7 +486,7 @@ class NewWidget(Model):
     instruction: Instruction | None = None
     # An image widget: {"image_id", "alt", "fit"}. It is ready at once and no job fills it.
     content: dict | None = None
-    layout: dict | None = None
+    layout: WidgetLayout | None = None
 
 
 class Created(Model):
@@ -521,6 +563,21 @@ class SwitchChange(Model):
 
 class ExportAccepted(JobAccepted):
     export_id: str
+
+
+class ExportRequest(Model):
+    """The file to make of a version. Left out, a PDF."""
+    format: Literal["pdf", "html", "docx", "pptx"] = "pdf"
+
+
+class ExportOut(Model):
+    id: str
+    version_id: str
+    status: Literal["queued", "ready", "failed"]
+    format: Literal["pdf", "html", "docx", "pptx"]
+    file_name: str
+    size_bytes: int | None
+    created_at: Timestamp
 
 
 class Progress(Model):

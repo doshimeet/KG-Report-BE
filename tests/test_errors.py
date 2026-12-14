@@ -24,7 +24,7 @@ def test_unknown_path_answers_with_a_problem(client):
     assert reply.status_code == 404
     assert reply.headers["content-type"] == "application/problem+json"
     body = reply.json()
-    assert set(body) == {"type", "title", "status", "detail", "correlation_id"}
+    assert set(body) == {"type", "title", "status", "code", "detail", "correlation_id"}
     assert body["status"] == 404
     assert body["correlation_id"] == reply.headers["x-correlation-id"]
 
