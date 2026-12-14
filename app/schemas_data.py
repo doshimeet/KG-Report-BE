@@ -3,7 +3,7 @@ from typing import Annotated
 
 from pydantic import Field, StringConstraints
 
-from app.schemas import Coded, Model, Named, Period, YearSpan
+from app.schemas import Coded, Model, Named, Period, WidgetRecipe, YearSpan
 
 Code = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_]{2,12}$")]
 IndicatorId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.\-]{2,100}$", max_length=100)]
@@ -23,7 +23,7 @@ class PageTemplate(Model):
     id: str
     label: str
     layouts: list[str]
-    widgets: list[dict]
+    widgets: list[WidgetRecipe]
 
 
 class IndicatorDetail(Model):

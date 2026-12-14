@@ -168,6 +168,16 @@ def add_widget(body: NewWidget, request: Request, user: Caller, session: db.Db) 
     if report.status != "draft":
         raise Problem(409, "wrong-state", "A widget cannot be added now",
                       f"The report is in status {report.status}. A widget is added to a draft.")
+    if body.type == "image":
+        # A picture is chosen by the author: it is ready at once, and no job and no indicator is needed.
+        widget = plan.widget("image", body.title or "Image", body.width, None)
+        widget.content = {"image_id": None, "alt": "", "fit": "contain"} | (body.content or {})
+        widget.layout = body.layout and body.layout.model_dump(exclude_none=True)
+        widget.position = len(page.widgets)
+        page.widgets.append(widget)
+        report.updated_at = db.now()
+        session.commit()
+        return {"widget": widget, "job_id": None}
     chosen = body.indicator.model_dump() if body.indicator else next(iter(report.intake["indicators"]), None)
     if body.by_hand and body.type != "narrative":
         raise invalid([{"field": "type", "message": "Only a text can be written by hand."}])
@@ -186,6 +196,7 @@ def add_widget(body: NewWidget, request: Request, user: Caller, session: db.Db) 
     widget = plan.widget(body.type, body.title or (plan.title(body.type, shown) if shown else "Text"), body.width,
                          None if body.type == "narrative" else shown)
     widget.position = len(page.widgets)
+    widget.layout = body.layout and body.layout.model_dump(exclude_none=True)
     page.widgets.append(widget)
     if body.by_hand:
         widget.state, widget.content, widget.verified = "draft", {"blocks": []}, {"n": 0, "m": 0}
@@ -203,6 +214,10 @@ def remove_widget(id: str, widget_id: str, user: Caller, session: db.Db) -> Resp
     if widget.page_id != id:
         raise Problem(404, "not-found", "Widget not found", "The page has no widget with this ID.")
     editable(widget, report)
+    # Kept, so that Undo (POST /pages/{id}/widgets/{widget_id}/restore) can put it back.
+    session.add(db.DeletedWidget(id=widget.id, page_id=id, report_id=report.id, position=widget.position,
+                                 data={column.name: getattr(widget, column.name) for column in db.Widget.__table__.columns
+                                       if column.name not in ("id", "page_id", "position")}, deleted_at=db.now()))
     session.delete(widget)
     session.flush()
     session.expire(report)

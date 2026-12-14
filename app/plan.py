@@ -59,7 +59,7 @@ def from_templates(report: db.Report) -> None:
     """The pages the author picked in the guided form, each with the widgets of its template."""
     intake = report.intake
     templates = {template.id: template for template in catalog.PAGE_TEMPLATES}
-    if not intake["indicators"] and any(widget["type"] not in ("narrative", "image")
+    if not intake["indicators"] and any(widget.type not in ("narrative", "image")
                                         for choice in intake["pages"] for widget in templates[choice["template"]].widgets):
         raise Failure("no-indicator", "The request names no indicator. Pick at least one.")
     shown = [target(intake, chosen) for chosen in intake["indicators"]]
