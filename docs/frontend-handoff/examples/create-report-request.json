@@ -22,6 +22,9 @@
     "period": {
       "from": 2019,
       "to": 2023
-    }
+    },
+    "sources": [],
+    "external_publishing": false,
+    "pages": null
   }
 }

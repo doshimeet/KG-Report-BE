@@ -1,0 +1,16 @@
+[
+  {"id": "header-charts", "label": "Header and charts", "layouts": ["one-column", "two-columns"],
+   "widgets": [{"type": "narrative", "width": "full"}, {"type": "chart", "width": "half"}, {"type": "chart", "width": "half"}]},
+  {"id": "key-figures", "label": "Key figures", "layouts": ["three-columns"],
+   "widgets": [{"type": "kpi", "width": "third"}, {"type": "kpi", "width": "third"}, {"type": "kpi", "width": "third"}]},
+  {"id": "data-table", "label": "Data table", "layouts": ["one-column"],
+   "widgets": [{"type": "table", "width": "full"}]},
+  {"id": "text", "label": "Text", "layouts": ["one-column"],
+   "widgets": [{"type": "narrative", "width": "full"}]},
+  {"id": "chart", "label": "Chart", "layouts": ["one-column"],
+   "widgets": [{"type": "chart", "width": "full"}]},
+  {"id": "text-chart", "label": "Text and chart", "layouts": ["two-columns"],
+   "widgets": [{"type": "narrative", "width": "half"}, {"type": "chart", "width": "half"}]},
+  {"id": "text-diagram", "label": "Text and diagram", "layouts": ["two-columns"],
+   "widgets": [{"type": "narrative", "width": "half"}, {"type": "image", "width": "half"}]}
+]

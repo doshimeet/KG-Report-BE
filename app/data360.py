@@ -182,14 +182,14 @@ def members(code: str) -> list[dict] | None:
     return [{"code": one["code"], "name": one["name"]} for one in found.get("countries") or []] or None
 
 
-def economies(text: str) -> list[dict]:
+def economies(text: str, expand: bool = True) -> list[dict]:
     """Economies and groups of economies whose name or code matches the text, best match first.
 
-    A group carries its members, for the best three groups of the answer."""
+    A group carries its members, for the best three groups of the answer, unless expand is False."""
     found = call("data360_find_codelist_value", {"codelist_type": "REF_AREA", "query": text, "limit": 10})
     matches = [{"code": match["id"], "name": match["name"], "is_group": match["is_group"], "score": match["score"],
                 "members": None} for match in found.get("result") or []]
-    for match in [match for match in matches if match["is_group"]][:3]:
+    for match in [match for match in matches if match["is_group"]][:3] if expand else []:
         match["members"] = members(match["code"])
     return matches
 

@@ -32,7 +32,10 @@
     "period": {
       "from": 2019,
       "to": 2023
-    }
+    },
+    "sources": [],
+    "external_publishing": false,
+    "pages": null
   },
   "verified": null,
   "current_version": null,
@@ -70,7 +73,8 @@
           },
           "content": null,
           "insight": null,
-          "proposal": null
+          "proposal": null,
+          "layout": null
         },
         {
           "id": "wid_text",
@@ -86,7 +90,8 @@
           "plan": null,
           "content": null,
           "insight": null,
-          "proposal": null
+          "proposal": null,
+          "layout": null
         },
         {
           "id": "wid_chart",
@@ -116,7 +121,8 @@
           },
           "content": null,
           "insight": null,
-          "proposal": null
+          "proposal": null,
+          "layout": null
         },
         {
           "id": "wid_table",
@@ -146,7 +152,8 @@
           },
           "content": null,
           "insight": null,
-          "proposal": null
+          "proposal": null,
+          "layout": null
         }
       ]
     }
