@@ -1,0 +1,130 @@
+"""The chat reply: the request is read from the conversation, the numbers come from Data360, and the words around them
+come from a template. No AI model is called, so nothing the author typed or uploaded leaves this machine."""
+import logging
+import threading
+
+from sqlalchemy import select
+
+from app import builders, data360, data_query, db, documents, parse
+from app.errors import Failure
+
+log = logging.getLogger(__name__)
+# Tests set it, so that the reply is made in the request and not in a thread.
+INLINE = False
+QUESTIONS = {
+    "economies": "Which economies should I use? Name one or more countries or groups, for example Kenya or low income countries.",
+    "indicators": "Which indicator would you like to see? For example GDP per capita, inflation or population.",
+    "period": "Which years should the data cover?",
+}
+TITLES = {"chart": "{short}: bar chart", "kpi": "{short}: key figures", "table": "{short}: table"}
+
+
+def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict) -> dict:
+    return {"id": db.new_id("cw"), "type": kind, "title": title, "content": content, "query_id": query_id, "plan": shown}
+
+
+def widgets_for(answer: dict, fields: dict) -> list[dict]:
+    """A chart, the key figures and a table for each indicator of the request, made from the claims of the query."""
+    with db.open_session() as session:
+        rows = session.scalars(select(db.QueryClaim).where(db.QueryClaim.query_id == answer["query_id"])).all()
+    claims = sorted((row.data for row in rows), key=lambda claim: (claim["economy"]["code"], claim["period"]))
+    out = []
+    for one in fields["indicators"]:
+        made = [claim for claim in claims if claim["indicator"]["id"] == one["id"]]
+        if not made:
+            continue
+        about = data360.metadata(one["database_id"], one["id"])["indicator_metadata"]
+        shown = {"indicator": {"source": "data360", "database": one["database_id"], "id": one["id"], "name": one["name"]},
+                 "economies": [economy["code"] for economy in fields["economies"]], "period": fields["period"]}
+        short = builders.short(about)
+        chart = builders.chart(about, made) | {"chart_type": "bar"}
+        for kind, content in (("chart", chart), ("kpi", builders.kpi(about, made)), ("table", builders.table(about, made))):
+            out.append(new_widget(kind, TITLES[kind].format(short=short), content, answer["query_id"], shown))
+    return out
+
+
+def sentence(fields: dict, answer: dict, count: int, limited: bool, unresolved: list[dict]) -> str:
+    names = ", ".join(one["name"] for one in fields["indicators"])
+    where = " and ".join(economy["name"] for economy in fields["economies"])
+    period = fields["period"]
+    text = f"Here is the data you asked for: {names} in {where}, {period['from']} to {period['to']}, shown in {count} widgets."
+    if limited:
+        text += f" Data are available only for {period['from']} to {period['to']}, so the period was adjusted."
+    if answer["missing"]:
+        text += " Some years have no value and are left out: " + "; ".join(
+            f"{gap['economy']} {', '.join(map(str, gap['years']))}" for gap in answer["missing"]) + "."
+    if unresolved:
+        text += " I could not find " + ", ".join(f"'{one['name']}'" for one in unresolved) + ", so it is left out."
+    return text
+
+
+def make(chat_id: str, message_id: str) -> None:
+    """Writes the reply of one assistant message. Runs in a thread, so it opens its own session."""
+    try:
+        with db.open_session() as session:
+            chat = session.get(db.Chat, chat_id)
+            history = [{"role": row.role, "text": row.text} for row in chat.messages if not row.cleared and row.id != message_id
+                       and row.status != "failed"]
+            document = session.get(db.Document, chat.document_id) if chat.document_id else None
+            report = session.get(db.Report, chat.report_id) if chat.report_id else None
+            context = report and {"economies": report.intake["economies"], "period": report.intake["period"]}
+            owner = chat.owner_id
+        result = parse.parse(history, context)
+        body = {"request": result["fields"]}
+        quotes = documents.search([document], history[-1]["text"], 2) if document and document.status == "ready" else []
+        agent = "document-synthesis" if quotes else "data-assistant"
+        if not result["complete"]:
+            body["question"] = result["question"]
+            if quotes:
+                text, body["question"] = "Here is what the document says about it.", None
+            else:
+                text = QUESTIONS[result["question"]["topic"]]
+        else:
+            fields = result["fields"]
+            answer = data_query.query(owner, {
+                "indicators": [{"database_id": one["database_id"], "indicator_id": one["id"]} for one in fields["indicators"]],
+                "economies": [economy["code"] for economy in fields["economies"]], "period": fields["period"]})
+            widgets = widgets_for(answer, fields)
+            if widgets:
+                body["widgets"], text = widgets, sentence(fields, answer, len(widgets), result["limited"], result["unresolved"])
+            else:
+                text = ("There is no existing data for " + ", ".join(one["name"] for one in fields["indicators"]) +
+                        f" in {' and '.join(e['name'] for e in fields['economies'])}, {fields['period']['from']} to {fields['period']['to']}.")
+        body["quotes"] = quotes
+        finish(chat_id, message_id, "done", text, body, agent)
+    except Failure as error:
+        log.warning("chat %s: %s", chat_id, error.message)
+        finish(chat_id, message_id, "failed", "The data source gave no answer. Try again.", {"error": {"code": "data_source_unavailable"}})
+    except Exception:
+        log.exception("chat %s: the reply failed", chat_id)
+        finish(chat_id, message_id, "failed", "The reply failed. Try again.", {"error": {"code": "internal"}})
+
+
+def finish(chat_id: str, message_id: str, status: str, text: str, body: dict, agent: str | None = None) -> None:
+    with db.open_session() as session:
+        row = session.get(db.Message, message_id)
+        # A reply the author stopped stays stopped.
+        if row is None or row.status != "streaming":
+            return
+        row.status, row.text, row.body = status, text, {**body, "agent": agent, "model": "rules" if agent else None}
+        chat = session.get(db.Chat, chat_id)
+        chat.updated_at = db.now()
+        session.commit()
+
+
+def start(chat_id: str, message_id: str) -> None:
+    if INLINE:
+        make(chat_id, message_id)
+    else:
+        threading.Thread(target=make, args=(chat_id, message_id), daemon=True).start()
+
+
+def intake_from(request: dict, title: str, catalog_persona) -> dict:
+    """The intake of a report made from a chat's request."""
+    return {"request": title[:2000] or "From a chat", "report_type": "scratch",
+            "persona": {"id": catalog_persona.id, "version": catalog_persona.version}, "audience": catalog_persona.audience,
+            "tone": catalog_persona.tone, "length": catalog_persona.length,
+            "economies": [economy["code"] for economy in request["economies"]],
+            "indicators": [{"source": "data360", "database": one["database_id"], "id": one["id"]} for one in request["indicators"]],
+            "period": request["period"], "sources": [], "external_publishing": False, "pages": None}
+

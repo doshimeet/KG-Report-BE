@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException
 
 from app import catalog, checks, db
 from app.api import checks as check_runs
-from app.api import claims, config, data, jobs, lookups, pages, plans, reports, usage, widgets
+from app.api import chats, claims, config, data, documents, images, jobs, lookups, pages, plans, reports, usage, widgets
 from app.auth import current_user
 from app.errors import Problem, invalid
 from app.settings import settings
@@ -28,7 +28,7 @@ calls = logging.getLogger("app.requests")
 
 app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
               redoc_url=None)
-for group in (config, data, lookups, reports, plans, pages, jobs, claims, widgets, usage, check_runs):
+for group in (config, data, documents, images, chats, lookups, reports, plans, pages, jobs, claims, widgets, usage, check_runs):
     app.include_router(group.router, prefix=API, dependencies=[Depends(current_user)])
 
 if unknown := [rule.id for rule in catalog.CHECKS.rules if rule.id not in checks.RULES]:

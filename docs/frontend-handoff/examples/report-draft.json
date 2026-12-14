@@ -194,7 +194,10 @@
             "chart_type": "line",
             "allowed_chart_types": [
               "line",
-              "bar"
+              "bar",
+              "area",
+              "pie",
+              "scatter"
             ],
             "x": {
               "title": "Year"
