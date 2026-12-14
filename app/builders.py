@@ -36,7 +36,7 @@ def chart(indicator: dict, made: list[dict]) -> dict:
     periods = sorted(claim["period"] for claim in made)
     names = ", ".join(line["name"] for line in series)
     moved = writer.trend(made) if len(series) == 1 else ""
-    return {"chart_type": "line", "allowed_chart_types": ["line", "bar"], "x": {"title": period_label(indicator)},
+    return {"chart_type": "line", "allowed_chart_types": ["line", "bar", "area", "pie", "scatter"], "x": {"title": period_label(indicator)},
             "y": {"title": indicator["name"], "unit": indicator["measurement_unit"]}, "series": series,
             "description": f"Line chart of {short(indicator)} in {names} from {periods[0]} to {periods[-1]}.{moved}"}
 
@@ -49,6 +49,17 @@ def table(indicator: dict, made: list[dict]) -> dict:
                      for claim in made]}
 
 
+def map_(indicator: dict, made: list[dict]) -> dict:
+    """The latest value of each economy, for a map. value and claim_id are the fields of the contract. claim, display and
+    verified are what the verifier reads, as in every other widget."""
+    latest = [group[-1] for group in by_economy(made)]
+    year = max(int(claim["period"]) for claim in latest)
+    return {"indicator": {"id": indicator["idno"], "database_id": indicator["database_id"], "name": indicator["name"]},
+            "unit": indicator["measurement_unit"], "year": year,
+            "values": [{"economy": claim["economy"]["code"], "name": claim["economy"]["name"], "value": float(claim["value"]),
+                        "claim_id": claim["id"], **claims.ref(claim)} for claim in latest if int(claim["period"]) == year]}
+
+
 def source_line(made: list[dict]) -> str:
     """Where the claims of a widget come from, and when the newest of them was fetched."""
     fetched = datetime.strptime(max(claim["retrieved_at"] for claim in made), "%Y-%m-%dT%H:%M:%SZ")
@@ -57,4 +68,4 @@ def source_line(made: list[dict]) -> str:
     return f"Source: {names}. Retrieved {fetched:%B} {fetched.day}, {fetched.year}."
 
 
-BUILDERS = {"kpi": kpi, "chart": chart, "table": table}
+BUILDERS = {"kpi": kpi, "chart": chart, "table": table, "map": map_}

@@ -83,7 +83,7 @@ def test_a_chart_changes_to_bars_without_a_job(client, edit, widget):
 
 
 @pytest.mark.parametrize("type, content, field", [
-    ("chart", {"chart_type": "pie"}, "content.chart_type"),
+    ("chart", {"chart_type": "radar"}, "content.chart_type"),
     ("chart", {"chart_type": "bar", "series": []}, "content.series"),
     ("kpi", {"items": []}, "content"),
     ("table", {"rows": []}, "content"),

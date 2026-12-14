@@ -228,8 +228,8 @@ def test_a_request_on_a_chart_proposes_an_insight_and_a_kind_of_chart(client, dr
 
 
 def test_a_kind_of_chart_that_is_not_offered_is_left_out(client, draft, widget, ask, answers):
-    answers({"text": "Lowest in 2020.", "chart_type": "pie"})
-    ask(widget("chart"), "Make it a pie.")
+    answers({"text": "Lowest in 2020.", "chart_type": "radar"})
+    ask(widget("chart"), "Make it a radar.")
     assert by_type(client, draft)["chart"]["proposal"]["content"] is None
 
 
