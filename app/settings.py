@@ -7,7 +7,8 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     # No defaults: a setting that is missing or misspelled stops the app at start.
-    auth_mode: Literal["dev", "entra"]
+    # dev: every request is the fixed local user. token: a request must carry the shared token API_TOKEN as a bearer token. entra: not built.
+    auth_mode: Literal["dev", "token", "entra"]
     cors_origins: list[str]
     database_url: str
     # A Service Bus connection string, "local" (the jobs wait in the database and one worker reads them: no container needed) or "memory" (tests).
@@ -20,6 +21,8 @@ class Settings(BaseSettings):
     data360_url: str
     model_name: str
     model_key: str
+    # The one setting that has a default: a laptop in dev mode needs none. AUTH_MODE=token needs one of at least 24 characters.
+    api_token: str = ""
 
 
 def load() -> Settings:

@@ -20,7 +20,9 @@ NEEDS_MODEL = [("POST", re.compile(r"^/reports/[^/]+/suggestions$")), ("POST", r
 def expected(method: str, path: str, status: int) -> bool:
     if status == 503 and any(method == m and pattern.match(path) for m, pattern in NEEDS_MODEL):
         return True
-    return status == 404 and path.startswith("/proposals/")
+    # A shared token is one author, never the product owner. And a plan job on a quick worker may finish before it is cancelled.
+    return (status == 404 and path.startswith("/proposals/")) or (method == "PUT" and path == "/admin/ai-work" and status == 403) or \
+        (method == "POST" and path.endswith("/cancel") and status == 409)
 
 
 def main(base: str) -> int:

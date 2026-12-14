@@ -47,10 +47,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_2b348ae702a4",
+  "id": "job_ce9e59f85d99",
   "kind": "plan",
   "status": "queued",
-  "report_id": "rep_8e92fe41c487",
+  "report_id": "rep_e39856bc5cd8",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -59,8 +59,8 @@ Answer `200`:
   },
   "widgets": [],
   "error": null,
-  "created_at": "2026-12-14T02:08:43Z",
-  "updated_at": "2026-12-14T02:08:43Z"
+  "created_at": "2026-12-14T02:56:24Z",
+  "updated_at": "2026-12-14T02:56:24Z"
 }
 ```
 
@@ -119,10 +119,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_2b348ae702a4",
+  "id": "job_ce9e59f85d99",
   "kind": "plan",
   "status": "cancelled",
-  "report_id": "rep_8e92fe41c487",
+  "report_id": "rep_e39856bc5cd8",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -131,8 +131,8 @@ Answer `200`:
   },
   "widgets": [],
   "error": null,
-  "created_at": "2026-12-14T02:08:43Z",
-  "updated_at": "2026-12-14T02:08:43Z"
+  "created_at": "2026-12-14T02:56:24Z",
+  "updated_at": "2026-12-14T02:56:24Z"
 }
 ```
 
@@ -167,7 +167,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: job\ndata: {\"id\":\"job_ea3f00d5d8ed\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_8e92fe41c487\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_2dd5048ece20\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_bf8f4f0afbfd\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_5d900406c764\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_1dd9c0f0ffa6\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_d14c5829091f\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_d05720c7e99e\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"created_at\":\"2026-12-14T02:08:43Z\",\"updated_at\":\"2026-12-14T02:08:43Z\"}\n\n"
+  "_event_stream": "event: job\ndata: {\"id\":\"job_109e6dc3f02a\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_e39856bc5cd8\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_7a7a76f63e1c\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_2e2f7a2115f3\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_0bf7dfce518a\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_c639a6db26b9\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_c57bd2177524\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_34e642f62efc\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"created_at\":\"2026-12-14T02:56:24Z\",\"updated_at\":\"2026-12-14T02:56:24Z\"}\n\n"
 }
 ```
 
