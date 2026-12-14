@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import JSON, ForeignKey, String, create_engine, inspect, update
+from sqlalchemy import JSON, ForeignKey, LargeBinary, String, Text, create_engine, inspect, text, update
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 from app.settings import settings
@@ -33,14 +33,21 @@ Db = Annotated[Session, Depends(session)]
 
 
 def check(engine) -> None:
-    """Stops the start when a table was made by older code. Tables are created at start and never altered."""
+    """Tables are created at start. A table made by older code gets the columns it lacks when they may be empty
+    (they are added); a missing column that must hold a value stops the start."""
     found = inspect(engine)
     for table in Base.metadata.sorted_tables:
         if found.has_table(table.name):
-            missing = {column.name for column in table.columns} - {column["name"] for column in found.get_columns(table.name)}
-            if missing:
-                raise SystemExit(f"Table {table.name} lacks {sorted(missing)}. The database was made by older code. "
-                                 "Move it aside and start again.")
+            have = {column["name"] for column in found.get_columns(table.name)}
+            for column in table.columns:
+                if column.name in have:
+                    continue
+                if not column.nullable:
+                    raise SystemExit(f"Table {table.name} lacks {column.name}. The database was made by older code. "
+                                     "Move it aside and start again.")
+                kind = column.type.compile(engine.dialect)
+                with engine.begin() as connection:
+                    connection.execute(text(f'ALTER TABLE {table.name} ADD {column.name} {kind}'))
 
 
 class Base(DeclarativeBase):
@@ -68,6 +75,8 @@ class Report(Base):
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     intake: Mapped[dict] = mapped_column(JSON)
+    # Set when the author deleted the report. It stays for the undo.
+    deleted_at: Mapped[datetime | None]
     pages: Mapped[list["Page"]] = relationship(order_by="Page.position", cascade="all, delete-orphan")
     claim_rows: Mapped[list["Claim"]] = relationship(cascade="all, delete-orphan")
     versions: Mapped[list["Version"]] = relationship(order_by="Version.number", cascade="all, delete-orphan")
@@ -133,6 +142,9 @@ class Widget(Base):
     verified: Mapped[dict | None] = mapped_column(JSON)
     # What stands out, in a sentence or two: {"children": text and numbers, "origin": who wrote it}.
     insight: Mapped[dict | None] = mapped_column(JSON)
+    # Layout only, and never a new version of the widget: {"width_px", "height_px", "page_break_before",
+    # "row_break_before", "sections"}.
+    layout: Mapped[dict | None] = mapped_column(JSON)
     proposals: Mapped[list["Proposal"]] = relationship(order_by="Proposal.created_at", cascade="all, delete-orphan")
 
     @property
@@ -269,6 +281,8 @@ class Export(Base):
     file_name: Mapped[str] = mapped_column(String(250))
     size: Mapped[int | None]
     created_at: Mapped[datetime]
+    # pdf, html, docx or pptx. An export made before formats existed has none and is a PDF.
+    format: Mapped[str | None] = mapped_column(String(10))
 
 
 class Job(Base):
@@ -305,3 +319,93 @@ class Job(Base):
         """The state of each widget of the report, for the progress view."""
         return [{"widget_id": widget.id, "state": widget.state, "stage": widget.stage}
                 for page in self.report.pages for widget in page.widgets]
+
+
+class QueryClaim(Base):
+    """A claim made by a data query (POST /data/query), which belongs to no report. It does not change once stored."""
+    __tablename__ = "query_claims"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    owner_id: Mapped[str] = mapped_column(String(100), index=True)
+    query_id: Mapped[str] = mapped_column(String(40), index=True)
+    data: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime]
+
+
+class DeletedWidget(Base):
+    """A widget taken off its page, kept so that Undo can put it back."""
+    __tablename__ = "deleted_widgets"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    page_id: Mapped[str] = mapped_column(String(40), index=True)
+    report_id: Mapped[str] = mapped_column(String(40), index=True)
+    position: Mapped[int]
+    # The columns of the widget row.
+    data: Mapped[dict] = mapped_column(JSON)
+    deleted_at: Mapped[datetime]
+
+
+class Chat(Base):
+    __tablename__ = "chats"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    owner_id: Mapped[str] = mapped_column(String(100), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    archived: Mapped[bool]
+    report_id: Mapped[str | None] = mapped_column(String(40))
+    document_id: Mapped[str | None] = mapped_column(String(40))
+    created_at: Mapped[datetime]
+    updated_at: Mapped[datetime]
+    # Set when the author deleted the chat. It stays for the undo.
+    deleted_at: Mapped[datetime | None]
+    messages: Mapped[list["Message"]] = relationship(order_by="Message.number", cascade="all, delete-orphan")
+
+
+class Message(Base):
+    __tablename__ = "messages"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    chat_id: Mapped[str] = mapped_column(ForeignKey("chats.id"), index=True)
+    number: Mapped[int]
+    role: Mapped[str] = mapped_column(String(10))
+    at: Mapped[datetime]
+    text: Mapped[str] = mapped_column(Text)
+    # An assistant message only: streaming, done, stopped or failed.
+    status: Mapped[str | None] = mapped_column(String(10))
+    # question, quotes, request, widgets, added, error
+    body: Mapped[dict | None] = mapped_column(JSON)
+    # Set when "Clear the chat" removed the message.
+    cleared: Mapped[bool] = mapped_column(default=False)
+
+
+class Document(Base):
+    """A file the author uploaded. Its text is internal: it stays in this database and is searched here."""
+    __tablename__ = "documents"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    owner_id: Mapped[str] = mapped_column(String(100), index=True)
+    name: Mapped[str] = mapped_column(String(250))
+    type: Mapped[str] = mapped_column(String(10))
+    size_bytes: Mapped[int]
+    # processing, ready or failed
+    status: Mapped[str] = mapped_column(String(12))
+    failure_code: Mapped[str | None] = mapped_column(String(30))
+    # One entry for each page of a PDF, one for the whole of any other file.
+    pages: Mapped[list | None] = mapped_column(JSON)
+    created_at: Mapped[datetime]
+    deleted_at: Mapped[datetime | None]
+
+
+class Image(Base):
+    """A picture of an image widget."""
+    __tablename__ = "images"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    owner_id: Mapped[str] = mapped_column(String(100), index=True)
+    type: Mapped[str] = mapped_column(String(20))
+    width: Mapped[int]
+    height: Mapped[int]
+    size_bytes: Mapped[int]
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime]
+    deleted_at: Mapped[datetime | None]

@@ -3,30 +3,35 @@
     "code": "KEN",
     "name": "Kenya",
     "is_group": false,
-    "score": 100
+    "score": 100,
+    "members": null
   },
   {
     "code": "KenyaPow",
     "name": "Kenya Power and Lighting Company (Kenya Pow)",
     "is_group": false,
-    "score": 95
+    "score": 95,
+    "members": null
   },
   {
     "code": "KENGEN",
     "name": "Kenya Electricity Generating Company (KENGEN)",
     "is_group": false,
-    "score": 90
+    "score": 90,
+    "members": null
   },
   {
     "code": "KETRACO",
     "name": "Kenya Electricity Transmission Co. (KETRACO)",
     "is_group": false,
-    "score": 90
+    "score": 90,
+    "members": null
   },
   {
     "code": "KPLC",
     "name": "Kenya Power and Lighting Company (KPLC)",
     "is_group": false,
-    "score": 90
+    "score": 90,
+    "members": null
   }
 ]

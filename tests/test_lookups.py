@@ -29,9 +29,11 @@ def test_an_indicator_is_found_with_its_database_and_whether_the_economy_has_val
     reply = client.get("/lookup/indicators", params={"q": "GDP per capita", "economy": "KEN"})
     assert reply.status_code == 200 and reply.json() == example("lookup-indicators")
     match = next(match for match in reply.json() if match["id"] == "WB_WDI_NY_GDP_PCAP_KD")
-    assert match == {"database": {"id": "WB_WDI", "name": "World Development Indicators (WDI)"},
-                     "id": "WB_WDI_NY_GDP_PCAP_KD", "name": "GDP per capita (constant 2015 US$)",
-                     "periodicity": "Annual", "years": "1960-2024", "available": True}
+    assert {key: match[key] for key in ("database", "id", "name", "periodicity", "years", "available")} == {
+        "database": {"id": "WB_WDI", "name": "World Development Indicators (WDI)"},
+        "id": "WB_WDI_NY_GDP_PCAP_KD", "name": "GDP per capita (constant 2015 US$)",
+        "periodicity": "Annual", "years": "1960-2024", "available": True}
+    assert match["available_years"] == {"from": 1960, "to": 2024} and match["unit"] is None
 
 
 def test_without_an_economy_nothing_is_said_about_values(client):
@@ -116,7 +118,7 @@ def sent(endpoint):
 def test_a_live_call_shakes_hands_once_and_returns_the_reply_with_its_time(endpoint, stream):
     endpoint.stream = stream
     endpoint.replies["data360_find_codelist_value"] = tool_reply({"result": [{"id": "TZA", "name": "Tanzania", "score": 100, "is_group": False}]})
-    assert data360.economies("tanz") == [{"code": "TZA", "name": "Tanzania", "is_group": False, "score": 100}]
+    assert data360.economies("tanz") == [{"code": "TZA", "name": "Tanzania", "is_group": False, "score": 100, "members": None}]
     assert data360.fetch("data360_find_codelist_value", {"query": "tanz"})["saved_at"] == "2026-11-21T03:58:23Z"
     assert sent(endpoint) == ["initialize", "notifications/initialized", "tools/call", "tools/call"]
     message, headers = endpoint.calls[2]
@@ -158,8 +160,9 @@ def test_an_indicator_without_values_for_the_economy_says_so(endpoint):
     endpoint.replies["data360_search_indicators"] = tool_reply({"indicators": [
         {"idno": "X", "database_id": "DB", "database_name": "A database", "name": "An indicator", "covers_country": {"KEN": False}}]})
     assert data360.indicators("an indicator", "KEN") == [{
-        "database": {"id": "DB", "name": "A database"}, "id": "X", "name": "An indicator", "periodicity": None,
-        "years": None, "available": False}]
+        "database": {"id": "DB", "name": "A database"}, "id": "X", "name": "An indicator", "description": None,
+        "unit": None, "periodicity": None, "years": None, "available": False, "available_years": None,
+        "dimensions": None}]
 
 
 def test_rows_without_an_end_are_refused(endpoint, monkeypatch):
@@ -191,6 +194,7 @@ def test_with_no_saved_reply_a_failed_call_is_a_failure_to_try_again(endpoint, a
 def test_after_a_failed_call_the_next_one_shakes_hands_again(endpoint):
     endpoint.replies["data360_find_codelist_value"] = tool_reply({"result": []})
     data360.economies("tanz")
+    data360.kept.clear()
     endpoint.down = True
     with pytest.raises(data360.Data360Error):
         data360.economies("tanz")
