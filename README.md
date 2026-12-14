@@ -137,6 +137,21 @@ docker compose --profile test run --rm tests
 
 `tests/README.md` has the conventions and the cases to cover.
 
+## API reference
+
+Swagger UI is at `/api/v1/docs` (the document at `/api/v1/openapi.json`): every route is in a group, has a summary, its error
+replies and, where the walk below could make one, a real example. The same text is written out in `docs/api/`: `README.md` lists
+all 82 routes and each group has a page with the parameters, the request fields, the answer fields and an example.
+
+```
+python -m scripts.make_docs         # rewrites docs/api (needs the network: it walks the API against the live Data360)
+python -m scripts.check_live        # calls every route of the running stack and prints what each answered
+```
+
+`scripts/api_tour.py` is that walk, one pass through every route in the order a person uses them. The tests run it too
+(`tests/test_api_tour.py`), so a route the walk does not reach fails the build. `tests/test_api_docs.py` fails while `docs/api`
+is out of date.
+
 ## Layout
 
 | Path | What it is |
@@ -166,6 +181,13 @@ docker compose --profile test run --rm tests
 | `app/data360.py` | The first source, and the only module that talks to Data360: live, or from the saved replies in `data360-replies/`. |
 | `app/claims.py` | Turns a Data360 row into a claim: the value with its indicator, economy, period, unit and source. Also how a value is shown. |
 | `app/api/` | One module per group of endpoints. |
+| `app/data_query.py` | The data query: the values of indicators for economies and years, a claim for each point. |
+| `app/parse.py` | Reads a request typed in words (economies, indicators, years) against Data360's own lists. No AI model. |
+| `app/chat.py`, `app/documents.py` | The reply of a chat from the request and the data, and the text of uploaded documents with its search. |
+| `app/export_formats.py` | The HTML, Word and PowerPoint exports. |
+| `app/openapi_docs.py` | The groups, summaries, error replies and examples of the OpenAPI document. |
+| `scripts/` | `api_tour.py` (a walk through every route), `check_live.py` (the same against a running stack), `make_docs.py` (writes `docs/api`). |
+| `docs/api/` | The API reference, generated. |
 | `config/` | Report types, persona presets, data sources, the limits on AI work, the governance checks and the look of the PDF. A file that fails validation stops the app at start. |
 | `data360-replies/` | Replies saved from the public Data360 endpoint, one file per call. |
 | `compose.yaml`, `queues.json` | The laptop stack and the queues it has. |

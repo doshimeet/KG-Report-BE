@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException
 
-from app import catalog, checks, db
+from app import catalog, checks, db, openapi_docs
 from app.api import checks as check_runs
 from app.api import canvas, chats, claims, config, data, documents, images, jobs, lookups, pages, plans, reports, usage, widgets
 from app.auth import current_user
@@ -28,6 +28,13 @@ calls = logging.getLogger("app.requests")
 
 app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
               redoc_url=None)
+def schema():
+    if not app.openapi_schema:
+        app.openapi_schema = openapi_docs.build(app)
+    return app.openapi_schema
+
+
+app.openapi = schema
 for group in (config, data, documents, images, chats, canvas, lookups, reports, plans, pages, jobs, claims, widgets, usage, check_runs):
     app.include_router(group.router, prefix=API, dependencies=[Depends(current_user)])
 
