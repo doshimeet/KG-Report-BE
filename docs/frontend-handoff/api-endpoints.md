@@ -11,6 +11,12 @@ or a model itself.
 
 The example files are in `examples/`. Back-end tests will check responses against the same files.
 
+> **2026-12-13: the full, current list of routes is in [../api/README.md](../api/README.md)** (82 routes, one page for each group, a real
+> example for each route, generated from the code). The same text is in Swagger UI at `/api/v1/docs`. This file keeps the first
+> build's conventions and fixed example shapes. New since then: data (`POST /data/query`, indicator details, dimensions, coverage),
+> `POST /requests/parse`, chats, documents, images, the canvas routes (page and widget layout, undo of a delete, versions), the
+> export formats `html`, `docx` and `pptx`, job cancel, and the `code` field of every error.
+
 ## Conventions
 
 - JSON in and out, UTF-8, snake_case names, times in ISO 8601 UTC.
