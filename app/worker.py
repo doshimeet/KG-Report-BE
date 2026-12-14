@@ -51,6 +51,10 @@ def run(job_id: str) -> None:
         model.used.clear()
         try:
             work(session, report, job)
+            if session.scalar(select(db.Job.status).where(db.Job.id == job.id)) == "cancelled":
+                # The author stopped it. The cancel call already put the report back.
+                model.stopped = False
+                return
             if status_when_done:
                 db.touch(session, report, status=status_when_done)
             if event and not job.widget_id:

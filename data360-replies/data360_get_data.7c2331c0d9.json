@@ -1,0 +1,533 @@
+{
+  "tool": "data360_get_data",
+  "arguments": {
+    "database_id": "WB_WDI",
+    "indicator_id": "WB_WDI_FP_CPI_TOTL_ZG",
+    "country_code": "KEN;UGA",
+    "start_year": 1960,
+    "end_year": 2024
+  },
+  "saved_at": "2026-12-14T02:03:31Z",
+  "reply": {
+    "count": 50,
+    "total_count": null,
+    "offset": 0,
+    "has_more": true,
+    "next_offset": 50,
+    "data": [
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2023",
+        "OBS_VALUE": "5.350948",
+        "claim_id": "76731f2c",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2021",
+        "OBS_VALUE": "6.107936",
+        "claim_id": "f105fd2e",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2020",
+        "OBS_VALUE": "3.313323",
+        "claim_id": "c2a89bf8",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2019",
+        "OBS_VALUE": "2.867588",
+        "claim_id": "7ca20a23",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2019",
+        "OBS_VALUE": "5.239638",
+        "claim_id": "75a8b711",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2018",
+        "OBS_VALUE": "4.689806",
+        "claim_id": "bc175b08",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2018",
+        "OBS_VALUE": "2.616012",
+        "claim_id": "c5b08570",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2017",
+        "OBS_VALUE": "8.00565",
+        "claim_id": "2efe0521",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2017",
+        "OBS_VALUE": "5.209717",
+        "claim_id": "9c851efd",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2016",
+        "OBS_VALUE": "5.706375",
+        "claim_id": "13f5bd00",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2016",
+        "OBS_VALUE": "6.29725",
+        "claim_id": "b7340e31",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2015",
+        "OBS_VALUE": "5.589686",
+        "claim_id": "cc9ca261",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2015",
+        "OBS_VALUE": "6.582154",
+        "claim_id": "2779a71b",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2014",
+        "OBS_VALUE": "3.075707",
+        "claim_id": "97ec5113",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2014",
+        "OBS_VALUE": "6.878155",
+        "claim_id": "ef988f59",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2013",
+        "OBS_VALUE": "4.905209",
+        "claim_id": "b3cd5ab6",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2013",
+        "OBS_VALUE": "5.717494",
+        "claim_id": "864177d3",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2012",
+        "OBS_VALUE": "12.679038",
+        "claim_id": "44cc8857",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2012",
+        "OBS_VALUE": "9.37777",
+        "claim_id": "800eb644",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2011",
+        "OBS_VALUE": "14.022491",
+        "claim_id": "db121368",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2011",
+        "OBS_VALUE": "16.56435",
+        "claim_id": "11d8cf49",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2010",
+        "OBS_VALUE": "3.961389",
+        "claim_id": "a526d2cc",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2010",
+        "OBS_VALUE": "3.976553",
+        "claim_id": "a279a45f",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2009",
+        "OBS_VALUE": "13.017256",
+        "claim_id": "856496f6",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2009",
+        "OBS_VALUE": "9.234126",
+        "claim_id": "1b5ab6f6",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2008",
+        "OBS_VALUE": "26.239817",
+        "claim_id": "4508ed32",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2008",
+        "OBS_VALUE": "12.050856",
+        "claim_id": "889d5136",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2007",
+        "OBS_VALUE": "6.138511",
+        "claim_id": "38612585",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2006",
+        "OBS_VALUE": "7.310676",
+        "claim_id": "0980bdc4",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2006",
+        "OBS_VALUE": "14.453734",
+        "claim_id": "d3683d24",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2004",
+        "OBS_VALUE": "3.721287",
+        "claim_id": "dfbc0dd5",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2004",
+        "OBS_VALUE": "11.624036",
+        "claim_id": "3be3dae2",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2003",
+        "OBS_VALUE": "8.680477",
+        "claim_id": "025003b2",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2002",
+        "OBS_VALUE": "1.961308",
+        "claim_id": "d4ed6c7b",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2001",
+        "OBS_VALUE": "5.738598",
+        "claim_id": "8bce2aeb",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2000",
+        "OBS_VALUE": "3.392022",
+        "claim_id": "3499fc79",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "2000",
+        "OBS_VALUE": "9.980025",
+        "claim_id": "337236fa",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1999",
+        "OBS_VALUE": "5.742001",
+        "claim_id": "a443c2ca",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1998",
+        "OBS_VALUE": "0.068804",
+        "claim_id": "693d1cd6",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1996",
+        "OBS_VALUE": "7.191647",
+        "claim_id": "62e19083",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "UGA",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1995",
+        "OBS_VALUE": "6.55014",
+        "claim_id": "e7a07505",
+        "REF_AREA_NAME": "Uganda",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1994",
+        "OBS_VALUE": "28.814389",
+        "claim_id": "8662db3c",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1990",
+        "OBS_VALUE": "17.781814",
+        "claim_id": "2d05c95a",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1980",
+        "OBS_VALUE": "13.858181",
+        "claim_id": "5a8650fa",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1975",
+        "OBS_VALUE": "19.120184",
+        "claim_id": "e7323bc5",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1971",
+        "OBS_VALUE": "3.780206",
+        "claim_id": "f7b835ee",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1969",
+        "OBS_VALUE": "-0.171501",
+        "claim_id": "c55bba17",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1968",
+        "OBS_VALUE": "0.366712",
+        "claim_id": "1f1b67fa",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1962",
+        "OBS_VALUE": "3.117506",
+        "claim_id": "a73c4294",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      },
+      {
+        "UNIT_MULT": 0,
+        "REF_AREA": "KEN",
+        "UNIT_MEASURE": "PC_A",
+        "TIME_PERIOD": "1960",
+        "OBS_VALUE": "1.243781",
+        "claim_id": "c290034c",
+        "REF_AREA_NAME": "Kenya",
+        "UNIT_MEASURE_NAME": "Percentage change per annum"
+      }
+    ],
+    "metadata": {
+      "idno": "WB_WDI_FP_CPI_TOTL_ZG",
+      "name": "Inflation, consumer prices (annual % growth)",
+      "database_id": "WB_WDI",
+      "database_name": "World Development Indicators (WDI)",
+      "measurement_unit": "%",
+      "periodicity": "Annual",
+      "definition_short": null
+    },
+    "error": null,
+    "failed_validation": [
+      "ref_area_filter=member_economies_only applies only when REF_AREA is unpinned (omit country_code and do not set REF_AREA to specific codes); filter was not applied."
+    ]
+  }
+}
