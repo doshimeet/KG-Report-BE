@@ -231,3 +231,7 @@ __marimo__/
 # run.py: process ids and logs of a local run
 .run/
 exports/
+
+# Scripts and files for sharing this API from a laptop through a tunnel: kept on the machine that runs it, not in the repository
+scripts/go-public.sh
+deploy/vercel-proxy/

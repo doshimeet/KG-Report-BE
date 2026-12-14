@@ -33,13 +33,13 @@ Answer `200`:
 ```json
 [
   {
-    "id": "doc_0affdafb0a4c",
+    "id": "doc_0816799672a0",
     "name": "kenya-notes.txt",
     "type": "txt",
     "size_bytes": 100,
     "status": "ready",
     "failure_code": null,
-    "created_at": "2026-12-14T02:08:43Z"
+    "created_at": "2026-12-14T02:56:24Z"
   }
 ]
 ```
@@ -87,13 +87,13 @@ Answer `201`:
 
 ```json
 {
-  "id": "doc_0affdafb0a4c",
+  "id": "doc_0816799672a0",
   "name": "kenya-notes.txt",
   "type": "txt",
   "size_bytes": 100,
   "status": "ready",
   "failure_code": null,
-  "created_at": "2026-12-14T02:08:43Z"
+  "created_at": "2026-12-14T02:56:24Z"
 }
 ```
 
@@ -133,7 +133,7 @@ A list of:
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/documents/search' \
   -H 'content-type: application/json' \
-  -d '{"document_ids": ["doc_0affdafb0a4c"], "query": "inflation and food prices", "limit": 2}'
+  -d '{"document_ids": ["doc_0816799672a0"], "query": "inflation and food prices", "limit": 2}'
 ```
 
 Answer `200`:
@@ -141,7 +141,7 @@ Answer `200`:
 ```json
 [
   {
-    "document_id": "doc_0affdafb0a4c",
+    "document_id": "doc_0816799672a0",
     "source": "kenya-notes",
     "text": "Inflation eased as food prices fell during the year.",
     "page": null,
@@ -224,13 +224,13 @@ Answer `200`:
 
 ```json
 {
-  "id": "doc_0affdafb0a4c",
+  "id": "doc_0816799672a0",
   "name": "kenya-notes.txt",
   "type": "txt",
   "size_bytes": 100,
   "status": "ready",
   "failure_code": null,
-  "created_at": "2026-12-14T02:08:43Z"
+  "created_at": "2026-12-14T02:56:24Z"
 }
 ```
 

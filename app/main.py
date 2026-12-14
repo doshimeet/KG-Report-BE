@@ -14,7 +14,7 @@ from starlette.exceptions import HTTPException
 from app import catalog, checks, db, openapi_docs
 from app.api import checks as check_runs
 from app.api import canvas, chats, claims, config, data, documents, images, jobs, lookups, pages, plans, reports, usage, widgets
-from app.auth import current_user
+from app.auth import check_settings, current_user
 from app.errors import Problem, invalid
 from app.settings import settings
 
@@ -38,6 +38,7 @@ app.openapi = schema
 for group in (config, data, documents, images, chats, canvas, lookups, reports, plans, pages, jobs, claims, widgets, usage, check_runs):
     app.include_router(group.router, prefix=API, dependencies=[Depends(current_user)])
 
+check_settings()
 if unknown := [rule.id for rule in catalog.CHECKS.rules if rule.id not in checks.RULES]:
     raise SystemExit(f"config/checks.json names rules that do not exist: {unknown}")
 
