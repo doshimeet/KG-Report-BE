@@ -4,8 +4,12 @@ from app.errors import Failure
 
 
 def widget(type: str, title: str, width: str, target: dict | None) -> db.Widget:
-    return db.Widget(id=db.new_id("wid"), type=type, title=title, state="planned", width=width, row_version=1,
-                     schema_version=1, plan=target)
+    row = db.Widget(id=db.new_id("wid"), type=type, title=title, state="planned", width=width, row_version=1,
+                    schema_version=1, plan=target)
+    if type == "image":
+        # A picture is chosen by the author. Nothing is fetched or written for it, so it is ready at once.
+        row.state, row.content, row.verified = "draft", {"image_id": None, "alt": "", "fit": "contain"}, {"n": 0, "m": 0}
+    return row
 
 
 def target(intake: dict, chosen: dict) -> dict:
@@ -17,7 +21,7 @@ def target(intake: dict, chosen: dict) -> dict:
 def title(type: str, shown: dict) -> str:
     short, first, last = shown["indicator"]["name"].split(" (")[0], shown["period"]["from"], shown["period"]["to"]
     return {"kpi": f"{short} in {last}", "narrative": f"{short} since {first}", "chart": f"{short}, {first} to {last}",
-            "table": f"{short} by year"}[type]
+            "table": f"{short} by year", "map": f"{short}, {last}"}[type]
 
 
 def apply(report: db.Report) -> None:
@@ -27,6 +31,8 @@ def apply(report: db.Report) -> None:
     from every claim of the report, so a page holds it once.
     """
     intake = report.intake
+    if intake.get("pages"):
+        return from_templates(report)
     kind = next((kind for kind in catalog.REPORT_TYPES if kind.id == intake["report_type"]), None)
     if kind is None:
         raise Failure("report-type-not-found", "The report type of this report is no longer in the configuration.")
@@ -43,4 +49,32 @@ def apply(report: db.Report) -> None:
             planned.position = position
         pages.append(db.Page(id=db.new_id("pg"), position=len(pages), title=page.title, columns=page.columns,
                              widgets=widgets))
+    report.pages = pages
+
+
+LAYOUT_COLUMNS = {"one-column": 1, "two-columns": 2, "three-columns": 3}
+
+
+def from_templates(report: db.Report) -> None:
+    """The pages the author picked in the guided form, each with the widgets of its template."""
+    intake = report.intake
+    templates = {template.id: template for template in catalog.PAGE_TEMPLATES}
+    if not intake["indicators"] and any(widget["type"] not in ("narrative", "image")
+                                        for choice in intake["pages"] for widget in templates[choice["template"]].widgets):
+        raise Failure("no-indicator", "The request names no indicator. Pick at least one.")
+    shown = [target(intake, chosen) for chosen in intake["indicators"]]
+    pages, used = [], 0
+    for choice in intake["pages"]:
+        template = templates[choice["template"]]
+        widgets = []
+        for planned in template.widgets:
+            one = None
+            if planned.type not in ("narrative", "image"):
+                one, used = shown[used % len(shown)], used + 1
+            widgets.append(widget(planned.type, title(planned.type, one) if one else
+                                  "Text" if planned.type == "narrative" else "Image", planned.width, one))
+        for position, row in enumerate(widgets):
+            row.position = position
+        pages.append(db.Page(id=db.new_id("pg"), position=len(pages), title=template.label,
+                             columns=LAYOUT_COLUMNS.get(choice["layout"], 1), widgets=widgets))
     report.pages = pages

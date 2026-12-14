@@ -104,7 +104,7 @@ PAGE = {"title": "P", "columns": 2, "widgets": []}
 
 
 @pytest.mark.parametrize("change", [
-    {"pages": [PAGE | {"widgets": [{"type": "map", "width": "full"}]}]}, {"pages": [PAGE | {"columns": 4}]},
+    {"pages": [PAGE | {"widgets": [{"type": "pie", "width": "full"}]}]}, {"pages": [PAGE | {"columns": 4}]},
     {"pages": []}, {"pages": None}, {"min_economies": 0},
 ], ids=["a widget type that does not exist", "four columns", "no page", "no recipe", "no economy needed"])
 def test_a_recipe_the_app_cannot_build_is_refused(change):

@@ -29,11 +29,15 @@ def from_row(row: dict, indicator: dict, link: str) -> dict:
         "period": row["TIME_PERIOD"],
         # A row split by sex, age and so on keeps those columns here, so two such rows never look the same.
         "disaggregations": {column: value for column, value in row.items() if column not in FIELDS},
-        "source": SOURCE | {"source_row_id": row["claim_id"]},
+        # source_row_id names the row by what it is about, and mcp_claim_id is the short hash Data360 gave the row.
+        "source": SOURCE | {"source_row_id": "|".join([indicator["database_id"], indicator["idno"], row["REF_AREA"],
+                                                       row["TIME_PERIOD"]]), "mcp_claim_id": row["claim_id"]},
         "retrieved_at": row["retrieved_at"],
         # Of the row as Data360 sent it. It changes when the source revises the value, and not when the row is fetched again.
         "fingerprint": "sha256:" + hashlib.sha256(json.dumps(sent, sort_keys=True).encode()).hexdigest(),
-        "evidence_url": link,
+        # The page of Data360 that shows the value, and the address of the data call that returns the same rows.
+        "evidence_url": f"https://data360.worldbank.org/en/indicator/{indicator['idno']}?country={row['REF_AREA']}",
+        "api_url": link,
         "methodology": indicator.get("methodology"),
         "license": ", ".join(licence["name"] for licence in licences) or None,
     }

@@ -1,0 +1,5 @@
+[
+  {"id": "data360", "label": "Data360", "access": "public", "databases": []},
+  {"id": "wdi", "label": "World Development Indicators", "access": "public", "databases": ["WB_WDI"]},
+  {"id": "uploads", "label": "Your uploaded documents", "access": "internal", "databases": []}
+]

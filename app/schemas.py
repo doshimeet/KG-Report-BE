@@ -22,7 +22,7 @@ class User(Model):
 
 
 class WidgetRecipe(Model):
-    type: Literal["kpi", "narrative", "chart", "table"]
+    type: Literal["kpi", "narrative", "chart", "table", "map", "image"]
     width: Literal["full", "half", "third"]
 
 
@@ -82,6 +82,12 @@ class Period(Model):
         return to
 
 
+class PageChoice(Model):
+    """A page the author picked in the guided form: a template of config/page-templates.json and one of its layouts."""
+    template: str
+    layout: str = "one-column"
+
+
 class Intake(Model):
     request: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
     report_type: str
@@ -92,6 +98,18 @@ class Intake(Model):
     economies: list[str] = Field(max_length=50)
     indicators: list[IndicatorRef] = Field(max_length=50)
     period: Period
+    # The source chips chosen (GET /config/sources). Empty: no choice was made.
+    sources: list[str] = Field([], max_length=10)
+    # True when the report is meant to leave the organisation. A source that is internal then cannot be chosen.
+    external_publishing: bool = False
+    # The pages picked in the guided form. null: the plan follows the report type.
+    pages: list[PageChoice] | None = Field(None, max_length=30)
+
+    @field_validator("report_type")
+    @classmethod
+    def hyphens_are_underscores(cls, report_type):
+        # The front end writes comparative-analysis where the configuration has comparative_analysis.
+        return report_type.replace("-", "_")
 
     @field_validator("economies")
     @classmethod
@@ -205,7 +223,7 @@ class WidgetPlan(Model):
 
 class Widget(Model):
     id: str
-    type: Literal["kpi", "narrative", "chart", "table"]
+    type: Literal["kpi", "narrative", "chart", "table", "map", "image"]
     title: str
     state: Literal["planned", "generating", "failed", "draft", "finalised", "hidden"]
     width: Literal["full", "half", "third"]
@@ -218,6 +236,8 @@ class Widget(Model):
     content: dict | None = None
     insight: dict | None = None
     proposal: Proposal | None = None
+    # Layout only: width_px, height_px, page_break_before, row_break_before, sections. It makes no new version.
+    layout: dict | None = None
 
 
 class Page(Model):
@@ -293,7 +313,10 @@ class IndicatorMatch(Model):
 
 class ClaimSource(Named):
     version: str | None
+    # database|indicator|economy|period
     source_row_id: str
+    # The short hash Data360 gave the row. It is kept beside the claim's own ID and not used as one.
+    mcp_claim_id: str | None = None
 
 
 class Verdict(Model):
@@ -321,6 +344,7 @@ class Claim(Model):
     retrieved_at: Timestamp
     fingerprint: str
     evidence_url: str
+    api_url: str | None = None
     methodology: str | None
     license: str | None
     verdict: Verdict | None = None
@@ -410,7 +434,7 @@ class Assist(Model):
 class NewWidget(Model):
     """A widget to add at the end of a page. by_hand makes an empty text for the author to write in."""
     page_id: str
-    type: Literal["kpi", "narrative", "chart", "table"]
+    type: Literal["kpi", "narrative", "chart", "table", "map", "image"]
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
     width: Literal["full", "half", "third"] = "half"
     by_hand: bool = False
@@ -418,6 +442,9 @@ class NewWidget(Model):
     indicator: IndicatorRef | None = None
     # What the AI model should make of it. Needs a model.
     instruction: Instruction | None = None
+    # An image widget: {"image_id", "alt", "fit"}. It is ready at once and no job fills it.
+    content: dict | None = None
+    layout: dict | None = None
 
 
 class Created(Model):
@@ -532,3 +559,83 @@ class Job(Model):
     error: JobError | None = None
     created_at: Timestamp
     updated_at: Timestamp
+
+
+class ChatLine(Model):
+    role: Literal["user", "assistant"]
+    text: Annotated[str, StringConstraints(max_length=4000)]
+
+
+class ParseContext(Model):
+    """The report a chat sits beside: its economies and years hold until the person names others."""
+    economies: list[str] = []
+    period: Period | None = None
+
+
+class ParseRequest(Model):
+    messages: list[ChatLine] = Field(min_length=1, max_length=50)
+    context: ParseContext | None = None
+
+
+class ParseEconomy(Model):
+    code: str
+    name: str
+
+
+class ParseIndicator(Model):
+    database_id: str
+    id: str
+    name: str
+
+
+class ParseFields(Model):
+    economies: list[ParseEconomy]
+    indicators: list[ParseIndicator]
+    period: Period | None
+
+
+class ParseQuestion(Model):
+    # economies, indicators or period
+    topic: Literal["economies", "indicators", "period"]
+    suggestions: list[str]
+    # True when the last message added nothing readable, so the same question is asked again.
+    unclear: bool
+
+
+class Unresolved(Model):
+    kind: Literal["economy", "indicator"]
+    name: str
+
+
+class ParseReply(Model):
+    complete: bool
+    fields: ParseFields
+    question: ParseQuestion | None = None
+    # The topics the person left to the assistant.
+    assumed: list[str] = []
+    # The topics taken from the report the chat sits beside.
+    from_report: list[str] = []
+    # True when the years were cut to those that have values.
+    limited: bool = False
+    unresolved: list[Unresolved] = []
+
+
+class IntakePatch(Model):
+    request: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] | None = None
+    report_type: str | None = None
+    persona: PersonaRef | None = None
+    audience: str | None = None
+    tone: str | None = None
+    length: str | None = None
+    economies: list[str] | None = None
+    indicators: list[IndicatorRef] | None = None
+    period: Period | None = None
+    sources: list[str] | None = None
+    external_publishing: bool | None = None
+    pages: list[PageChoice] | None = None
+
+
+class RequestEdit(IntakePatch):
+    """Any part of the request, changed: send only the fields that change. clear: true puts the defaults back and keeps the widgets."""
+    row_version: int | None = None
+    clear: bool = False

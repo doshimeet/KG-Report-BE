@@ -29,6 +29,19 @@ def not_in_the_catalog(intake: Intake) -> list[dict]:
         errors.append({"field": "intake.indicators", "message": "This data source is not available."})
     if not any((p.id, p.version) == (intake.persona.id, intake.persona.version) for p in catalog.PERSONAS):
         errors.append({"field": "intake.persona", "message": "This preset or version does not exist."})
+    chips = {chip.id: chip for chip in catalog.SOURCE_CHIPS}
+    for position, chosen in enumerate(intake.sources):
+        if chosen not in chips:
+            errors.append({"field": f"intake.sources.{position}", "message": "This source is not available."})
+        elif intake.external_publishing and chips[chosen].access == "internal":
+            errors.append({"field": f"intake.sources.{position}",
+                           "message": "This source is internal, so a report that uses it is not for external publishing."})
+    templates = {template.id: template for template in catalog.PAGE_TEMPLATES}
+    for position, choice in enumerate(intake.pages or []):
+        if choice.template not in templates:
+            errors.append({"field": f"intake.pages.{position}.template", "message": "This page template does not exist."})
+        elif choice.layout not in templates[choice.template].layouts:
+            errors.append({"field": f"intake.pages.{position}.layout", "message": "This template does not offer this layout."})
     return errors
 
 
