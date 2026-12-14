@@ -88,7 +88,8 @@ class PageChoice(Model):
     layout: str = "one-column"
 
 
-class Intake(Model):
+class IntakeBase(Model):
+    """The request of a report as it is stored and read. A cleared request has no economy, so nothing is required of it here."""
     request: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
     report_type: str
     persona: PersonaRef
@@ -110,6 +111,10 @@ class Intake(Model):
     def hyphens_are_underscores(cls, report_type):
         # The front end writes comparative-analysis where the configuration has comparative_analysis.
         return report_type.replace("-", "_")
+
+
+class Intake(IntakeBase):
+    """The request of a report as it is sent: the checks that a new or changed request must pass."""
 
     @field_validator("economies")
     @classmethod
@@ -275,7 +280,7 @@ class Report(Model):
     created_at: Timestamp
     updated_at: Timestamp
     owner: Owner
-    intake: Intake
+    intake: IntakeBase
     verified: Verified | None = None
     current_version: VersionRef | None = None
     pages: list[Page] = []

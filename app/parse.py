@@ -10,7 +10,7 @@ from app import data360
 from app.errors import Failure
 
 # Words that are not part of a name or a topic.
-STOP = set("""a an the of in for from to between and or vs versus with on about at by across among over per into than
+STOP = set("""a an the of in for from to between and or vs versus with on about at by across among over into than
 compare comparing comparison show shows give gives me us please list create make build plot chart graph tell find get want need
 would like could can you i we my our what how why which who is are was were be been do does did data report reports
 indicator indicators year years last latest recent most since until through during analysis profile brief summary

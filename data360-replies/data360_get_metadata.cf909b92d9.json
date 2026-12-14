@@ -1,0 +1,964 @@
+{
+  "tool": "data360_get_metadata",
+  "arguments": {
+    "database_id": "WB_WDI",
+    "indicator_id": "WB_WDI_FP_CPI_TOTL_ZG",
+    "fetch_disaggregation": false
+  },
+  "saved_at": "2026-12-14T01:58:36Z",
+  "reply": {
+    "indicator_metadata": {
+      "idno": "WB_WDI_FP_CPI_TOTL_ZG",
+      "doi": null,
+      "name": "Inflation, consumer prices (annual % growth)",
+      "display_name": null,
+      "database_id": "WB_WDI",
+      "database_name": "World Development Indicators (WDI)",
+      "date_last_update": null,
+      "date_released": null,
+      "measurement_unit": "%",
+      "release_calendar": null,
+      "periodicity": "Annual",
+      "base_period": null,
+      "definition_short": null,
+      "definition_long": "Inflation as measured by the consumer price index reflects the annual percentage change in the cost to the average consumer of acquiring a basket of goods and services that may be fixed or changed at specified intervals, such as yearly.",
+      "statistical_concept": "The conceptual basis of a consumer price index series is to measure the rate at which prices of consumption goods and services are changing from one period to another.",
+      "methodology": "Consumer Prices Indices are compiled in accordance with international standards: Consumer Price Index Manual, 2020 or 2004 version. Specific information on how countries compile their CPI statistics can be found on the IMF website: https://dsbb.imf.org/",
+      "derivation": null,
+      "imputation": null,
+      "missing": null,
+      "quality_checks": null,
+      "quality_note": null,
+      "sources_discrepancies": null,
+      "series_break": null,
+      "limitation": null,
+      "relevance": "A general and continuing increase in an economy’s price level is called inflation. The increase in the average prices of goods and services in the economy should be distinguished from a change in the relative prices of individual goods and services. Generally accompanying an overall increase in the price level is a change in the structure of relative prices, but it is only the average increase, not the relative price changes, that constitutes inflation. A commonly used measure of inflation is the consumer price index, which measures the prices of a representative basket of goods and services purchased by a typical household. The consumer price index is usually calculated on the basis of periodic surveys of consumer prices. Other price indices are derived implicitly from indexes of current and constant price series.",
+      "aggregation_method": "Median",
+      "disaggregation": null,
+      "confidentiality": null,
+      "confidentiality_status": "PU",
+      "confidentiality_note": null,
+      "citation_requirement": null,
+      "sources_note": null,
+      "acknowledgement_statement": null,
+      "disclaimer": null,
+      "economies_count": null,
+      "csv_link": "https://data360files.worldbank.org/data360-data/data/WB_WDI/WB_WDI_FP_CPI_TOTL_ZG.csv",
+      "excel_link": null,
+      "json_link": "https://data360files.worldbank.org/data360-data/metadata/WB_WDI/WB_WDI_FP_CPI_TOTL_ZG.json",
+      "api_link": "https://data360api.worldbank.org/data360/data?top=1000&skip=0&DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_FP_CPI_TOTL_ZG",
+      "indicator_count": null,
+      "apiservice_link": null,
+      "api_explorer_link": "http://datacatalog.worldbank.org/data360/api/execute?tab=Data&id=1&DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_FP_CPI_TOTL_ZG",
+      "authoring_entity": [
+        {
+          "name": "World Bank National Accounts Team",
+          "affiliation": null,
+          "abbreviation": null,
+          "email": null,
+          "uri": null
+        }
+      ],
+      "version_statement": {
+        "version": null,
+        "version_date": "2026-07-01",
+        "version_resp": null,
+        "version_notes": null
+      },
+      "aliases": [],
+      "alternate_identifiers": [
+        {
+          "identifier": "FP.CPI.TOTL.ZG",
+          "name": "DCS code",
+          "database": "DCS",
+          "uri": null,
+          "notes": "Identifier in DCS database"
+        }
+      ],
+      "languages": [
+        {
+          "name": "English",
+          "code": "EN"
+        }
+      ],
+      "dimensions": [
+        {
+          "name": null,
+          "label": "Year",
+          "description": null
+        },
+        {
+          "name": null,
+          "label": "Geographic area",
+          "description": "Country/economy, country group, region"
+        }
+      ],
+      "definition_references": [],
+      "statistical_concept_references": [],
+      "methodology_references": [
+        {
+          "source": "CPIM",
+          "uri": "https://www.imf.org/en/Data/Statistics/cpi-manual",
+          "note": null
+        }
+      ],
+      "derivation_references": [],
+      "imputation_references": [],
+      "topics": [],
+      "time_periods": [
+        {
+          "start": "1960",
+          "end": "2024",
+          "notes": null
+        }
+      ],
+      "ref_country": [
+        {
+          "name": "Aruba",
+          "code": "ABW"
+        },
+        {
+          "name": "Angola",
+          "code": "AGO"
+        },
+        {
+          "name": "Afghanistan",
+          "code": "AFG"
+        },
+        {
+          "name": "Albania",
+          "code": "ALB"
+        },
+        {
+          "name": "United Arab Emirates",
+          "code": "ARE"
+        },
+        {
+          "name": "Argentina",
+          "code": "ARG"
+        },
+        {
+          "name": "Armenia",
+          "code": "ARM"
+        },
+        {
+          "name": "Antigua and Barbuda",
+          "code": "ATG"
+        },
+        {
+          "name": "Austria",
+          "code": "AUT"
+        },
+        {
+          "name": "Burundi",
+          "code": "BDI"
+        },
+        {
+          "name": "Azerbaijan",
+          "code": "AZE"
+        },
+        {
+          "name": "Belgium",
+          "code": "BEL"
+        },
+        {
+          "name": "Benin",
+          "code": "BEN"
+        },
+        {
+          "name": "Australia",
+          "code": "AUS"
+        },
+        {
+          "name": "Bangladesh",
+          "code": "BGD"
+        },
+        {
+          "name": "Burkina Faso",
+          "code": "BFA"
+        },
+        {
+          "name": "Bulgaria",
+          "code": "BGR"
+        },
+        {
+          "name": "Bahamas, The",
+          "code": "BHS"
+        },
+        {
+          "name": "Bosnia and Herzegovina",
+          "code": "BIH"
+        },
+        {
+          "name": "Belize",
+          "code": "BLZ"
+        },
+        {
+          "name": "Brazil",
+          "code": "BRA"
+        },
+        {
+          "name": "Barbados",
+          "code": "BRB"
+        },
+        {
+          "name": "Brunei Darussalam",
+          "code": "BRN"
+        },
+        {
+          "name": "Belarus",
+          "code": "BLR"
+        },
+        {
+          "name": "Bahrain",
+          "code": "BHR"
+        },
+        {
+          "name": "Botswana",
+          "code": "BWA"
+        },
+        {
+          "name": "Bhutan",
+          "code": "BTN"
+        },
+        {
+          "name": "Central African Republic",
+          "code": "CAF"
+        },
+        {
+          "name": "Canada",
+          "code": "CAN"
+        },
+        {
+          "name": "Switzerland",
+          "code": "CHE"
+        },
+        {
+          "name": "Bolivia",
+          "code": "BOL"
+        },
+        {
+          "name": "China",
+          "code": "CHN"
+        },
+        {
+          "name": "Chile",
+          "code": "CHL"
+        },
+        {
+          "name": "Côte d’Ivoire",
+          "code": "CIV"
+        },
+        {
+          "name": "Congo, Dem. Rep.",
+          "code": "COD"
+        },
+        {
+          "name": "Colombia",
+          "code": "COL"
+        },
+        {
+          "name": "Comoros",
+          "code": "COM"
+        },
+        {
+          "name": "Congo, Rep.",
+          "code": "COG"
+        },
+        {
+          "name": "Cabo Verde",
+          "code": "CPV"
+        },
+        {
+          "name": "Costa Rica",
+          "code": "CRI"
+        },
+        {
+          "name": "Cameroon",
+          "code": "CMR"
+        },
+        {
+          "name": "Curaçao",
+          "code": "CUW"
+        },
+        {
+          "name": "Cayman Islands",
+          "code": "CYM"
+        },
+        {
+          "name": "Cyprus",
+          "code": "CYP"
+        },
+        {
+          "name": "Czechia",
+          "code": "CZE"
+        },
+        {
+          "name": "Germany",
+          "code": "DEU"
+        },
+        {
+          "name": "Dominica",
+          "code": "DMA"
+        },
+        {
+          "name": "Denmark",
+          "code": "DNK"
+        },
+        {
+          "name": "Djibouti",
+          "code": "DJI"
+        },
+        {
+          "name": "Algeria",
+          "code": "DZA"
+        },
+        {
+          "name": "Dominican Republic",
+          "code": "DOM"
+        },
+        {
+          "name": "Ecuador",
+          "code": "ECU"
+        },
+        {
+          "name": "Egypt, Arab Rep.",
+          "code": "EGY"
+        },
+        {
+          "name": "Spain",
+          "code": "ESP"
+        },
+        {
+          "name": "Ethiopia",
+          "code": "ETH"
+        },
+        {
+          "name": "Finland",
+          "code": "FIN"
+        },
+        {
+          "name": "Fiji",
+          "code": "FJI"
+        },
+        {
+          "name": "France",
+          "code": "FRA"
+        },
+        {
+          "name": "United Kingdom",
+          "code": "GBR"
+        },
+        {
+          "name": "Estonia",
+          "code": "EST"
+        },
+        {
+          "name": "Georgia",
+          "code": "GEO"
+        },
+        {
+          "name": "Ghana",
+          "code": "GHA"
+        },
+        {
+          "name": "Guinea-Bissau",
+          "code": "GNB"
+        },
+        {
+          "name": "Equatorial Guinea",
+          "code": "GNQ"
+        },
+        {
+          "name": "Grenada",
+          "code": "GRD"
+        },
+        {
+          "name": "Guatemala",
+          "code": "GTM"
+        },
+        {
+          "name": "Micronesia, Fed. Sts.",
+          "code": "FSM"
+        },
+        {
+          "name": "Gabon",
+          "code": "GAB"
+        },
+        {
+          "name": "Greece",
+          "code": "GRC"
+        },
+        {
+          "name": "Hong Kong SAR, China",
+          "code": "HKG"
+        },
+        {
+          "name": "Guinea",
+          "code": "GIN"
+        },
+        {
+          "name": "Croatia",
+          "code": "HRV"
+        },
+        {
+          "name": "Hungary",
+          "code": "HUN"
+        },
+        {
+          "name": "Honduras",
+          "code": "HND"
+        },
+        {
+          "name": "Gambia, The",
+          "code": "GMB"
+        },
+        {
+          "name": "Guyana",
+          "code": "GUY"
+        },
+        {
+          "name": "Indonesia",
+          "code": "IDN"
+        },
+        {
+          "name": "Ireland",
+          "code": "IRL"
+        },
+        {
+          "name": "Iraq",
+          "code": "IRQ"
+        },
+        {
+          "name": "India",
+          "code": "IND"
+        },
+        {
+          "name": "Iran, Islamic Rep.",
+          "code": "IRN"
+        },
+        {
+          "name": "Israel",
+          "code": "ISR"
+        },
+        {
+          "name": "Iceland",
+          "code": "ISL"
+        },
+        {
+          "name": "Italy",
+          "code": "ITA"
+        },
+        {
+          "name": "Jamaica",
+          "code": "JAM"
+        },
+        {
+          "name": "Haiti",
+          "code": "HTI"
+        },
+        {
+          "name": "Kenya",
+          "code": "KEN"
+        },
+        {
+          "name": "Kyrgyz Republic",
+          "code": "KGZ"
+        },
+        {
+          "name": "Japan",
+          "code": "JPN"
+        },
+        {
+          "name": "Kazakhstan",
+          "code": "KAZ"
+        },
+        {
+          "name": "Jordan",
+          "code": "JOR"
+        },
+        {
+          "name": "St. Kitts and Nevis",
+          "code": "KNA"
+        },
+        {
+          "name": "Kiribati",
+          "code": "KIR"
+        },
+        {
+          "name": "Lao PDR",
+          "code": "LAO"
+        },
+        {
+          "name": "Korea, Rep.",
+          "code": "KOR"
+        },
+        {
+          "name": "Kuwait",
+          "code": "KWT"
+        },
+        {
+          "name": "Liberia",
+          "code": "LBR"
+        },
+        {
+          "name": "Lebanon",
+          "code": "LBN"
+        },
+        {
+          "name": "Libya",
+          "code": "LBY"
+        },
+        {
+          "name": "Cambodia",
+          "code": "KHM"
+        },
+        {
+          "name": "Sri Lanka",
+          "code": "LKA"
+        },
+        {
+          "name": "Lithuania",
+          "code": "LTU"
+        },
+        {
+          "name": "Luxembourg",
+          "code": "LUX"
+        },
+        {
+          "name": "Latvia",
+          "code": "LVA"
+        },
+        {
+          "name": "St. Lucia",
+          "code": "LCA"
+        },
+        {
+          "name": "Macao SAR, China",
+          "code": "MAC"
+        },
+        {
+          "name": "Morocco",
+          "code": "MAR"
+        },
+        {
+          "name": "Moldova",
+          "code": "MDA"
+        },
+        {
+          "name": "North Macedonia",
+          "code": "MKD"
+        },
+        {
+          "name": "Mexico",
+          "code": "MEX"
+        },
+        {
+          "name": "Lesotho",
+          "code": "LSO"
+        },
+        {
+          "name": "Maldives",
+          "code": "MDV"
+        },
+        {
+          "name": "Mali",
+          "code": "MLI"
+        },
+        {
+          "name": "Montenegro",
+          "code": "MNE"
+        },
+        {
+          "name": "Myanmar",
+          "code": "MMR"
+        },
+        {
+          "name": "Madagascar",
+          "code": "MDG"
+        },
+        {
+          "name": "Mongolia",
+          "code": "MNG"
+        },
+        {
+          "name": "Mauritius",
+          "code": "MUS"
+        },
+        {
+          "name": "Mauritania",
+          "code": "MRT"
+        },
+        {
+          "name": "Malawi",
+          "code": "MWI"
+        },
+        {
+          "name": "Malaysia",
+          "code": "MYS"
+        },
+        {
+          "name": "Niger",
+          "code": "NER"
+        },
+        {
+          "name": "Nigeria",
+          "code": "NGA"
+        },
+        {
+          "name": "Nicaragua",
+          "code": "NIC"
+        },
+        {
+          "name": "New Caledonia",
+          "code": "NCL"
+        },
+        {
+          "name": "Malta",
+          "code": "MLT"
+        },
+        {
+          "name": "New Zealand",
+          "code": "NZL"
+        },
+        {
+          "name": "Namibia",
+          "code": "NAM"
+        },
+        {
+          "name": "Nepal",
+          "code": "NPL"
+        },
+        {
+          "name": "Netherlands",
+          "code": "NLD"
+        },
+        {
+          "name": "Panama",
+          "code": "PAN"
+        },
+        {
+          "name": "Norway",
+          "code": "NOR"
+        },
+        {
+          "name": "Mozambique",
+          "code": "MOZ"
+        },
+        {
+          "name": "Palau",
+          "code": "PLW"
+        },
+        {
+          "name": "Nauru",
+          "code": "NRU"
+        },
+        {
+          "name": "Oman",
+          "code": "OMN"
+        },
+        {
+          "name": "Pakistan",
+          "code": "PAK"
+        },
+        {
+          "name": "Papua New Guinea",
+          "code": "PNG"
+        },
+        {
+          "name": "Poland",
+          "code": "POL"
+        },
+        {
+          "name": "Philippines",
+          "code": "PHL"
+        },
+        {
+          "name": "Portugal",
+          "code": "PRT"
+        },
+        {
+          "name": "Paraguay",
+          "code": "PRY"
+        },
+        {
+          "name": "Peru",
+          "code": "PER"
+        },
+        {
+          "name": "Romania",
+          "code": "ROU"
+        },
+        {
+          "name": "Rwanda",
+          "code": "RWA"
+        },
+        {
+          "name": "Qatar",
+          "code": "QAT"
+        },
+        {
+          "name": "Sudan",
+          "code": "SDN"
+        },
+        {
+          "name": "Russian Federation",
+          "code": "RUS"
+        },
+        {
+          "name": "Saudi Arabia",
+          "code": "SAU"
+        },
+        {
+          "name": "Senegal",
+          "code": "SEN"
+        },
+        {
+          "name": "Serbia",
+          "code": "SRB"
+        },
+        {
+          "name": "Solomon Islands",
+          "code": "SLB"
+        },
+        {
+          "name": "Sierra Leone",
+          "code": "SLE"
+        },
+        {
+          "name": "El Salvador",
+          "code": "SLV"
+        },
+        {
+          "name": "West Bank and Gaza",
+          "code": "PSE"
+        },
+        {
+          "name": "San Marino",
+          "code": "SMR"
+        },
+        {
+          "name": "Slovak Republic",
+          "code": "SVK"
+        },
+        {
+          "name": "South Sudan",
+          "code": "SSD"
+        },
+        {
+          "name": "Slovenia",
+          "code": "SVN"
+        },
+        {
+          "name": "Suriname",
+          "code": "SUR"
+        },
+        {
+          "name": "São Tomé and Príncipe",
+          "code": "STP"
+        },
+        {
+          "name": "Singapore",
+          "code": "SGP"
+        },
+        {
+          "name": "Seychelles",
+          "code": "SYC"
+        },
+        {
+          "name": "Sweden",
+          "code": "SWE"
+        },
+        {
+          "name": "Eswatini",
+          "code": "SWZ"
+        },
+        {
+          "name": "Sint Maarten (Dutch part)",
+          "code": "SXM"
+        },
+        {
+          "name": "Syrian Arab Republic",
+          "code": "SYR"
+        },
+        {
+          "name": "Chad",
+          "code": "TCD"
+        },
+        {
+          "name": "Togo",
+          "code": "TGO"
+        },
+        {
+          "name": "Tajikistan",
+          "code": "TJK"
+        },
+        {
+          "name": "Tonga",
+          "code": "TON"
+        },
+        {
+          "name": "Thailand",
+          "code": "THA"
+        },
+        {
+          "name": "Türkiye",
+          "code": "TUR"
+        },
+        {
+          "name": "Tunisia",
+          "code": "TUN"
+        },
+        {
+          "name": "Timor-Leste",
+          "code": "TLS"
+        },
+        {
+          "name": "Ukraine",
+          "code": "UKR"
+        },
+        {
+          "name": "Tanzania",
+          "code": "TZA"
+        },
+        {
+          "name": "United States",
+          "code": "USA"
+        },
+        {
+          "name": "Uruguay",
+          "code": "URY"
+        },
+        {
+          "name": "Trinidad and Tobago",
+          "code": "TTO"
+        },
+        {
+          "name": "Tuvalu",
+          "code": "TUV"
+        },
+        {
+          "name": "Uzbekistan",
+          "code": "UZB"
+        },
+        {
+          "name": "Venezuela, RB",
+          "code": "VEN"
+        },
+        {
+          "name": "Uganda",
+          "code": "UGA"
+        },
+        {
+          "name": "St. Vincent and the Grenadines",
+          "code": "VCT"
+        },
+        {
+          "name": "Kosovo",
+          "code": "XKX"
+        },
+        {
+          "name": "Zambia",
+          "code": "ZMB"
+        },
+        {
+          "name": "Vanuatu",
+          "code": "VUT"
+        },
+        {
+          "name": "Yemen, Rep.",
+          "code": "YEM"
+        },
+        {
+          "name": "Samoa",
+          "code": "WSM"
+        },
+        {
+          "name": "Zimbabwe",
+          "code": "ZWE"
+        },
+        {
+          "name": "Vietnam",
+          "code": "VNM"
+        },
+        {
+          "name": "South Africa",
+          "code": "ZAF"
+        }
+      ],
+      "geographic_units": [
+        {
+          "name": "Africa Eastern and Southern",
+          "code": "AFE",
+          "type": null
+        },
+        {
+          "name": "Africa Western and Central",
+          "code": "AFW",
+          "type": null
+        }
+      ],
+      "aggregation_method_references": [],
+      "license": [
+        {
+          "name": "CC BY-4.0",
+          "uri": "https://creativecommons.org/licenses/by/4.0/",
+          "note": null
+        }
+      ],
+      "links": [
+        {
+          "type": "WDI API",
+          "description": "Data in JSON",
+          "uri": "https://api.worldbank.org/v2/countries/all/indicators/fp.cpi.totl.zg?date=1960:2022&format=json",
+          "image_uri": null
+        },
+        {
+          "type": "WDI API",
+          "description": "Data in XML",
+          "uri": "https://api.worldbank.org/v2/countries/all/indicators/fp.cpi.totl.zg?date=1960:2022",
+          "image_uri": null
+        },
+        {
+          "type": "WDI API",
+          "description": "Metadata in JSON",
+          "uri": "https://api.worldbank.org/v2/sources/2/series/fp.cpi.totl.zg/metadata?format=json",
+          "image_uri": null
+        },
+        {
+          "type": "WDI API",
+          "description": "Metadata in XML",
+          "uri": "https://api.worldbank.org/v2/sources/2/series/fp.cpi.totl.zg/metadata",
+          "image_uri": null
+        }
+      ],
+      "api_documentation": [
+        {
+          "description": "Developer Information webpage (detailed documentation of the WDI API)",
+          "uri": "https://datahelpdesk.worldbank.org/knowledgebase/topics/125589-developer-information"
+        }
+      ],
+      "sources": [
+        {
+          "idno": null,
+          "type": null,
+          "name": "International Financial Statistics database",
+          "organization": "International Monetary Fund (IMF)",
+          "publisher": null,
+          "publication_date": null,
+          "uri": null,
+          "access_date": null,
+          "note": null,
+          "other_identifiers": [],
+          "authors": [],
+          "datasets": []
+        }
+      ],
+      "notes": [],
+      "related_indicators": []
+    },
+    "disaggregation_options": [],
+    "error": null,
+    "stale": false
+  }
+}
