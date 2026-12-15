@@ -1003,7 +1003,7 @@
                 "type": "null"
               }
             ],
-            "description": "Text: {blocks}. Chart: {chart_type}. Checked against the type.",
+            "description": "Text: {blocks}. Chart: {chart_type}. Image: {image_id, alt, fit}; image_id must be one of the author's own uploads, or the call answers 404. Checked against the type.",
             "title": "Content"
           },
           "insight": {
