@@ -5,7 +5,7 @@ import threading
 
 from sqlalchemy import select
 
-from app import builders, data360, data_query, db, documents, parse
+from app import builders, data360, data_query, db, documents, parse, verifier
 from app.errors import Failure
 
 log = logging.getLogger(__name__)
@@ -38,7 +38,10 @@ def widgets_for(answer: dict, fields: dict) -> list[dict]:
                  "economies": [economy["code"] for economy in fields["economies"]], "period": fields["period"]}
         short = builders.short(about)
         chart = builders.chart(about, made) | {"chart_type": "bar"}
+        known = {claim["id"]: claim for claim in made}
         for kind, content in (("chart", chart), ("kpi", builders.kpi(about, made)), ("table", builders.table(about, made))):
+            # The same check the canvas gets, so a number in a reply is marked verified when it matches its claim.
+            content, _ = verifier.check(content, known)
             out.append(new_widget(kind, TITLES[kind].format(short=short), content, answer["query_id"], shown))
     return out
 

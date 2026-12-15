@@ -1,7 +1,7 @@
 [project]
-name = "atlas-studio-api"
+name = "development-dataworkbench-api"
 version = "0.1.0"
-description = "Back end for Atlas Studio"
+description = "Back end for Development DataWorkBench"
 requires-python = ">=3.13"
 dependencies = [
     "azure-servicebus>=7.15",

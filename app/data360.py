@@ -34,10 +34,22 @@ CACHE = 600
 kept: dict[str, tuple[float, dict]] = {}
 # Seconds the endpoint took to answer the last message, after the pause between calls.
 took = 0.0
+# Seconds to wait before each new try of a call that failed for a passing reason: Data360 timing out
+# on its side ("The data request timed out. Please try again."), a network error, or the endpoint
+# being down for a moment. Two more tries, so one call takes three at most.
+RETRY_WAITS = (3.0, 8.0)
+PASSING = ("timed out", "timeout", "try again", "temporarily", "overloaded", "too many requests")
 
 
 class Data360Error(Failure):
-    pass
+    def __init__(self, code: str, message: str, passing: bool = False):
+        super().__init__(code, message)
+        # True when trying the same call again later may well work.
+        self.passing = passing
+
+
+class Busy(ValueError):
+    """The tool answered with an error that says to try again later."""
 
 
 def path(tool: str, arguments: dict) -> Path:
@@ -98,12 +110,30 @@ def live(tool: str, arguments: dict) -> dict:
             log.info("Data360 %s answered in %d ms", tool, took * 1000)
             result = answer["result"]
             if result.get("isError"):
+                said = " ".join(part.get("text", "") for part in result.get("content") or [] if isinstance(part, dict))
+                if any(word in said.lower() for word in PASSING):
+                    raise Busy(said)
                 raise ValueError("the endpoint reports an error")
             return {"reply": result["structuredContent"], "saved_at": at}
         except (OSError, ValueError, LookupError, TypeError) as error:
             # The next call starts with a new handshake.
             session.clear()
-            raise Data360Error("source-unavailable", "Data360 gave no usable answer.") from error
+            passing = isinstance(error, (OSError, Busy))
+            raise Data360Error("source-unavailable", "Data360 gave no usable answer.", passing) from error
+
+
+def patient(tool: str, arguments: dict) -> dict:
+    """live, tried again after a pause when it failed for a passing reason (RETRY_WAITS)."""
+    for wait in (*RETRY_WAITS, None):
+        try:
+            return live(tool, arguments)
+        except Data360Error as error:
+            if wait is None or not error.passing:
+                raise
+            log.warning("Data360 %s failed for a passing reason (%s), trying again in %g s", tool,
+                        error.__cause__ or error.message, wait)
+            time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def fetch(tool: str, arguments: dict) -> dict:
@@ -114,7 +144,7 @@ def fetch(tool: str, arguments: dict) -> dict:
     if key in kept and time.monotonic() - kept[key][0] < CACHE:
         return kept[key][1]
     try:
-        made = live(tool, arguments)
+        made = patient(tool, arguments)
         kept[key] = (time.monotonic(), made)
         return made
     except Data360Error:

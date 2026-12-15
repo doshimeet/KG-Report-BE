@@ -12,7 +12,7 @@ from fastapi.openapi.utils import get_openapi
 DOCS = Path(__file__).resolve().parents[1] / "docs" / "api"
 
 DESCRIPTION = """
-The back end of Atlas Studio, the report builder. The browser only calls this API. The API calls Data360, the public data
+The back end of Development DataWorkBench, the report builder. The browser only calls this API. The API calls Data360, the public data
 service of the World Bank, and nothing else outside the organisation: what the author types, uploads or writes never leaves it.
 
 **Conventions**

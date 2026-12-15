@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Atlas Studio on your own computer with one Python file: no Docker, no PowerShell or shell script.
+"""Run Development DataWorkBench on your own computer with one Python file: no Docker, no PowerShell or shell script.
 
     python run.py            the same as "up"
     python run.py up         install what is missing, start the API, the worker and the front end, and print the links
@@ -429,7 +429,7 @@ def summary(api_port, web_port, made, data360_line):
     line = "=" * 74
     say("")
     say(line)
-    say(" ATLAS STUDIO IS RUNNING")
+    say(" DEVELOPMENT DATAWORKBENCH IS RUNNING")
     say(f"   Open this:        http://localhost:{web_port}   (sign in on the landing page; no account is needed here)")
     say(f"   API:              http://localhost:{api_port}/api/v1      docs: http://localhost:{api_port}/api/v1/docs")
     say("")

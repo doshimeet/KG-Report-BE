@@ -204,7 +204,7 @@ def write(schema: dict, found: dict) -> None:
     for path, ops in schema["paths"].items():
         for method, op in ops.items():
             by_group[op["tags"][0]].append((path.removeprefix("/api/v1"), method, op))
-    index = ["# Atlas Studio API reference", "",
+    index = ["# Development DataWorkBench API reference", "",
              "Every route of the API, with its request, its answer and a real example. Generated from the code by "
              "`python -m scripts.make_docs`: do not edit these files by hand. The same text is in Swagger UI at "
              "`/api/v1/docs`, and the machine-readable form is [openapi.json](openapi.json).", "",
