@@ -131,7 +131,7 @@ FIELDS = {
     "NewWidget.by_hand": "true makes an empty text for the author to write in. No job runs.",
     "NewWidget.content": "An image widget: image_id, alt (the text alternative) and fit (contain or cover).",
     "NewWidget.instruction": "What the AI model should make of the widget. Needs a model.",
-    "DraftEdit.row_version": "The version of the widget the edit is based on.", "DraftEdit.content": "Text: {blocks}. Chart: {chart_type}. Checked against the type.",
+    "DraftEdit.row_version": "The version of the widget the edit is based on.", "DraftEdit.content": "Text: {blocks}. Chart: {chart_type}. Image: {image_id, alt, fit}; image_id must be one of the author's own uploads, or the call answers 404. Checked against the type.",
     "PageEdit.position": "Where the page goes in the report, counted from 0.",
     "WidgetPatch.layout": "Merged into the layout the widget has. A value of null takes it away.",
 }
