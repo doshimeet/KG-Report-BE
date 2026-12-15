@@ -170,7 +170,7 @@ def pdf(client, draft, run_jobs):
 def test_every_page_carries_the_name_of_the_brand_and_its_number(pdf, monkeypatch):
     monkeypatch.setattr(export, "COMPRESS", 0)
     text = pdf().decode("latin-1")
-    assert text.count("(Atlas Studio)") == text.count("/Type /Page\n") == 2
+    assert text.count("(Development DataWorkBench)") == text.count("/Type /Page\n") == 2
     assert "(Page 1)" in text and "(Page 2)" in text and "(Page 3)" not in text
     assert "(Kenya since 2019: income per person. Version 1, " in text
 
@@ -182,7 +182,7 @@ def test_the_pdf_takes_its_look_from_the_brand(pdf, monkeypatch):
     brand.colors.bar, brand.colors.heading = "#ff0000", "#00ff00"
     monkeypatch.setattr(catalog, "BRAND", brand)
     text = pdf().decode("latin-1")
-    assert "(Another name)" in text and "Atlas Studio" not in text
+    assert "(Another name)" in text and "Development DataWorkBench" not in text
     assert text.count("(Official use only)") == 2 and "(Kenya since 2019: income per person. Version" not in text
     assert "1 0 0 rg" in text and "0 1 0 rg" in text
 
@@ -198,7 +198,7 @@ def test_the_fonts_of_the_brand_are_put_in_the_file_when_both_are_there(pdf, mon
     # The file the tests read keeps its text as text.
     monkeypatch.setattr(export, "COMPRESS", 0)
     readable = pdf()
-    assert b"(Atlas Studio)" in readable and b"FontFile2" not in readable
+    assert b"(Development DataWorkBench)" in readable and b"FontFile2" not in readable
 
 
 def test_the_logo_of_the_brand_is_drawn_once_for_all_pages(pdf, monkeypatch, tmp_path):

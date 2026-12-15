@@ -456,6 +456,13 @@ class ChartEdit(Model):
     chart_type: str
 
 
+class ImageEdit(Model):
+    """The picture of an image widget: one of the author's uploads (POST /images), or none."""
+    image_id: Annotated[str, StringConstraints(max_length=40)] | None = None
+    alt: Annotated[str, StringConstraints(max_length=500)] = ""
+    fit: Literal["contain", "cover"] = "contain"
+
+
 class Insight(Model):
     children: list[Number | Text] = Field(max_length=100)
 

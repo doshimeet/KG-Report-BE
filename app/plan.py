@@ -52,25 +52,47 @@ def apply(report: db.Report) -> None:
     report.pages = pages
 
 
+def shows(target: dict) -> tuple:
+    """What a data widget shows, as a key: two widgets of one type with the same key show the same figure."""
+    return (target["indicator"]["database"], target["indicator"]["id"], tuple(target["economies"]),
+            target["period"]["from"], target["period"]["to"])
+
+
 LAYOUT_COLUMNS = {"one-column": 1, "two-columns": 2, "three-columns": 3}
 
 
 def from_templates(report: db.Report) -> None:
-    """The pages the author picked in the guided form, each with the widgets of its template."""
+    """The pages the author picked in the guided form, each with the widgets of its template.
+
+    Nothing is shown twice (owner request 2026-12-14): a data slot takes the next indicator of the request
+    that no widget of its type shows yet, and a slot with none left is not made. A text is written from every
+    claim of the report, so the report holds one. Pictures are chosen by the author and always stay. The author
+    can still add the same figure again on the canvas.
+    """
     intake = report.intake
     templates = {template.id: template for template in catalog.PAGE_TEMPLATES}
     if not intake["indicators"] and any(widget.type not in ("narrative", "image")
                                         for choice in intake["pages"] for widget in templates[choice["template"]].widgets):
         raise Failure("no-indicator", "The request names no indicator. Pick at least one.")
     shown = [target(intake, chosen) for chosen in intake["indicators"]]
-    pages, used = [], 0
+    pages, used, made = [], 0, set()
     for choice in intake["pages"]:
         template = templates[choice["template"]]
         widgets = []
         for planned in template.widgets:
             one = None
-            if planned.type not in ("narrative", "image"):
-                one, used = shown[used % len(shown)], used + 1
+            if planned.type == "narrative":
+                if "narrative" in made:
+                    continue
+                made.add("narrative")
+            elif planned.type != "image":
+                # The next indicator in turn that this type does not show yet.
+                fresh = [shown[(used + step) % len(shown)] for step in range(len(shown))]
+                one = next((each for each in fresh if (planned.type, shows(each)) not in made), None)
+                if one is None:
+                    continue
+                made.add((planned.type, shows(one)))
+                used += 1
             widgets.append(widget(planned.type, title(planned.type, one) if one else
                                   "Text" if planned.type == "narrative" else "Image", planned.width, one))
         for position, row in enumerate(widgets):

@@ -61,6 +61,21 @@ def test_an_image_widget_is_ready_at_once_and_no_job_fills_it(client, draft, run
     assert (shown["state"], shown["content"]["alt"], shown["content"]["fit"]) == ("draft", "Mombasa", "cover")
 
 
+def test_an_image_widget_takes_a_picture_of_its_author(client, draft):
+    from tests.test_chats import png
+    page = page_of(draft)
+    image = client.post("/widgets", json={"page_id": page["id"], "type": "image"}).json()["widget"]
+    picture = client.post("/images", files={"file": ("a.png", png((40, 20)))}).json()
+    saved = client.patch(f"/widgets/{image['id']}/draft", json={
+        "row_version": image["row_version"], "content": {"image_id": picture["id"], "alt": "Port of Mombasa", "fit": "cover"}})
+    assert saved.status_code == 200
+    assert saved.json()["content"] == {"image_id": picture["id"], "alt": "Port of Mombasa", "fit": "cover"}
+    # A field that is not a picture's, and a picture that does not exist, are refused.
+    again = saved.json()["row_version"]
+    assert client.patch(f"/widgets/{image['id']}/draft", json={"row_version": again, "content": {"blocks": []}}).status_code == 422
+    assert client.patch(f"/widgets/{image['id']}/draft", json={"row_version": again, "content": {"image_id": "img_none"}}).status_code == 404
+
+
 def test_a_report_is_deleted_and_restored(client, draft):
     assert client.delete(f"/reports/{draft['id']}").status_code == 204
     assert client.get(f"/reports/{draft['id']}").status_code == 404 and client.get("/reports").json() == []
@@ -103,9 +118,40 @@ def test_the_guided_form_picks_the_pages(client, intake_request, run_jobs):
     client.post(f"/reports/{made.json()['id']}/plan")
     run_jobs()
     pages = client.get(f"/reports/{made.json()['id']}").json()["pages"]
+    # One indicator, so the three key figures of the template would show one figure three times: it is made once.
     assert [(p["title"], p["columns"], [w["type"] for w in p["widgets"]]) for p in pages] == [
-        ("Key figures", 3, ["kpi", "kpi", "kpi"]), ("Text and diagram", 2, ["narrative", "image"])]
+        ("Key figures", 3, ["kpi"]), ("Text and diagram", 2, ["narrative", "image"])]
     assert pages[1]["widgets"][1]["state"] == "draft"
+
+
+def planned_pages(client, intake_request, run_jobs, pages, indicators=None):
+    intake_request["intake"] |= {"pages": pages} | ({"indicators": indicators} if indicators else {})
+    made = client.post("/reports", json=intake_request).json()
+    client.post(f"/reports/{made['id']}/plan")
+    run_jobs()
+    return client.get(f"/reports/{made['id']}").json()["pages"]
+
+
+def test_a_template_never_shows_the_same_figure_twice(client, intake_request, run_jobs):
+    pages = planned_pages(client, intake_request, run_jobs, [{"template": "header-charts", "layout": "two-columns"},
+                                                             {"template": "header-charts", "layout": "two-columns"},
+                                                             {"template": "text", "layout": "one-column"}])
+    # One chart for the one indicator, one text for the report; the pages that would repeat them stay empty.
+    assert [[w["type"] for w in p["widgets"]] for p in pages] == [["narrative", "chart"], [], []]
+
+
+def test_two_indicators_fill_two_slots_of_a_type_and_no_more(client, intake_request, run_jobs, monkeypatch):
+    from app import plan
+    monkeypatch.setattr(plan, "target", lambda intake, chosen: {
+        "indicator": {**chosen, "name": chosen["id"]}, "economies": intake["economies"], "period": intake["period"]})
+    two = [{"database": "WB_WDI", "id": "A"}, {"database": "WB_WDI", "id": "B"}]
+    pages = planned_pages(client, intake_request, run_jobs, [{"template": "key-figures", "layout": "three-columns"},
+                                                             {"template": "header-charts", "layout": "two-columns"},
+                                                             {"template": "chart", "layout": "one-column"}], two)
+    shown = [[(w["type"], (w["plan"] or {}).get("indicator", {}).get("id")) for w in p["widgets"]] for p in pages]
+    assert shown == [[("kpi", "A"), ("kpi", "B")],
+                     [("narrative", None), ("chart", "A"), ("chart", "B")],
+                     []]
 
 
 @pytest.mark.parametrize("change, field", [({"sources": ["nope"]}, "intake.sources.0"),

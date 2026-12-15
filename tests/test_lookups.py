@@ -104,6 +104,7 @@ def endpoint(monkeypatch):
     threading.Thread(target=listening.serve_forever, daemon=True).start()
     monkeypatch.setattr(settings, "data360_url", f"http://127.0.0.1:{listening.server_port}/mcp")
     monkeypatch.setattr(data360, "PAUSE", 0)
+    monkeypatch.setattr(data360, "RETRY_WAITS", (0, 0))
     data360.session.clear()
     yield listening
     listening.shutdown()
@@ -200,7 +201,9 @@ def test_after_a_failed_call_the_next_one_shakes_hands_again(endpoint):
         data360.economies("tanz")
     endpoint.down = False
     data360.economies("tanz")
+    # The failed call: its first try, then two more that each start with a handshake (RETRY_WAITS).
     assert sent(endpoint) == ["initialize", "notifications/initialized", "tools/call", "tools/call",
+                              "initialize", "initialize",
                               "initialize", "notifications/initialized", "tools/call"]
 
 
@@ -251,3 +254,58 @@ def test_a_report_on_two_indicators(client, run_jobs, intake_request):
     assert widgets[4]["content"]["items"][0]["value"]["display"] == "55,339,003.00"
     assert len(widgets[1]["content"]["blocks"]) == 2 and report["verified"] == {"n": 27, "m": 27}
     assert {widget["state"] for widget in widgets} == {"draft"}
+
+
+def tool_error(text):
+    return {"content": [{"type": "text", "text": text}], "isError": True}
+
+
+TIMED_OUT = tool_error("Error calling tool 'data360_get_data': The data request timed out. Please try again.")
+
+
+def test_a_page_that_timed_out_is_asked_for_again(endpoint, caplog):
+    tries = []
+
+    def page(arguments):
+        tries.append(arguments.get("offset"))
+        if arguments.get("offset") and tries.count(arguments["offset"]) == 1:
+            return TIMED_OUT
+        start = arguments.get("offset", 0)
+        rows = [{"OBS_VALUE": str(year), "REF_AREA": "KEN", "TIME_PERIOD": str(year)} for year in range(2000 + start, 2000 + min(start + 2, 4))]
+        return tool_reply({"data": rows, "has_more": start + 2 < 4, "error": None})
+    endpoint.replies["data360_get_data"] = page
+    with caplog.at_level(logging.WARNING, logger="app.data360"):
+        rows = data360.rows("WB_WDI", "X", ["KEN"], 2000, 2003)
+    assert [row["TIME_PERIOD"] for row in rows] == ["2000", "2001", "2002", "2003"]
+    assert tries == [None, 2, 2]
+    assert any("trying again" in record.getMessage() for record in caplog.records)
+
+
+def test_a_call_that_keeps_timing_out_fails_after_three_tries(endpoint):
+    endpoint.replies["data360_find_codelist_value"] = TIMED_OUT
+    with pytest.raises(data360.Data360Error) as error:
+        data360.economies("atlantis")
+    assert (error.value.code, error.value.passing) == ("source-unavailable", True)
+    assert sent(endpoint).count("tools/call") == 3
+
+
+def test_an_error_that_will_not_pass_is_not_tried_again(endpoint):
+    endpoint.replies["data360_find_codelist_value"] = tool_error("Unknown database")
+    with pytest.raises(data360.Data360Error) as error:
+        data360.economies("atlantis")
+    assert error.value.passing is False
+    assert sent(endpoint).count("tools/call") == 1
+
+
+def test_a_short_outage_is_tried_again(endpoint, monkeypatch):
+    endpoint.replies["data360_find_codelist_value"] = tool_reply({"result": []})
+    endpoint.down = True
+    waits = []
+
+    def wait(seconds):
+        waits.append(seconds)
+        endpoint.down = False
+    monkeypatch.setattr(data360.time, "sleep", lambda seconds: wait(seconds) if seconds else None)
+    monkeypatch.setattr(data360, "RETRY_WAITS", (3, 8))
+    assert data360.economies("atlantis") == []
+    assert waits == [3]

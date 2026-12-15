@@ -235,3 +235,6 @@ exports/
 # Scripts and files for sharing this API from a laptop through a tunnel: kept on the machine that runs it, not in the repository
 scripts/go-public.sh
 deploy/vercel-proxy/
+
+# Markdown notes and docs stay local (owner request 2026-12-14).
+*.md

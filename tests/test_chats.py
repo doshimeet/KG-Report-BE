@@ -177,3 +177,22 @@ def test_an_image_is_shrunk_stored_and_served(client):
 def test_an_image_that_cannot_be_used_answers_422_with_a_code(client, data, code):
     reply = client.post("/images", files={"file": ("a.png", data)})
     assert (reply.status_code, reply.json()["code"]) == (422, code)
+
+
+def test_numbers_of_a_reply_are_checked_against_their_claims(client, a_chat):
+    send(client, a_chat["id"], INFLATION + " from 2015 to 2020")
+    reply = last(client, a_chat["id"])
+
+    def marks(node):
+        if isinstance(node, dict):
+            if "claim" in node:
+                yield node["verified"]
+            else:
+                for value in node.values():
+                    yield from marks(value)
+        elif isinstance(node, list):
+            for item in node:
+                yield from marks(item)
+
+    found = [mark for widget in reply["widgets"] for mark in marks(widget["content"])]
+    assert found and all(found)

@@ -26,7 +26,7 @@ logging.getLogger("azure").setLevel(logging.WARNING)
 log = logging.getLogger(__name__)
 calls = logging.getLogger("app.requests")
 
-app = FastAPI(title="Atlas Studio API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
+app = FastAPI(title="Development DataWorkBench API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
               redoc_url=None)
 def schema():
     if not app.openapi_schema:
