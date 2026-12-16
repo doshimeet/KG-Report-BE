@@ -252,7 +252,8 @@ def api_env(vpy, api_port, web_port):
 def web_env(api_port, web_port):
     env = dict(os.environ)
     env.update(NEXT_PUBLIC_API_BASE_URL=f"http://localhost:{api_port}/api/v1", NEXT_PUBLIC_API_LIVE="all",
-               NEXT_PUBLIC_AUTH_BYPASS="true", NEXT_TELEMETRY_DISABLED="1", PORT=str(web_port))
+               NEXT_PUBLIC_DATA_MODE="live", NEXT_PUBLIC_AUTH_BYPASS="true", NEXT_TELEMETRY_DISABLED="1",
+               PORT=str(web_port))
     return env
 
 
