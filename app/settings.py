@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     model_key: str
     # The company AI gateway, all optional (app/gateway.py). With gateway_chat_url set, the model is reached through it and not through
     # model_url. gateway_token is a fixed bearer token; without it the four of the Azure AD login are needed.
+    # True when model_url is a model that report content and chat text may be sent to (the company's own, not a public service). The
+    # company gateway and a model on this machine need no word from here (app/model.py, private()).
+    model_is_private: bool = False
     gateway_chat_url: str = ""
     gateway_token: str = ""
     gateway_tenant_id: str = ""

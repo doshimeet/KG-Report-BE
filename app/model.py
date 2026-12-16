@@ -5,6 +5,7 @@ It speaks the chat completions API, which the model service in Azure and a model
 import json
 import logging
 import time
+import urllib.parse
 import urllib.request
 
 from app import gateway
@@ -25,8 +26,17 @@ def on() -> bool:
     return (bool(settings.model_url) or gateway.configured()) and not stopped
 
 
-def ask(system: str, user: str) -> dict:
-    """The model's reply to one request, which must be a JSON object."""
+def private() -> bool:
+    """True when what a person types and the text of their documents may be sent to the model: the company gateway, a model on this
+    machine, or an address that MODEL_IS_PRIVATE says is the company's own. The chat uses the model only then."""
+    if gateway.configured() or settings.model_is_private:
+        return True
+    host = (urllib.parse.urlsplit(settings.model_url).hostname or "").lower()
+    return host == "localhost" or host == "::1" or host.startswith("127.")
+
+
+def ask(system: str, user: str, ledger: list | None = None) -> dict:
+    """The model's reply to one request, which must be a JSON object. The call is written down in ledger, or in used."""
     body = {"model": settings.model_name, "temperature": 0, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     started = time.monotonic()
@@ -47,10 +57,10 @@ def ask(system: str, user: str) -> dict:
         # Written down before the answer is read, because an answer that cannot be used was paid for too.
         tokens = answer.get("usage") or {}
         written = tokens.get("completion_tokens", 0)
-        used.append({"model": settings.model_name, "tokens_in": tokens.get("total_tokens", written) - written,
+        (used if ledger is None else ledger).append({"model": settings.model_name, "tokens_in": tokens.get("total_tokens", written) - written,
                      "tokens_out": written, "seconds": round(time.monotonic() - started, 1)})
-        log.info("model %s answered in %.1f s: %d tokens in, %d out", settings.model_name, used[-1]["seconds"],
-                 used[-1]["tokens_in"], written)
+        log.info("model %s answered in %.1f s: %d tokens in, %d out", settings.model_name, round(time.monotonic() - started, 1),
+                 tokens.get("total_tokens", written) - written, written)
         said = json.loads(answer["choices"][0]["message"]["content"])
         if not isinstance(said, dict):
             raise ValueError("the reply is not an object")
