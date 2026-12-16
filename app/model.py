@@ -7,6 +7,7 @@ import logging
 import time
 import urllib.request
 
+from app import gateway
 from app.errors import Failure
 from app.settings import settings
 
@@ -21,22 +22,27 @@ stopped = False
 
 def on() -> bool:
     """False when no model is set up, or while AI work is stopped. The template writes then."""
-    return bool(settings.model_url) and not stopped
+    return (bool(settings.model_url) or gateway.configured()) and not stopped
 
 
 def ask(system: str, user: str) -> dict:
     """The model's reply to one request, which must be a JSON object."""
     body = {"model": settings.model_name, "temperature": 0, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-    headers = {"Content-Type": "application/json"}
-    if settings.model_key:
-        # A gateway may ask for the key under another name. Both common ones are sent.
-        headers |= {"Authorization": f"Bearer {settings.model_key}", "api-key": settings.model_key}
-    request = urllib.request.Request(settings.model_url.rstrip("/") + "/chat/completions", json.dumps(body).encode(),
-                                     headers)
     started = time.monotonic()
     try:
-        with urllib.request.urlopen(request, timeout=PATIENCE) as reply:
+        headers = {"Content-Type": "application/json"}
+        if gateway.configured():
+            # The company gateway: its address, its login and its headers (app/gateway.py).
+            address, context = gateway.url(settings.model_name), gateway.context()
+            headers |= gateway.headers()
+        else:
+            address, context = settings.model_url.rstrip("/") + "/chat/completions", None
+            if settings.model_key:
+                # A gateway may ask for the key under another name. Both common ones are sent.
+                headers |= {"Authorization": f"Bearer {settings.model_key}", "api-key": settings.model_key}
+        request = urllib.request.Request(address, json.dumps(body).encode(), headers)
+        with urllib.request.urlopen(request, timeout=PATIENCE, context=context) as reply:
             answer = json.load(reply)
         # Written down before the answer is read, because an answer that cannot be used was paid for too.
         tokens = answer.get("usage") or {}

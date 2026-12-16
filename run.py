@@ -4,6 +4,7 @@
     python run.py            the same as "up"
     python run.py up         install what is missing, start the API, the worker and the front end, and print the links
     python run.py status     what is running
+    python run.py --gateway  use the company AI gateway: it stops and says what is missing in .env.local until the gateway is filled in
     python run.py --api-only start only the API and the worker (no front end, no Node.js needed); "python run.py api" does the same
     python run.py logs [api|worker|web]
     python run.py down       stop everything
@@ -199,6 +200,28 @@ def read_env():
     return values
 
 
+GATEWAY_NAMES = ("GATEWAY_CHAT_URL", "GATEWAY_TOKEN", "GATEWAY_TENANT_ID", "GATEWAY_CLIENT_ID", "GATEWAY_CLIENT_SECRET", "GATEWAY_SCOPE",
+                 "GATEWAY_SUBSCRIPTION_KEY", "GATEWAY_CA_BUNDLE")
+
+
+def check_gateway(vpy):
+    """--gateway: the company AI gateway must be filled in. Adds the empty lines to .env.local when they are missing, then asks the app
+    itself (app/gateway.py) what is still empty, and stops with that list: names only, never values."""
+    text = ENV_FILE.read_text(encoding="utf-8")
+    absent = [n for n in GATEWAY_NAMES if not re.search(rf"(?m)^{n}=", text)]
+    if absent:
+        ENV_FILE.write_text(text.rstrip("\n") + "\n\n# The company AI gateway (see .env.example)\n" + "".join(f"{n}=\n" for n in absent),
+                            encoding="utf-8", newline="\n")
+    out = subprocess.run([vpy, "-c", "from app import gateway; print(chr(10).join(gateway.problems()))"], capture_output=True, text=True,
+                         cwd=ROOT, env=api_env(vpy, API_PORT, WEB_PORT))
+    if out.returncode != 0:
+        stop("Could not read the settings: " + (out.stderr.strip().splitlines() or ["no answer"])[-1][:200])
+    if todo := [line for line in out.stdout.splitlines() if line.strip()]:
+        stop("The company AI gateway is not set up yet. Open .env.local in this folder, fill in what is missing, save it and run this again:\n"
+             + "".join(f"  - {line}\n" for line in todo)
+             + "(MODEL_NAME is the gateway's name for the model. Ask whoever runs the gateway for the other values, and keep them private.)")
+
+
 def init_env():
     """.env.local from the example, for a run with no container: the database is the queue and exports go to a folder."""
     if ENV_FILE.exists():
@@ -338,7 +361,7 @@ def wait_for(url, what, seconds, name):
 
 # ---- commands ---------------------------------------------------------------------------------------------------------------------
 
-def cmd_up(watch=True, api_only=False):
+def cmd_up(watch=True, api_only=False, gateway=False):
     """api_only: the API and the worker only. The front end is not looked for, and Node.js is not needed."""
     py = python313()
     node, npm = (None, None) if api_only else check_node()
@@ -347,6 +370,8 @@ def cmd_up(watch=True, api_only=False):
     if not api_only:
         setup_web(web, npm)
     made = init_env()
+    if gateway:
+        check_gateway(vpy)
     saved = saved_ports() if pid_of("api") else None
     if saved:
         api_port, web_port = saved["api"], saved["web"]
@@ -413,7 +438,10 @@ def summary(api_port, web_port, made, data360_line):
     say("")
     say(f"   Jobs:             {'wait in the database; the worker runs them' if queue == 'local' else 'queue ' + (queue.split(';')[0] if queue else 'not set')}")
     say(f"   Data360:          {data360_line}")
-    say(f"   AI model:         {'on: ' + model + ' (it receives report content: keep it private)' if model else 'off: a template writes the text'}")
+    if env.get("GATEWAY_CHAT_URL"):
+        say(f"   AI model:         on: the company gateway, model {env.get('MODEL_NAME') or '(MODEL_NAME is empty)'} (it receives report content: keep it private)")
+    else:
+        say(f"   AI model:         {'on: ' + model + ' (it receives report content: keep it private)' if model else 'off: a template writes the text'}")
     say(f"   Settings file:    .env.local{' (just made from .env.example)' if made else ''}")
     say(f"   Logs:             .run/logs/   (python run.py logs api | worker{'' if not web_port else ' | web'})")
     say("   Stop it:          python run.py down")
@@ -490,7 +518,7 @@ def main(argv):
     command = argv[0] if argv else "up"
     if command in ("up", "api"):
         cmd_up(watch="--no-logs" not in flags and not os.environ.get("ATLAS_NO_LOGS"),
-               api_only=command == "api" or "--api-only" in flags)
+               api_only=command == "api" or "--api-only" in flags, gateway="--gateway" in flags)
     elif command == "status":
         cmd_status()
     elif command == "logs":
@@ -498,7 +526,7 @@ def main(argv):
     elif command == "down":
         cmd_down()
     else:
-        stop("usage: python run.py [up] [--no-logs] [--api-only] | api | status | logs [api|worker|web] [-f] | down")
+        stop("usage: python run.py [up] [--no-logs] [--api-only] [--gateway] | api | status | logs [api|worker|web] [-f] | down")
 
 
 if __name__ == "__main__":

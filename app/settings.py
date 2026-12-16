@@ -21,6 +21,16 @@ class Settings(BaseSettings):
     data360_url: str
     model_name: str
     model_key: str
+    # The company AI gateway, all optional (app/gateway.py). With gateway_chat_url set, the model is reached through it and not through
+    # model_url. gateway_token is a fixed bearer token; without it the four of the Azure AD login are needed.
+    gateway_chat_url: str = ""
+    gateway_token: str = ""
+    gateway_tenant_id: str = ""
+    gateway_client_id: str = ""
+    gateway_client_secret: str = ""
+    gateway_scope: str = ""
+    gateway_subscription_key: str = ""
+    gateway_ca_bundle: str = ""
     # The one setting that has a default: a laptop in dev mode needs none. AUTH_MODE=token needs one of at least 24 characters.
     api_token: str = ""
 
