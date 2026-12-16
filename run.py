@@ -4,6 +4,7 @@
     python run.py            the same as "up"
     python run.py up         install what is missing, start the API, the worker and the front end, and print the links
     python run.py status     what is running
+    python run.py --api-only start only the API and the worker (no front end, no Node.js needed); "python run.py api" does the same
     python run.py logs [api|worker|web]
     python run.py down       stop everything
 
@@ -236,6 +237,7 @@ def saved_ports():
 
 
 def api_env(vpy, api_port, web_port):
+    web_port = web_port or WEB_PORT      # without a front end the address in the CORS list is only the usual one
     env = dict(os.environ)
     # An environment variable wins over .env.local, so the front end's address is always the one in use.
     env["CORS_ORIGINS"] = json.dumps([f"http://localhost:{web_port}", f"http://127.0.0.1:{web_port}"])
@@ -336,39 +338,45 @@ def wait_for(url, what, seconds, name):
 
 # ---- commands ---------------------------------------------------------------------------------------------------------------------
 
-def cmd_up(watch=True):
+def cmd_up(watch=True, api_only=False):
+    """api_only: the API and the worker only. The front end is not looked for, and Node.js is not needed."""
     py = python313()
-    node, npm = check_node()
+    node, npm = (None, None) if api_only else check_node()
     vpy = setup_python(py)
-    web = find_web()
-    setup_web(web, npm)
+    web = None if api_only else find_web()
+    if not api_only:
+        setup_web(web, npm)
     made = init_env()
     saved = saved_ports() if pid_of("api") else None
     if saved:
         api_port, web_port = saved["api"], saved["web"]
     else:
         api_port = free_port(API_PORT)
-        web_port = free_port(WEB_PORT, taken=(api_port,))
+        web_port = None if api_only else free_port(WEB_PORT, taken=(api_port,))
         STATE.mkdir(exist_ok=True)
         ports_file().write_text(json.dumps({"api": api_port, "web": web_port}))
-    if (api_port, web_port) != (API_PORT, WEB_PORT) and not saved:
+    if not saved and api_only and api_port != API_PORT:
+        say(f"Ports: the API uses {api_port} (the usual one is busy).")
+    elif not saved and not api_only and (api_port, web_port) != (API_PORT, WEB_PORT):
         say(f"Ports: the API uses {api_port} and the front end {web_port} (the usual ones are busy).")
     say("Starting:")
     start("api", [vpy, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", api_port, "--no-access-log"], ROOT, api_env(vpy, api_port, web_port))
     start("worker", [vpy, "-m", "app.worker"], ROOT, api_env(vpy, api_port, web_port))
-    next_bin = web / "node_modules" / "next" / "dist" / "bin" / "next"
-    start("web", [node, next_bin, "dev", "--port", web_port], web, web_env(api_port, web_port))
+    if not api_only:
+        next_bin = web / "node_modules" / "next" / "dist" / "bin" / "next"
+        start("web", [node, next_bin, "dev", "--port", web_port], web, web_env(api_port, web_port))
     say("Waiting for the API ...")
     if not wait_for(f"http://127.0.0.1:{api_port}/api/v1/health", "The API", 90, "api"):
         stop("The API did not answer in 90 seconds. See .run/logs/api.log")
-    say("Waiting for the front end (the first start compiles the pages and can take a minute) ...")
-    if not wait_for(f"http://127.0.0.1:{web_port}/", "The front end", 240, "web"):
-        stop("The front end did not answer in 4 minutes. See .run/logs/web.log")
+    if not api_only:
+        say("Waiting for the front end (the first start compiles the pages and can take a minute) ...")
+        if not wait_for(f"http://127.0.0.1:{web_port}/", "The front end", 240, "web"):
+            stop("The front end did not answer in 4 minutes. See .run/logs/web.log")
     say("Checking that Data360 can be reached from this computer ...")
     env = api_env(vpy, api_port, web_port)
     summary(api_port, web_port, made, data360_check(vpy, read_env().get("DATA360_URL", ""), env))
     if watch and sys.stdout.isatty():
-        follow_logs(("api", "worker", "web"))
+        follow_logs(("api", "worker") if api_only else ("api", "worker", "web"))
 
 
 def data360_check(vpy, url, env):
@@ -397,14 +405,17 @@ def summary(api_port, web_port, made, data360_line):
     say("")
     say(line)
     say(" DEVELOPMENT DATAWORKBENCH IS RUNNING")
-    say(f"   Open this:        http://localhost:{web_port}   (sign in on the landing page; no account is needed here)")
+    if web_port:
+        say(f"   Open this:        http://localhost:{web_port}   (sign in on the landing page; no account is needed here)")
+    else:
+        say("   Front end:        not started (--api-only)")
     say(f"   API:              http://localhost:{api_port}/api/v1      docs: http://localhost:{api_port}/api/v1/docs")
     say("")
     say(f"   Jobs:             {'wait in the database; the worker runs them' if queue == 'local' else 'queue ' + (queue.split(';')[0] if queue else 'not set')}")
     say(f"   Data360:          {data360_line}")
     say(f"   AI model:         {'on: ' + model + ' (it receives report content: keep it private)' if model else 'off: a template writes the text'}")
     say(f"   Settings file:    .env.local{' (just made from .env.example)' if made else ''}")
-    say(f"   Logs:             .run/logs/   (python run.py logs api | worker | web)")
+    say(f"   Logs:             .run/logs/   (python run.py logs api | worker{'' if not web_port else ' | web'})")
     say("   Stop it:          python run.py down")
     say(line)
 
@@ -416,7 +427,8 @@ def cmd_status():
         say(f"{name:7} {'running (pid ' + str(pid) + ')' if pid else 'not running'}")
     if ports:
         say(f"API  answers: {answers(f'http://127.0.0.1:{ports['api']}/api/v1/health')}   (http://localhost:{ports['api']}/api/v1)")
-        say(f"Web  answers: {answers(f'http://127.0.0.1:{ports['web']}/')}   (http://localhost:{ports['web']})")
+        if ports.get("web"):
+            say(f"Web  answers: {answers(f'http://127.0.0.1:{ports['web']}/')}   (http://localhost:{ports['web']})")
 
 
 def follow_logs(names, first=15):
@@ -476,8 +488,9 @@ def main(argv):
     flags = [a for a in argv if a.startswith("-")]
     argv = [a for a in argv if not a.startswith("-")]
     command = argv[0] if argv else "up"
-    if command == "up":
-        cmd_up(watch="--no-logs" not in flags and not os.environ.get("ATLAS_NO_LOGS"))
+    if command in ("up", "api"):
+        cmd_up(watch="--no-logs" not in flags and not os.environ.get("ATLAS_NO_LOGS"),
+               api_only=command == "api" or "--api-only" in flags)
     elif command == "status":
         cmd_status()
     elif command == "logs":
@@ -485,7 +498,7 @@ def main(argv):
     elif command == "down":
         cmd_down()
     else:
-        stop("usage: python run.py [up] [--no-logs] | status | logs [api|worker|web] [-f] | down")
+        stop("usage: python run.py [up] [--no-logs] [--api-only] | api | status | logs [api|worker|web] [-f] | down")
 
 
 if __name__ == "__main__":
