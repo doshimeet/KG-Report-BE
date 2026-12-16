@@ -22,8 +22,12 @@ QUESTIONS = {
 TITLES = {"chart": "{short}: bar chart", "kpi": "{short}: key figures", "table": "{short}: table"}
 
 
-def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict) -> dict:
-    return {"id": db.new_id("cw"), "type": kind, "title": title, "content": content, "query_id": query_id, "plan": shown}
+def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict,
+               source_line: str = "", verified: dict | None = None) -> dict:
+    return {"id": db.new_id("cw"), "type": kind, "title": title, "state": "draft",
+            "width": "full" if kind == "chart" else "half", "row_version": 1,
+            "content": content, "source_line": source_line, "verified": verified or {"n": 0, "m": 0},
+            "failure": None, "insight": None, "query_id": query_id, "plan": shown}
 
 
 def widgets_for(answer: dict, fields: dict) -> list[dict]:
@@ -42,10 +46,11 @@ def widgets_for(answer: dict, fields: dict) -> list[dict]:
         short = builders.short(about)
         chart = builders.chart(about, made) | {"chart_type": "bar"}
         known = {claim["id"]: claim for claim in made}
+        source = builders.source_line(made)
         for kind, content in (("chart", chart), ("kpi", builders.kpi(about, made)), ("table", builders.table(about, made))):
             # The same check the canvas gets, so a number in a reply is marked verified when it matches its claim.
-            content, _ = verifier.check(content, known)
-            out.append(new_widget(kind, TITLES[kind].format(short=short), content, answer["query_id"], shown))
+            content, count = verifier.check(content, known)
+            out.append(new_widget(kind, TITLES[kind].format(short=short), content, answer["query_id"], shown, source, count))
     return out
 
 

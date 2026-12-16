@@ -26,7 +26,15 @@ def configured() -> bool:
 
 
 def problems() -> list[str]:
-    """What is not set up yet, as short sentences with the names of the settings, never their values. Empty when the gateway can be used."""
+    """What is not set up yet, as short sentences with the names of the settings, never their values. Empty when the gateway can be used.
+    With MODEL_MODE=apim it is the settings of the APIM mode (app/model.py) that are checked."""
+    if settings.model_mode == "apim":
+        base = settings.apim_base_url or settings.apim_base_urls.get(settings.apim_env, "")
+        scope = settings.apim_scope or settings.apim_scopes.get(settings.apim_env, "")
+        wanted = {"APIM_BASE_URL (or APIM_ENV with APIM_BASE_URLS)": base, "APIM_SCOPE (or APIM_ENV with APIM_SCOPES)": scope,
+                  "APIM_TENANT_ID": settings.apim_tenant_id, "APIM_CLIENT_ID": settings.apim_client_id,
+                  "APIM_CLIENT_SECRET": settings.apim_client_secret, "APIM_MODEL_ID": settings.apim_model_id}
+        return [f"{name} is empty" for name, value in wanted.items() if not value.strip()]
     wanted = {"GATEWAY_CHAT_URL": settings.gateway_chat_url, "MODEL_NAME": settings.model_name}
     if not settings.gateway_token.strip():
         wanted |= {"GATEWAY_TENANT_ID": settings.gateway_tenant_id, "GATEWAY_CLIENT_ID": settings.gateway_client_id,

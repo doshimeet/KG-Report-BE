@@ -143,3 +143,46 @@ def test_a_model_is_private_when_it_is_the_gateway_a_local_one_or_marked_so(monk
     for name, value in dict(model_url=url, gateway_chat_url=gateway_url, model_is_private=flagged).items():
         monkeypatch.setattr(settings, name, value)
     assert model.private() is expected
+
+
+APIM = dict(model_mode="apim", apim_base_url="https://apim.example.com", apim_scope="api://x/.default", apim_tenant_id="t",
+            apim_client_id="c", apim_client_secret="s", apim_model_id="model-x")
+
+
+def set_all(monkeypatch, **values):
+    for name, value in ({"model_mode": "", "model_url": "", "gateway_chat_url": "", "model_is_private": False, "model_name": "m"} | values).items():
+        monkeypatch.setattr(settings, name, value)
+
+
+def test_the_mode_is_picked_from_what_is_set_up(monkeypatch):
+    set_all(monkeypatch, model_url="http://127.0.0.1:9/v1", gateway_chat_url="https://gw.example.com/chat/completions")
+    assert model.mode() == "gateway"
+    monkeypatch.setattr(settings, "model_mode", "key")
+    assert model.mode() == "key"
+    monkeypatch.setattr(settings, "model_mode", "gateway")
+    monkeypatch.setattr(settings, "gateway_chat_url", "")
+    assert model.mode() == "off" and not model.on()
+    set_all(monkeypatch, **APIM)
+    assert model.mode() == "apim"
+
+
+def test_the_apim_gateway_and_the_gateway_are_private_a_key_to_a_public_address_is_not(monkeypatch):
+    set_all(monkeypatch, **APIM)
+    assert model.on() and model.private()
+    set_all(monkeypatch, model_url="https://api.example.com/v1")
+    assert model.on() and not model.private()
+
+
+def test_a_call_in_any_mode_can_be_written_in_the_callers_ledger(monkeypatch):
+    import time
+    mine = []
+    model._record("m", 3, 4, time.monotonic(), mine)
+    assert [(call["tokens_in"], call["tokens_out"]) for call in mine] == [(3, 4)] and model.used == []
+
+
+def test_the_gateway_check_looks_at_the_apim_settings_in_apim_mode(monkeypatch):
+    set_all(monkeypatch, **APIM)
+    assert gateway.problems() == []
+    monkeypatch.setattr(settings, "apim_client_secret", "")
+    monkeypatch.setattr(settings, "apim_model_id", "")
+    assert gateway.problems() == ["APIM_CLIENT_SECRET is empty", "APIM_MODEL_ID is empty"]
