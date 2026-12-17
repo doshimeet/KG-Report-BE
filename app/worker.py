@@ -2,10 +2,13 @@
 
 Start it with: python -m app.worker. With queue names after it, it takes the jobs of those queues only.
 """
+import json
 import logging
 import sys
+import threading
 import time
 from contextlib import ExitStack
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from azure.servicebus import ServiceBusClient
 from azure.servicebus.exceptions import ServiceBusError
@@ -167,7 +170,34 @@ def main(idle: float | None = None, names: list[str] | None = None) -> None:
                          "On a laptop the queue is started with: docker compose up -d") from None
 
 
+class Health(BaseHTTPRequestHandler):
+    """GET / and GET /health answer 200 while the process is alive. It says nothing about jobs: a job can run for minutes without a pause,
+    so an answer that waited for the loop would fail a worker that is busy."""
+
+    def do_GET(self):
+        found = self.path.split("?")[0] in ("/", "/health")
+        body = json.dumps({"status": "ok"} if found else {"status": "not found"}).encode()
+        self.send_response(200 if found else 404)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+def serve_health(port: int) -> ThreadingHTTPServer:
+    """Answers GET /health on this port, from a thread of its own, until the process ends. Port 0 takes any free port."""
+    server = ThreadingHTTPServer(("0.0.0.0", port), Health)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     logging.getLogger("azure").setLevel(logging.WARNING)
+    if settings.worker_health_port:
+        serve_health(settings.worker_health_port)
+        log.info("answering GET /health on port %s", settings.worker_health_port)
     main(names=sys.argv[1:])

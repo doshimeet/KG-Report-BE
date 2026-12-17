@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     model_key: str
     # The one setting that has a default: a laptop in dev mode needs none. AUTH_MODE=token needs one of at least 24 characters.
     api_token: str = ""
+    # The other with a default. The port on which the worker answers GET /health, for a host that wants an HTTP answer from every app
+    # (Azure App Service). 0 means the worker opens no port.
+    worker_health_port: int = 0
 
 
 def load() -> Settings:
