@@ -1,12 +1,15 @@
 """The chat reply: the request is read from the conversation, the numbers come from Data360, and the words around them
-come from a template. No AI model is called, so nothing the author typed or uploaded leaves this machine."""
+come from a template. With no AI model, or one that may not receive what people type (model.private()), no model is called and
+nothing the author typed or uploaded leaves this machine. With one that may, app/chat_model.py reads free wording and writes the
+reply from the claims and the quotes: it never supplies a number, and the rules and templates answer when it fails."""
 import logging
 import threading
 
 from sqlalchemy import select
 
-from app import builders, data360, data_query, db, documents, parse, verifier
-from app.errors import Failure
+from app import builders, chat_model, data360, data_query, db, documents, model, parse, usage, verifier
+from app.errors import Failure, Problem
+from app.settings import settings
 
 log = logging.getLogger(__name__)
 # Tests set it, so that the reply is made in the request and not in a thread.
@@ -19,8 +22,12 @@ QUESTIONS = {
 TITLES = {"chart": "{short}: bar chart", "kpi": "{short}: key figures", "table": "{short}: table"}
 
 
-def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict) -> dict:
-    return {"id": db.new_id("cw"), "type": kind, "title": title, "content": content, "query_id": query_id, "plan": shown}
+def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict,
+               source_line: str = "", verified: dict | None = None) -> dict:
+    return {"id": db.new_id("cw"), "type": kind, "title": title, "state": "draft",
+            "width": "full" if kind == "chart" else "half", "row_version": 1,
+            "content": content, "source_line": source_line, "verified": verified or {"n": 0, "m": 0},
+            "failure": None, "insight": None, "query_id": query_id, "plan": shown}
 
 
 def widgets_for(answer: dict, fields: dict) -> list[dict]:
@@ -39,10 +46,11 @@ def widgets_for(answer: dict, fields: dict) -> list[dict]:
         short = builders.short(about)
         chart = builders.chart(about, made) | {"chart_type": "bar"}
         known = {claim["id"]: claim for claim in made}
+        source = builders.source_line(made)
         for kind, content in (("chart", chart), ("kpi", builders.kpi(about, made)), ("table", builders.table(about, made))):
             # The same check the canvas gets, so a number in a reply is marked verified when it matches its claim.
-            content, _ = verifier.check(content, known)
-            out.append(new_widget(kind, TITLES[kind].format(short=short), content, answer["query_id"], shown))
+            content, count = verifier.check(content, known)
+            out.append(new_widget(kind, TITLES[kind].format(short=short), content, answer["query_id"], shown, source, count))
     return out
 
 
@@ -61,8 +69,32 @@ def sentence(fields: dict, answer: dict, count: int, limited: bool, unresolved: 
     return text
 
 
+def may_use_model(session, owner: str) -> bool:
+    """The chat uses the AI model when one is set up that may receive what people type, AI work is not stopped and the person has
+    allowance left. Otherwise the rules and the templates answer, as they always did."""
+    if not (model.on() and model.private()):
+        return False
+    try:
+        usage.allow(session, owner)
+    except Problem:
+        return False
+    return True
+
+
+def by_model(question: str, query_id: str | None, quotes: list[dict], ledger: list, body: dict) -> str | None:
+    """The reply in the model's words, from the claims of the query and the quotes. None when the model does not keep the rules:
+    the template then writes."""
+    try:
+        text, body["answer"] = chat_model.explain(question, chat_model.facts(query_id) if query_id else [], quotes, ledger)
+        return text
+    except Failure as error:
+        log.warning("the template writes the reply: %s", error.message)
+        return None
+
+
 def make(chat_id: str, message_id: str) -> None:
     """Writes the reply of one assistant message. Runs in a thread, so it opens its own session."""
+    ledger, owner, report_id = [], None, chat_id
     try:
         with db.open_session() as session:
             chat = session.get(db.Chat, chat_id)
@@ -71,15 +103,27 @@ def make(chat_id: str, message_id: str) -> None:
             document = session.get(db.Document, chat.document_id) if chat.document_id else None
             report = session.get(db.Report, chat.report_id) if chat.report_id else None
             context = report and {"economies": report.intake["economies"], "period": report.intake["period"]}
-            owner = chat.owner_id
-        result = parse.parse(history, context)
+            owner, report_id = chat.owner_id, chat.report_id or chat_id
+            smart = may_use_model(session, owner)
+        said = None
+        if smart:
+            try:
+                said = chat_model.understand(history, context, ledger)
+            except Failure as error:
+                log.warning("chat %s: the rules read the request: %s", chat_id, error.message)
+        if said and said["kind"] == "other":
+            finish(chat_id, message_id, "done", said["reply"], {"request": None, "quotes": []}, "assistant", settings.model_name)
+            return
+        result = parse.parse([{"role": "user", "text": said["request"]}] if said else history, context)
         body = {"request": result["fields"]}
         quotes = documents.search([document], history[-1]["text"], 2) if document and document.status == "ready" else []
-        agent = "document-synthesis" if quotes else "data-assistant"
+        agent, by = "document-synthesis" if quotes else "data-assistant", None
         if not result["complete"]:
             body["question"] = result["question"]
             if quotes:
                 text, body["question"] = "Here is what the document says about it.", None
+                if smart and (spoken := by_model(history[-1]["text"], None, quotes, ledger, body)):
+                    text, by = spoken, settings.model_name
             else:
                 text = QUESTIONS[result["question"]["topic"]]
         else:
@@ -90,26 +134,32 @@ def make(chat_id: str, message_id: str) -> None:
             widgets = widgets_for(answer, fields)
             if widgets:
                 body["widgets"], text = widgets, sentence(fields, answer, len(widgets), result["limited"], result["unresolved"])
+                if smart and (spoken := by_model(history[-1]["text"], answer["query_id"], quotes, ledger, body)):
+                    text, by = spoken, settings.model_name
             else:
                 text = ("There is no existing data for " + ", ".join(one["name"] for one in fields["indicators"]) +
                         f" in {' and '.join(e['name'] for e in fields['economies'])}, {fields['period']['from']} to {fields['period']['to']}.")
         body["quotes"] = quotes
-        finish(chat_id, message_id, "done", text, body, agent)
+        finish(chat_id, message_id, "done", text, body, agent, by)
     except Failure as error:
         log.warning("chat %s: %s", chat_id, error.message)
         finish(chat_id, message_id, "failed", "The data source gave no answer. Try again.", {"error": {"code": "data_source_unavailable"}})
     except Exception:
         log.exception("chat %s: the reply failed", chat_id)
         finish(chat_id, message_id, "failed", "The reply failed. Try again.", {"error": {"code": "internal"}})
+    finally:
+        if owner and ledger:
+            chat_model.record(owner, report_id, message_id, ledger)
 
 
-def finish(chat_id: str, message_id: str, status: str, text: str, body: dict, agent: str | None = None) -> None:
+def finish(chat_id: str, message_id: str, status: str, text: str, body: dict, agent: str | None = None,
+           used: str | None = None) -> None:
     with db.open_session() as session:
         row = session.get(db.Message, message_id)
         # A reply the author stopped stays stopped.
         if row is None or row.status != "streaming":
             return
-        row.status, row.text, row.body = status, text, {**body, "agent": agent, "model": "rules" if agent else None}
+        row.status, row.text, row.body = status, text, {**body, "agent": agent, "model": used or ("rules" if agent else None)}
         chat = session.get(db.Chat, chat_id)
         chat.updated_at = db.now()
         session.commit()

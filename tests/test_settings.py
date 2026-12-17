@@ -20,7 +20,9 @@ def folder(tmp_path, monkeypatch):
     """An empty working folder, with none of the settings in the environment."""
     monkeypatch.chdir(tmp_path)
     for name in ("APP_ENV", "AUTH_MODE", "CORS_ORIGINS", "DATABASE_URL", "QUEUE_CONNECTION", "MODEL_URL", "MODEL_NAME",
-                 "MODEL_KEY", "DATA360_URL", "FILES_CONNECTION"):
+                 "MODEL_KEY", "MODEL_MODE", "APIM_ENV", "APIM_BASE_URL", "APIM_SCOPE", "APIM_BASE_URLS", "APIM_SCOPES",
+                 "APIM_TENANT_ID", "APIM_CLIENT_ID", "APIM_CLIENT_SECRET", "APIM_SUBSCRIPTION_KEY", "APIM_PROVIDER",
+                 "APIM_MODEL_ID", "APIM_SSL_VERIFY", "DATA360_URL", "FILES_CONNECTION"):
         monkeypatch.delenv(name, raising=False)
     return tmp_path
 
@@ -78,3 +80,19 @@ def test_a_database_made_by_older_code_stops_the_start(tmp_path):
 def test_an_empty_database_and_a_current_one_start(tmp_path):
     db.check(create_engine(f"sqlite:///{tmp_path}/new.db"))
     db.check(db.engine)
+
+
+def test_model_mode_and_apim_settings_load(folder):
+    (folder / ".env.local").write_text(
+        LAPTOP + 'MODEL_MODE=apim\nAPIM_ENV=QA\n'
+        'APIM_BASE_URLS={"QA":"https://apim.example/qa"}\n'
+        'APIM_SCOPES={"QA":"api://qa/.default"}\n'
+        'APIM_TENANT_ID=ten\nAPIM_CLIENT_ID=cli\nAPIM_CLIENT_SECRET=sec\n'
+        'APIM_SUBSCRIPTION_KEY=sub\nAPIM_MODEL_ID=anthropic.claude-3-5-sonnet\n'
+    )
+    loaded = load()
+    assert loaded.model_mode == "apim"
+    assert loaded.apim_env == "QA"
+    assert loaded.apim_base_urls["QA"] == "https://apim.example/qa"
+    assert loaded.apim_scopes["QA"] == "api://qa/.default"
+    assert loaded.apim_model_id == "anthropic.claude-3-5-sonnet"
