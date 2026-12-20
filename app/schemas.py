@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 
 Timestamp = Annotated[datetime, PlainSerializer(lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"), return_type=str)]
@@ -12,6 +12,11 @@ ReportStatus = Literal["intake", "planning", "outline", "generating", "draft", "
 class Model(BaseModel):
     """A field that is not in the contract is an error, in a request and in a config file."""
     model_config = ConfigDict(extra="forbid")
+
+
+class Sent(BaseModel):
+    """A request that sends a whole object back. Only the fields named here are read."""
+    model_config = ConfigDict(extra="ignore")
 
 
 class User(Model):
@@ -82,6 +87,63 @@ class Period(Model):
         return to
 
 
+class Element(Model):
+    """One part of a widget the author built. A chart names its style, and a key figure how many figures it shows."""
+    type: Literal["kpi", "narrative", "chart", "table", "map", "image"]
+    chart_type: Literal["line", "bar", "area", "pie", "scatter"] | None = None
+    figures: Literal["one", "all"] | None = None
+    # In the same row as the element before it, side by side. Left out, it starts a row of its own.
+    beside: bool | None = None
+
+
+# The most elements side by side in one row.
+MOST_BESIDE = 3
+
+
+def shows_something(elements: list[Element]) -> list[Element]:
+    if len(elements) > 1 and all(element.type == "image" for element in elements):
+        raise PydanticCustomError("only_images", "Add an element that shows data or text.")
+    if elements and elements[0].beside:
+        raise PydanticCustomError("first_beside", "The first element starts a row: it cannot be beside another.")
+    row = 0
+    for element in elements:
+        row = row + 1 if element.beside else 1
+        if row > MOST_BESIDE:
+            raise PydanticCustomError("too_many_beside", f"A row holds at most {MOST_BESIDE} elements.")
+    return elements
+
+
+# The parts of one widget, top to bottom.
+Elements = Annotated[list[Element], Field(min_length=1, max_length=6), AfterValidator(shows_something)]
+
+
+class WidgetLayout(Sent):
+    """Layout only: it makes no new version of a widget. Sizes are in canvas units."""
+    width_px: int | None = Field(None, ge=100, le=4000)
+    height_px: int | None = Field(None, ge=100, le=4000)
+    page_break_before: bool | None = None
+    row_break_before: bool | None = None
+    # The order and the format of the parts of a widget: title, description, content, source.
+    sections: list[Annotated[str, StringConstraints(max_length=30)]] | None = Field(None, max_length=10)
+
+
+class WidgetChoice(Model):
+    """A widget the author built in the guided form: its elements share one title, one indicator and one source."""
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    width: Literal["full", "half", "third"] = "half"
+    elements: Elements
+    # One of the indicators of the request. Left out, the next one in turn.
+    indicator: IndicatorRef | None = None
+    layout: WidgetLayout | None = None
+
+
+class PageOfWidgets(Model):
+    """A page of the guided form made of widgets the author built, in place of a template."""
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
+    layout: Literal["one-column", "two-columns", "three-columns"] = "one-column"
+    widgets: list[WidgetChoice] = Field(min_length=1, max_length=20)
+
+
 class PageChoice(Model):
     """A page the author picked in the guided form: a template of config/page-templates.json and one of its layouts."""
     template: str
@@ -104,7 +166,7 @@ class IntakeBase(Model):
     # True when the report is meant to leave the organisation. A source that is internal then cannot be chosen.
     external_publishing: bool = False
     # The pages picked in the guided form. null: the plan follows the report type.
-    pages: list[PageChoice] | None = Field(None, max_length=30)
+    pages: list[PageChoice | PageOfWidgets] | None = Field(None, max_length=30)
 
     @field_validator("report_type")
     @classmethod
@@ -238,9 +300,15 @@ class WidgetPlan(Model):
     period: Period
 
 
+class BuiltPlan(WidgetPlan):
+    """The plan of a widget the author built: what it shows, and its elements."""
+    elements: list[Element]
+
+
 class Widget(Model):
     id: str
-    type: Literal["kpi", "narrative", "chart", "table", "map", "image"]
+    # combined: several elements in one widget. Its content is {"elements": [{"type", "content"}]}.
+    type: Literal["kpi", "narrative", "chart", "table", "map", "image", "combined"]
     title: str
     state: Literal["planned", "generating", "failed", "draft", "finalised", "hidden"]
     width: Literal["full", "half", "third"]
@@ -249,7 +317,7 @@ class Widget(Model):
     source_line: str | None = None
     verified: Verified | None = None
     failure: dict | None = None
-    plan: WidgetPlan | None = None
+    plan: BuiltPlan | WidgetPlan | None = None
     content: dict | None = None
     insight: dict | None = None
     proposal: Proposal | None = None
@@ -367,11 +435,6 @@ class Claim(Model):
     verdict: Verdict | None = None
 
 
-class Sent(BaseModel):
-    """A request that sends a whole object back. Only the fields named here are read."""
-    model_config = ConfigDict(extra="ignore")
-
-
 class WidgetRef(Sent):
     id: str
 
@@ -396,16 +459,6 @@ class ReportLayout(Sent):
 class NewPage(Sent):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] = "New page"
     columns: int = Field(2, ge=1, le=3)
-
-
-class WidgetLayout(Sent):
-    """Layout only: it makes no new version of a widget. Sizes are in canvas units."""
-    width_px: int | None = Field(None, ge=100, le=4000)
-    height_px: int | None = Field(None, ge=100, le=4000)
-    page_break_before: bool | None = None
-    row_break_before: bool | None = None
-    # The order and the format of the parts of a widget: title, description, content, source.
-    sections: list[Annotated[str, StringConstraints(max_length=30)]] | None = Field(None, max_length=10)
 
 
 class Placed(Sent):
@@ -463,6 +516,37 @@ class ImageEdit(Model):
     fit: Literal["contain", "cover"] = "contain"
 
 
+class FiguresEdit(Model):
+    figures: Literal["one", "all"]
+
+
+class ElementEdit(Model):
+    """A change to one element of a combined widget: its place, from 0, and what a widget of its type would take."""
+    index: int = Field(ge=0)
+    content: dict
+
+
+class ElementSlot(Element):
+    """One element of a widget whose elements change: the place, from 0, of an element it has now, or a new one."""
+    index: int | None = Field(None, ge=0)
+
+
+class ElementsEdit(Model):
+    """The elements of a widget, top to bottom, as they should be. One that is kept keeps what it shows."""
+    row_version: int
+    elements: Annotated[list[ElementSlot], Field(min_length=1, max_length=6), AfterValidator(shows_something)]
+
+
+class ElementsChanged(Model):
+    """The widget with its new elements. job_id names the job that fills a new element with data, or is null."""
+    widget: Widget
+    job_id: str | None = None
+
+
+class CombinedEdit(Model):
+    elements: list[ElementEdit] = Field(max_length=6)
+
+
 class Insight(Model):
     children: list[Number | Text] = Field(max_length=100)
 
@@ -488,7 +572,9 @@ class Assist(Model):
 class NewWidget(Model):
     """A widget to add at the end of a page. by_hand makes an empty text for the author to write in."""
     page_id: str
-    type: Literal["kpi", "narrative", "chart", "table", "map", "image"]
+    type: Literal["kpi", "narrative", "chart", "table", "map", "image", "combined"]
+    # What a combined widget is made of. With one element it becomes a plain widget of that type.
+    elements: Elements | None = None
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
     width: Literal["full", "half", "third"] = "half"
     by_hand: bool = False
@@ -499,6 +585,12 @@ class NewWidget(Model):
     # An image widget: {"image_id", "alt", "fit"}. It is ready at once and no job fills it.
     content: dict | None = None
     layout: WidgetLayout | None = None
+
+    @model_validator(mode="after")
+    def elements_go_with_combined(self):
+        if (self.type == "combined") != (self.elements is not None):
+            raise PydanticCustomError("elements", "Send elements with type combined, and only then.")
+        return self
 
 
 class Created(Model):

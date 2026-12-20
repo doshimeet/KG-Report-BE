@@ -10,7 +10,7 @@ from app import catalog, checks, db, files, model, queue, suggest, usage, versio
 from app.auth import Caller
 from app.errors import Problem, invalid
 from app.export_formats import CONTENT_TYPES
-from app.schemas import (CreateReport, ExportAccepted, ExportOut, ExportRequest, Intake, JobAccepted, OutlineEdit, Report, ReportSummary,
+from app.schemas import (CreateReport, ExportAccepted, ExportOut, ExportRequest, Intake, JobAccepted, OutlineEdit, PageOfWidgets, Report, ReportSummary,
                          Suggestion, Version)
 
 router = APIRouter()
@@ -39,7 +39,11 @@ def not_in_the_catalog(intake: Intake) -> list[dict]:
                            "message": "This source is internal, so a report that uses it is not for external publishing."})
     templates = {template.id: template for template in catalog.PAGE_TEMPLATES}
     for position, choice in enumerate(intake.pages or []):
-        if choice.template not in templates:
+        if isinstance(choice, PageOfWidgets):
+            errors += [{"field": f"intake.pages.{position}.widgets.{at}.indicator",
+                        "message": "This indicator is not among those of the request."}
+                       for at, widget in enumerate(choice.widgets) if widget.indicator and widget.indicator not in intake.indicators]
+        elif choice.template not in templates:
             errors.append({"field": f"intake.pages.{position}.template", "message": "This page template does not exist."})
         elif choice.layout not in templates[choice.template].layouts:
             errors.append({"field": f"intake.pages.{position}.layout", "message": "This template does not offer this layout."})

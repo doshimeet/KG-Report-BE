@@ -132,7 +132,9 @@ def test_a_hidden_widget_is_left_out_of_the_pdf(client, draft, widget, edit, run
     made = client.post(f"/versions/{version}/exports").json()
     run_jobs()
     text = client.get(f"/exports/{made['export_id']}/download").content.decode("latin-1")
-    assert "GDP per capita by year" not in text and "GDP per capita since 2019" in text
+    assert "GDP per capita by year" not in text and "GDP per capita, 2019 to 2023" in text
+    # A text prints without a title, as on the canvas.
+    assert "GDP per capita since 2019" not in text
     assert "9 of 9 numbers verified" in text
 
 
