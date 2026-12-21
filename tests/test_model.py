@@ -198,3 +198,86 @@ def test_a_report_written_by_the_model_is_checked_like_any_other(client, planned
         "kpi": "model", "narrative": None, "chart": "model", "table": "model"}
     assert now["verified"] == {"n": 17, "m": 17}
     assert "Audience: Economists and analysts. Tone: Analytical." in answers.asked[0]
+
+
+def test_model_mode_off_disables_even_with_url(server, monkeypatch):
+    monkeypatch.setattr(settings, "model_mode", "off")
+    assert model.on() is False
+
+
+def test_apim_claude_fetches_caches_token_and_parses_fenced_json(monkeypatch):
+    calls = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            raw = self.rfile.read(int(self.headers["Content-Length"])).decode()
+            calls.append((self.path, dict(self.headers), raw))
+            self.send_response(200)
+            self.end_headers()
+            if self.path.endswith("/oauth2/v2.0/token"):
+                self.wfile.write(json.dumps({"access_token": f"tok-{len(calls)}", "expires_in": 3600}).encode())
+            else:
+                reply = {
+                    "output": {"message": {"content": [{"text": '```json\n{"title": "T", "text": "From Claude"}\n```'}]}},
+                    "usage": {"inputTokens": 80, "outputTokens": 20},
+                }
+                self.wfile.write(json.dumps(reply).encode())
+
+        def log_message(self, *args):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{srv.server_port}"
+        monkeypatch.setattr(model, "AAD_TOKEN_URL", f"{base}/{{tenant_id}}/oauth2/v2.0/token")
+        monkeypatch.setattr(model, "_token_cache", {"key": None, "token": "", "expires_at": 0.0})
+        monkeypatch.setattr(settings, "model_mode", "apim")
+        monkeypatch.setattr(settings, "apim_env", "QA")
+        monkeypatch.setattr(settings, "apim_base_urls", {"QA": f"{base}/apim"})
+        monkeypatch.setattr(settings, "apim_scopes", {"QA": "api://qa/.default"})
+        monkeypatch.setattr(settings, "apim_tenant_id", "tenant-1")
+        monkeypatch.setattr(settings, "apim_client_id", "client-1")
+        monkeypatch.setattr(settings, "apim_client_secret", "secret-1")
+        monkeypatch.setattr(settings, "apim_subscription_key", "sub-key-1")
+        monkeypatch.setattr(settings, "apim_model_id", "anthropic.claude-3-5-sonnet")
+        model.used.clear()
+
+        assert model.on() is True
+        assert model.ask("the rules", "the request") == {"title": "T", "text": "From Claude"}
+        # Second call reuses cached AAD token (only 1 token request total).
+        assert model.ask("the rules", "second request") == {"title": "T", "text": "From Claude"}
+
+        token_calls = [c for c in calls if c[0].endswith("/oauth2/v2.0/token")]
+        model_calls = [c for c in calls if "/bedrock/model/" in c[0]]
+        assert len(token_calls) == 1
+        assert len(model_calls) == 2
+        path, headers, raw = model_calls[0]
+        assert path == "/apim/bedrock/model/anthropic.claude-3-5-sonnet/converse"
+        assert headers["Authorization"] == "Bearer tok-1"
+        assert headers["Ocp-Apim-Subscription-Key"] == "sub-key-1"
+        body = json.loads(raw)
+        assert body["system"] == [{"text": "the rules"}]
+        assert body["messages"] == [{"role": "user", "content": [{"text": "the request"}]}]
+        assert [(u["model"], u["tokens_in"], u["tokens_out"]) for u in model.used] == [
+            ("anthropic.claude-3-5-sonnet", 80, 20),
+            ("anthropic.claude-3-5-sonnet", 80, 20),
+        ]
+    finally:
+        srv.shutdown()
+
+
+def test_map_insight_uses_model_without_key_error(answers):
+    answers({"text": "The latest value is [C5]."})
+    made = writer.insight("map", KENYA, READER)
+    assert made["origin"] == "model"
+    assert [piece.get("display") for piece in made["children"]] == [None, "1,811.22", None]
+
+
+def test_cancelling_assist_job_resets_widget_to_draft(client, draft, server):
+    widget_id = draft["pages"][0]["widgets"][0]["id"]
+    job_id = client.post(f"/widgets/{widget_id}/assist", json={"instruction": "Shorten it."}).json()["job_id"]
+    cancelled = client.post(f"/jobs/{job_id}/cancel").json()
+    assert cancelled["status"] == "cancelled"
+    now = client.get(f"/reports/{draft['id']}").json()
+    assert now["pages"][0]["widgets"][0]["state"] == "draft"

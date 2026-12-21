@@ -6,7 +6,7 @@ list of changes and to the widgets the report has.
 """
 import re
 
-from app import model, parse, periods
+from app import model, parse, periods, verifier
 
 CHARTS = {"line": "line", "bar": "bar", "column": "bar", "area": "area", "pie": "pie", "scatter": "scatter"}
 CHART = r"(line|bar|column|area|pie|scatter)s?"
@@ -25,6 +25,8 @@ MODEL_RULES = (
     '{"action": "remove", "widget": number}, {"action": "rewrite", "widget": number, "value": "what to write differently"}, '
     '{"action": "period", "from": year, "to": year, "from_month": 1-12 or null, "to_month": 1-12 or null}, '
     '{"action": "economies", "names": ["every economy the report should cover afterwards"]}. '
+    'When it is a greeting, thanks, or a question about what you can do or how to use you, which needs no figures: '
+    '{"reply": "a short plain reply with no number in it"}. '
     'Otherwise it asks for data: {"request": "..."}, one plain English sentence that names the indicators, the economies and '
     "the period asked for so far, as in: GDP per capita in Kenya and Uganda, 2015 to 2023. Leave out what was never said. "
     "Never invent a value, an economy or a year.")
@@ -162,7 +164,8 @@ def request_change(changed: dict, report) -> dict:
 
 
 def by_model(history: list[dict], report) -> dict:
-    """What the model reads in the conversation: {"changes": [...]}, {"request": "..."}, or {} when it is of no use."""
+    """What the model reads in the conversation: {"changes": [...]}, {"text": "a reply that needs no data"}, {"request": "..."}, or {}
+    when it is of no use."""
     widgets = listed(report) if report else []
     lines = [f"{number}. {one['title']} ({one['type']})" for number, one in enumerate(widgets, 1)] or ["(no report beside this chat)"]
     said = "\n".join(f"{line['role']}: {line['text'][:1500]}" for line in history[-12:])
@@ -171,6 +174,10 @@ def by_model(history: list[dict], report) -> dict:
         made = [change for one in answer["changes"][:20] if isinstance(one, dict) for change in checked(one, widgets, report)]
         if made:
             return {"changes": made}
+    reply = answer.get("reply")
+    # The model may not state a figure here: nothing in this reply names a claim.
+    if isinstance(reply, str) and 0 < len(reply.strip()) <= 600 and not verifier.typed(reply):
+        return {"text": reply.strip()}
     request = answer.get("request")
     return {"request": request.strip()[:1000]} if isinstance(request, str) and request.strip() else {}
 

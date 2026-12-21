@@ -45,8 +45,9 @@ def allow(session, user_id: str) -> None:
 
 
 def ready(session, user_id: str) -> bool:
-    """True when the model can be used for this person now. For work that goes on without it when it cannot."""
-    return model.on() and not stopped(session) and today(session, user_id)["tokens"] < catalog.LIMITS.tokens_per_person_per_day
+    """True when the model can be used for this person now: one that may receive what people type (model.private()), not stopped,
+    allowance left. For work that goes on without it when it cannot."""
+    return model.on() and model.private() and not stopped(session) and today(session, user_id)["tokens"] < catalog.LIMITS.tokens_per_person_per_day
 
 
 @contextmanager

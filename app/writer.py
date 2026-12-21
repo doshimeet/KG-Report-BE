@@ -26,7 +26,8 @@ TASKS = {"text": "Write one paragraph of two to four sentences on how the values
                 "latest value.",
          "chart": "Write one sentence of at most 25 words on what stands out. It goes under a chart. When the author "
                   'asks for bars or for a line, add "chart_type": "bar" or "line" to the answer.',
-         "table": "Write one sentence of at most 25 words on what stands out. It goes under a table of the values."}
+         "table": "Write one sentence of at most 25 words on what stands out. It goes under a table of the values.",
+         "map": "Write one sentence of at most 25 words on what stands out. It goes under a world map of the values."}
 MARKER = re.compile(r"\[C(\d+)\]")
 # With more facts than this the request grows too long, and the template writes.
 MOST_FACTS = 200

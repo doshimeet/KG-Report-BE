@@ -204,7 +204,7 @@ def assist(id: str, body: Assist, request: Request, user: Caller, session: db.Db
     """Asks the AI model to change one widget. The job ends with a proposal on the widget."""
     widget, report = own_widget(session, user, id)
     editable(widget, report)
-    if widget.state != "draft" or widget.proposal:
+    if widget.type == "image" or widget.state != "draft" or widget.proposal:
         raise Problem(409, "wrong-state", "The widget cannot take a request now",
                       "The widget must be filled and on show, with no proposal waiting for an answer.")
     needs_model()

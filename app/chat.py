@@ -9,7 +9,7 @@ import threading
 
 from sqlalchemy import select
 
-from app import builders, changes, data360, data_query, db, documents, model, parse, periods, steps, usage, verifier, writer
+from app import builders, changes, chat_model, data360, data_query, db, documents, model, parse, periods, steps, usage, verifier, writer
 from app.errors import Failure
 from app.settings import settings
 
@@ -24,8 +24,12 @@ QUESTIONS = {
 TITLES = {"chart": "{short}: bar chart", "kpi": "{short}: key figures", "table": "{short}: table"}
 
 
-def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict) -> dict:
-    return {"id": db.new_id("cw"), "type": kind, "title": title, "content": content, "query_id": query_id, "plan": shown}
+def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict,
+               source_line: str = "", verified: dict | None = None) -> dict:
+    return {"id": db.new_id("cw"), "type": kind, "title": title, "state": "draft",
+            "width": "full" if kind == "chart" else "half", "row_version": 1,
+            "content": content, "source_line": source_line, "verified": verified or {"n": 0, "m": 0},
+            "failure": None, "insight": None, "query_id": query_id, "plan": shown}
 
 
 def widgets_for(answer: dict, fields: dict) -> list[dict]:
@@ -44,10 +48,11 @@ def widgets_for(answer: dict, fields: dict) -> list[dict]:
         short = builders.short(about)
         chart = builders.chart(about, made) | {"chart_type": "bar"}
         known = {claim["id"]: claim for claim in made}
+        source = builders.source_line(made)
         for kind, content in (("chart", chart), ("kpi", builders.kpi(about, made)), ("table", builders.table(about, made))):
             # The same check the canvas gets, so a number in a reply is marked verified when it matches its claim.
-            content, _ = verifier.check(content, known)
-            out.append(new_widget(kind, TITLES[kind].format(short=short), content, answer["query_id"], shown))
+            content, count = verifier.check(content, known)
+            out.append(new_widget(kind, TITLES[kind].format(short=short), content, answer["query_id"], shown, source, count))
     return out
 
 
@@ -116,7 +121,7 @@ def answer(history: list[dict], context: dict | None, report: db.Report | None, 
             with steps.step("understand", by="model"):
                 read = changes.by_model(history, report)
             by_model = bool(read)
-            proposal, request = read if read.get("changes") else None, read.get("request")
+            proposal, request = read if read.get("changes") or read.get("text") else None, read.get("request")
         except Failure as error:
             log.warning("plain code reads the message: %s", error.message)
     if report and not by_model:
@@ -125,7 +130,7 @@ def answer(history: list[dict], context: dict | None, report: db.Report | None, 
     if proposal:
         made = proposal.get("changes") or []
         return (proposal.get("text") or changes.sentence(made), {"changes": made, "suggestions": proposal.get("suggestions") or [], "handled": True},
-                "report-assistant", by_model)
+                "report-assistant" if made else "assistant", by_model)
     result = parse.parse([{"role": "user", "text": request}] if request else asked_for(history, report is not None), context)
     body = {"request": result["fields"]}
     quotes = documents.search([document], said, 2) if document and document.status == "ready" else []
@@ -133,6 +138,12 @@ def answer(history: list[dict], context: dict | None, report: db.Report | None, 
     if not result["complete"]:
         topic = result["question"]["topic"]
         if quotes:
+            if with_model:
+                try:
+                    with steps.step("write", by="model", count=len(quotes)):
+                        return chat_model.explain(said, [], quotes, None)[0], body, agent, True
+                except Failure as error:
+                    log.warning("the template writes the reply: %s", error.message)
             return "Here is what the document says about it.", body, agent, by_model
         if report and topic == "indicators":
             return ("Describe what to change in this report, or name an indicator to add. For example:",
