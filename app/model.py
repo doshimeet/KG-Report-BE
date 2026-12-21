@@ -28,7 +28,8 @@ def ask(system: str, user: str) -> dict:
     """The model's reply to one request, which must be a JSON object."""
     body = {"model": settings.model_name, "temperature": 0, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-    headers = {"Content-Type": "application/json"}
+    # A name of our own: some services (behind Cloudflare, like Groq) refuse the default "Python-urllib" with a 403.
+    headers = {"Content-Type": "application/json", "User-Agent": "atlas-studio-api/1.0"}
     if settings.model_key:
         # A gateway may ask for the key under another name. Both common ones are sent.
         headers |= {"Authorization": f"Bearer {settings.model_key}", "api-key": settings.model_key}
