@@ -44,6 +44,11 @@ def test_no_model_is_set_up_in_the_tests():
     assert model.on() is False
 
 
+def test_the_call_names_itself_so_that_a_service_behind_cloudflare_does_not_refuse_it(server):
+    model.ask("the rules", "the request")
+    assert server.received[0][1]["User-Agent"] == "atlas-studio-api/1.0"
+
+
 def test_one_call_sends_the_rules_and_the_request_and_returns_the_reply(server):
     assert model.on() is True
     assert model.ask("the rules", "the request") == {"title": "T", "text": "Hello"}
