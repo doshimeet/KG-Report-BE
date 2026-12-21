@@ -6,7 +6,7 @@ so what is typed is looked up and never sent anywhere else. A name with no match
 import re
 from datetime import datetime
 
-from app import data360
+from app import data360, periods
 from app.errors import Failure
 
 # Words that are not part of a name or a topic.
@@ -15,7 +15,7 @@ compare comparing comparison show shows give gives me us please list create make
 would like could can you i we my our what how why which who is are was were be been do does did data report reports
 indicator indicators year years last latest recent most since until through during analysis profile brief summary
 country countries economy economies trend trends level levels rate rates figure figures number numbers it its this that these
-those all each every any some your choose choice up decide whatever anything fine ok yes no""".split())
+those same add also include please all each every any some your choose choice up decide whatever anything fine ok yes no""".split())
 # Capitalised words that are not economies.
 NOT_ECONOMIES = {"GDP", "GNI", "CPI", "USD", "PPP", "WDI", "FDI", "API", "IMF", "UN", "WB", "US$", "ODA", "HIV", "CO2"}
 GROUPS = ("low income", "lower middle income", "upper middle income", "high income", "middle income", "sub-saharan africa",
@@ -25,14 +25,35 @@ YOU_CHOOSE = re.compile(r"you choose|your choice|up to you|you decide|you pick|s
                         re.I)
 YEAR = r"((?:19|20)\d\d)"
 TOPICS = ("economies", "indicators", "period")
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+MONTH = (r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?"
+         r"|nov(?:ember)?|dec(?:ember)?)\.?")
+# March 2022 to June 2023, March to June 2023, or March 2023.
+IN_MONTHS = re.compile(rf"\b{MONTH}(?:\s+{YEAR})?\s*(?:to|-|–|—|and|until|through|thru)\s*{MONTH}\s+{YEAR}\b|\b{MONTH}\s+{YEAR}\b", re.I)
 
 
 def this_year() -> int:
     return datetime.now().year
 
 
+def months_of(text: str) -> dict | None:
+    """The months the text names, each with its year. The last mention wins."""
+    match = None
+    for match in IN_MONTHS.finditer(text):
+        pass
+    if match is None:
+        return None
+    number = lambda name: MONTHS.index(name[:3].lower()) + 1
+    if match[5]:
+        return {"from": int(match[6]), "to": int(match[6]), "from_month": number(match[5]), "to_month": number(match[5])}
+    ends = sorted([(int(match[2] or match[4]), number(match[1])), (int(match[4]), number(match[3]))])
+    return {"from": ends[0][0], "to": ends[1][0], "from_month": ends[0][1], "to_month": ends[1][1]}
+
+
 def period_of(text: str) -> dict | None:
-    """The years the text names. The last mention wins."""
+    """The years the text names, or its months when it names months. The last mention wins."""
+    if months := months_of(text):
+        return months
     found, last = None, this_year() - 1
     for match in re.finditer(rf"{YEAR}\s*(?:to|-|–|—|and|until|through|thru)\s*{YEAR}", text, re.I):
         first, to = sorted((int(match[1]), int(match[2])))
@@ -107,18 +128,20 @@ def find_indicator(topic: str, economy: str | None, period: dict | None) -> dict
 def read(texts: list[str], context: dict | None) -> dict:
     """The fields the texts name. Economies and indicators are matched against Data360; period is read from the words."""
     joined = " . ".join(texts)
+    period, joined = period_of(joined), IN_MONTHS.sub(" ", joined)
     names = names_in(joined)
     economies, unresolved, seen = [], [], set()
     for name in names:
         match = find_economy(name)
         if match is None:
-            unresolved.append({"kind": "economy", "name": name})
+            # A sentence starts with a capital: "Inflation in Kenya" names no economy called Inflation.
+            if not (" " not in name and re.search(rf"(?:^|[.!?]\s+){re.escape(name)}\b", joined)):
+                unresolved.append({"kind": "economy", "name": name})
         elif match["code"] not in seen:
             seen.add(match["code"])
             economies.append({"code": match["code"], "name": match["name"]})
     # A name inside a longer match (Tobago in Trinidad and Tobago) is not a second miss.
     unresolved = [one for one in unresolved if not any(one["name"].lower() in e["name"].lower() for e in economies)]
-    period = period_of(joined)
     topics = topics_in(joined, [e["name"] for e in economies] + [u["name"] for u in unresolved])
     return {"economies": economies, "topics": topics, "period": period, "unresolved": unresolved}
 
@@ -168,14 +191,19 @@ def parse(messages: list[dict], context: dict | None = None) -> dict:
         end = data360.years(indicators[0]["years"])
         period = {"from": end[1], "to": end[1]} if end else {"from": period["from"], "to": period["to"]}
     if period:
-        period = {"from": period["from"], "to": period["to"]}
+        period.pop("latest", None)
     # The years are cut to those the indicators have values in.
     if period and indicators:
         spans = [s for s in (data360.years(i["years"]) for i in indicators) if s]
         if spans:
             low, high = max(s[0] for s in spans), min(s[1] for s in spans)
             if low <= high and (period["from"] < low or period["to"] > high):
-                period, limited = {"from": max(period["from"], low), "to": min(period["to"], high)}, True
+                cut = {"from": max(period["from"], low), "to": min(period["to"], high)}
+                if months := periods.months(period):
+                    # A year that was cut is read whole, from its first month or to its last.
+                    cut |= {"from_month": months[0] if cut["from"] == period["from"] else 1,
+                            "to_month": months[1] if cut["to"] == period["to"] else 12}
+                period, limited = cut, True
     fields = {"economies": economies,
               "indicators": [{key: one[key] for key in ("database_id", "id", "name")} for one in indicators],
               "period": period}

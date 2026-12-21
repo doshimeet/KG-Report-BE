@@ -77,7 +77,7 @@ Answer `200`:
   "stopped": false,
   "reason": "Checked by the tour",
   "changed_by": "usr_dev",
-  "changed_at": "2026-12-21T00:02:55Z"
+  "changed_at": "2026-12-21T15:56:08Z"
 }
 ```
 

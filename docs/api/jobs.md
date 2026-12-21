@@ -34,6 +34,17 @@ The progress of slow work.
 | `error` | JobError or null | no | Why it failed: a code and a message. |
 | `error.code` | text | yes |  |
 | `error.message` | text | yes |  |
+| `steps` | list of Step | no |  |
+| `steps[].id` | integer | yes |  |
+| `steps[].kind` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
+| `steps[].status` | text | yes | one of `running`, `done`, `failed` |
+| `steps[].tool` | text or null | no |  |
+| `steps[].subject` | text or null | no |  |
+| `steps[].by` | text or null | no |  |
+| `steps[].source` | text or null | no |  |
+| `steps[].count` | integer or null | no |  |
+| `steps[].at` | text | yes |  |
+| `steps[].ms` | integer or null | no |  |
 | `created_at` | text | yes |  |
 | `updated_at` | text | yes |  |
 
@@ -47,10 +58,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_8eb66e25c058",
+  "id": "job_cbf7661042aa",
   "kind": "plan",
   "status": "queued",
-  "report_id": "rep_cca636f88277",
+  "report_id": "rep_1a1c2abbf846",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -59,8 +70,9 @@ Answer `200`:
   },
   "widgets": [],
   "error": null,
-  "created_at": "2026-12-21T00:02:55Z",
-  "updated_at": "2026-12-21T00:02:55Z"
+  "steps": [],
+  "created_at": "2026-12-21T15:56:07Z",
+  "updated_at": "2026-12-21T15:56:07Z"
 }
 ```
 
@@ -106,6 +118,17 @@ The report goes back to the status it had before the job.
 | `error` | JobError or null | no | Why it failed: a code and a message. |
 | `error.code` | text | yes |  |
 | `error.message` | text | yes |  |
+| `steps` | list of Step | no |  |
+| `steps[].id` | integer | yes |  |
+| `steps[].kind` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
+| `steps[].status` | text | yes | one of `running`, `done`, `failed` |
+| `steps[].tool` | text or null | no |  |
+| `steps[].subject` | text or null | no |  |
+| `steps[].by` | text or null | no |  |
+| `steps[].source` | text or null | no |  |
+| `steps[].count` | integer or null | no |  |
+| `steps[].at` | text | yes |  |
+| `steps[].ms` | integer or null | no |  |
 | `created_at` | text | yes |  |
 | `updated_at` | text | yes |  |
 
@@ -119,10 +142,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_8eb66e25c058",
+  "id": "job_cbf7661042aa",
   "kind": "plan",
   "status": "cancelled",
-  "report_id": "rep_cca636f88277",
+  "report_id": "rep_1a1c2abbf846",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -131,8 +154,9 @@ Answer `200`:
   },
   "widgets": [],
   "error": null,
-  "created_at": "2026-12-21T00:02:55Z",
-  "updated_at": "2026-12-21T00:02:55Z"
+  "steps": [],
+  "created_at": "2026-12-21T15:56:07Z",
+  "updated_at": "2026-12-21T15:56:07Z"
 }
 ```
 
@@ -167,7 +191,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: job\ndata: {\"id\":\"job_d6ade9c4d63c\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_cca636f88277\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_adcdcf89d8e5\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_2d47f60502b4\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_afa1071a87e7\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_ba5a72c9474b\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"created_at\":\"2026-12-21T00:02:55Z\",\"updated_at\":\"2026-12-21T00:02:55Z\"}\n\n"
+  "_event_stream": "event: job\ndata: {\"id\":\"job_5a0f74449df6\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_1a1c2abbf846\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_545ec29c17c5\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_2927395f3713\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_6bf14d80f306\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_323f5271450d\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"steps\":[{\"id\":1,\"kind\":\"plan\",\"status\":\"done\",\"tool\":null,\"subject\":null,\"by\":null,\"source\":null,\"count\":4,\"at\":\"2026-12-21T15:56:07Z\",\"ms\":1},{\"id\":2,\"kind\":\"source\",\"status\":\"done\",\"tool\":\"data360_get_metadata\",\"subject\":\"Inflation, consumer pr"
 }
 ```
 

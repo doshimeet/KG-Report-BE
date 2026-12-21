@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+from app import periods, steps
 from app.claims import from_row
 from app.errors import Failure
 from app.settings import settings
@@ -32,6 +33,8 @@ last_call = 0.0
 # Replies to read-only calls, kept for CACHE seconds: the data changes rarely, and each call to the endpoint costs a second.
 CACHE = 600
 kept: dict[str, tuple[float, dict]] = {}
+# The names of the indicators read so far, by ID, so that a step can say which one a call was for.
+names: dict[str, str] = {}
 # Seconds the endpoint took to answer the last message, after the pause between calls.
 took = 0.0
 # Seconds to wait before each new try of a call that failed for a passing reason: Data360 timing out
@@ -136,22 +139,48 @@ def patient(tool: str, arguments: dict) -> dict:
     raise AssertionError("unreachable")
 
 
+def subject(arguments: dict) -> str | None:
+    """What a call is about: the words searched for, the group, or the indicator by its name once that is known."""
+    id = arguments.get("indicator_id")
+    return names.get(id, id) or arguments.get("query") or arguments.get("group_code")
+
+
+def size(reply: dict) -> int | None:
+    """How many values or matches a reply holds. None for a reply that is not a list."""
+    return next((len(reply[key]) for key in ("data", "indicators", "result", "countries") if isinstance(reply.get(key), list)), None)
+
+
 def fetch(tool: str, arguments: dict) -> dict:
-    """One call with the time of its reply: live when an address is set, otherwise the saved reply."""
+    """One call with the time of its reply, listed as a step of the work it is made for."""
+    with steps.step("source", once=json.dumps([tool, arguments], sort_keys=True), tool=tool, subject=subject(arguments)) as step:
+        found, step["source"] = answer(tool, arguments)
+        reply = found["reply"]
+        step["count"] = size(reply)
+        about = reply.get("indicator_metadata")
+        for id, name in [(about.get("idno"), about.get("name"))] if about else \
+                [(one.get("idno"), one.get("name")) for one in reply.get("indicators") or []]:
+            if id and name:
+                names[id] = name
+        step["subject"] = subject(arguments)
+        return found
+
+
+def answer(tool: str, arguments: dict) -> tuple[dict, str]:
+    """The reply, and where it came from: live, kept (from a moment ago) or saved. Live when an address is set."""
     if not settings.data360_url:
-        return load(tool, arguments)
+        return load(tool, arguments), "saved"
     key = json.dumps([tool, arguments], sort_keys=True)
     if key in kept and time.monotonic() - kept[key][0] < CACHE:
-        return kept[key][1]
+        return kept[key][1], "kept"
     try:
         made = patient(tool, arguments)
         kept[key] = (time.monotonic(), made)
-        return made
+        return made, "live"
     except Data360Error:
         if not path(tool, arguments).exists():
             raise
         log.warning("Data360 gave no answer to %s, so a saved reply is used", tool)
-        return load(tool, arguments)
+        return load(tool, arguments), "saved"
 
 
 def call(tool: str, arguments: dict) -> dict:
@@ -195,11 +224,18 @@ def link(database: str, indicator: str, economies: list[str], first: int, last: 
     return call("data360_get_data_api_url", asked(database, indicator, economies, first, last, filters))["result"]
 
 
-def claims(about: dict, economies: list[str], first: int, last: int, filters: dict | None = None) -> list[dict]:
-    """The values of one indicator as claims, oldest first. about is what indicator() gave."""
+def claims(about: dict, economies: list[str], first: int, last: int, filters: dict | None = None,
+           months: tuple[int, int] | None = None) -> list[dict]:
+    """The values of one indicator as claims, oldest first. about is what indicator() gave.
+
+    months is the first and the last month of the request, when it names months. The values are then the monthly ones, or
+    the quarterly or yearly ones of an indicator that has no monthly ones."""
     wanted = (about["database_id"], about["idno"], economies, first, last, filters)
     address = link(*wanted)
-    return [from_row(row, about, address) for row in rows(*wanted)]
+    found = periods.pick(rows(*wanted), first, last, months)
+    if not found:
+        raise Data360Error("no-data", f"Data360 has no values for {about['idno']} in these months.")
+    return [from_row(row, about, address) for row in found]
 
 
 def members(code: str) -> list[dict] | None:

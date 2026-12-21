@@ -13,7 +13,8 @@ DOCS = Path(__file__).resolve().parents[1] / "docs" / "api"
 
 DESCRIPTION = """
 The back end of Development DataWorkBench, the report builder. The browser only calls this API. The API calls Data360, the public data
-service of the World Bank, and nothing else outside the organisation: what the author types, uploads or writes never leaves it.
+service of the World Bank, and the AI model service when one is set up (`MODEL_URL`). With none set up, what the author types is
+only looked up in Data360. A file the author uploads never leaves the organisation.
 
 **Conventions**
 
@@ -29,8 +30,9 @@ service of the World Bank, and nothing else outside the organisation: what the a
   `[{field, message}]`.
 - Every number a widget shows names a **claim**: the Data360 row it came from. `GET /claims/{id}` is the evidence.
 
-**Where the numbers come from.** Every value is a row of Data360's `data360_get_data`. No AI model reads or writes a number.
-The chat and the request parser are plain code that matches words against Data360's own lists.
+**Where the numbers come from.** Every value is a row of Data360's `data360_get_data`. No AI model writes a number.
+The chat and the request parser match words against Data360's own lists. When an AI model is set up, it reads the chat message
+first, corrects spelling (`POST /requests/correct`) and writes the words around the numbers.
 """.strip()
 
 # (tag, what it is, [(method or None, path regex)]). The first group that matches a route is the route's group.
@@ -61,7 +63,7 @@ ERRORS = {"404": "The ID names nothing, or it belongs to another author.", "409"
 FIELDS = {
     "DataQuery.indicators": "The indicators to read, each as a database and an indicator ID (see GET /lookup/indicators).",
     "DataQuery.economies": "Economy codes (ISO 3166 alpha-3 such as KEN, or a group code such as LIC). Name each once.",
-    "DataQuery.period": "The first and the last year, both included.",
+    "DataQuery.period": "The first and the last year, both included. from_month and to_month narrow it to months, for the indicators that have monthly values.",
     "DataQuery.filters": "One value of a dimension, for example {\"SEX\": \"_T\"}. Left out, the totals. The values: GET /indicators/{database_id}/{indicator_id}/dimensions.",
     "DataQuery.latest_only": "true gives the last year with a value for each economy, for a key figure.",
     "DataReply.series": "One series for each indicator and economy that has values. Every point carries a claim ID.",
@@ -71,7 +73,7 @@ FIELDS = {
     "DataReply.retrieved_at": "When the newest value was fetched from Data360.",
     "DataReply.query_id": "Names this query. The claims of its points belong to it.",
     "DataReply.stale": "true when Data360 answered from its snapshot, so the values may be out of date.",
-    "DataPoint.year": "The year of the value.", "DataPoint.value": "The value as a number, multiplied by its unit multiplier.",
+    "DataPoint.year": "The year of the value.", "DataPoint.period": "The period as the source has it: 2023, 2023-Q4 or 2023-12.", "DataPoint.value": "The value as a number, multiplied by its unit multiplier.",
     "DataPoint.claim_id": "The claim of this value: GET /claims/{id} gives its source, the date it was fetched and the method.",
     "ParseRequest.messages": "The conversation so far, oldest first. Later answers fill the gaps the first message left.",
     "ParseRequest.context": "The report the chat sits beside. Its economies and years hold until the person names others.",
@@ -85,12 +87,13 @@ FIELDS = {
     "Intake.request": "What the author asked for, in words.", "Intake.report_type": "An ID of GET /config/report-types. A hyphen is read as an underscore.",
     "Intake.persona": "The preset (audience, tone, length) of GET /config/personas.", "Intake.economies": "Economy codes. At least one, each once.",
     "Intake.indicators": "The indicators of the report: source, database and indicator ID.",
-    "Intake.period": "The first and the last year of the report.",
+    "Intake.period": "The first and the last year of the report, and its months when it names any.",
     "Intake.sources": "The source chips chosen (GET /config/sources).",
     "Intake.external_publishing": "true when the report is meant to leave the organisation. An internal source cannot then be chosen.",
     "Intake.pages": "The pages of the guided form: each a template (GET /config/page-templates) or the widgets the author built. null: the plan follows the report type.",
     "WidgetChoice.elements": "The parts of the widget, top to bottom. One makes a plain widget of its type, several a combined one.",
     "WidgetChoice.indicator": "One of the indicators of the request. Left out, the next one in turn.",
+    "Element.indicator": "What this element shows, when it is not the indicator of the widget. One of the request; a widget can mix several.",
     "Element.chart_type": "The style of a chart: line, bar, area, pie or scatter.", "Element.figures": "one shows the first key figure, all one for each economy.",
     "NewWidget.elements": "What a combined widget is made of. Send it with type combined, and only then.",
     "RequestEdit.clear": "true puts the defaults back. The widgets stay.", "RequestEdit.row_version": "The version of the report the edit is based on.",

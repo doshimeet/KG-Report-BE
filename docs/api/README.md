@@ -18,7 +18,7 @@ A conversation that asks for data. Replies stream. The widgets of a reply go to 
 | [`DELETE /chats/{id}/messages`](chats.md#delete-chatsidmessages) | Clears the chat and keeps it in the list |
 | [`GET /chats/{id}/messages`](chats.md#get-chatsidmessages) | List Messages |
 | [`POST /chats/{id}/messages`](chats.md#post-chatsidmessages) | Sends a message |
-| [`GET /chats/{id}/messages/{message_id}/events`](chats.md#get-chatsidmessagesmessage_idevents) | The reply as server-sent events: token, question, quotes, widgets, done (the whole message) or error |
+| [`GET /chats/{id}/messages/{message_id}/events`](chats.md#get-chatsidmessagesmessage_idevents) | The reply as server-sent events: steps (all so far, each time one starts or ends), token, question, quotes, widgets, done (the whole message) or error |
 | [`POST /chats/{id}/messages/{message_id}/stop`](chats.md#post-chatsidmessagesmessage_idstop) | Ends a reply that is still being made |
 | [`POST /chats/{id}/restore`](chats.md#post-chatsidrestore) | Restore Chat |
 | [`POST /reports/{id}/widgets/from-chat`](chats.md#post-reportsidwidgetsfrom-chat) | Adds widgets of a chat reply to a report (the Add to report button) |
@@ -52,6 +52,7 @@ The numbers behind every chart, and the reading of a request typed in words.
 | Route | What it does |
 |---|---|
 | [`POST /data/query`](data-and-requests.md#post-dataquery) | The values of one or more indicators for some economies and years |
+| [`POST /requests/correct`](data-and-requests.md#post-requestscorrect) | Has the AI model correct the spelling of what was typed into the text boxes of a request |
 | [`POST /requests/parse`](data-and-requests.md#post-requestsparse) | Turns the conversation so far into the fields of a request, or says what is still missing |
 
 ## [Lookups and indicators](lookups-and-indicators.md)
@@ -149,6 +150,7 @@ Create a report, its request and plan, generate it, finalise it.
 | [`POST /reports`](reports.md#post-reports) | Create Report |
 | [`DELETE /reports/{id}`](reports.md#delete-reportsid) | Takes the report off the list |
 | [`GET /reports/{id}`](reports.md#get-reportsid) | Read Report |
+| [`PATCH /reports/{id}`](reports.md#patch-reportsid) | Gives the report another title |
 | [`POST /reports/{id}/finalise`](reports.md#post-reportsidfinalise) | Closes the report: a version that never changes, and no more edits |
 | [`POST /reports/{id}/generate`](reports.md#post-reportsidgenerate) | Start Generate Job |
 | [`PATCH /reports/{id}/layout`](reports.md#patch-reportsidlayout) | Puts the pages in the order sent |

@@ -145,7 +145,7 @@ def change_elements(id: str, body: ElementsEdit, request: Request, user: Caller,
         if slot.index >= len(now) or now[slot.index]["type"] != slot.type:
             raise invalid([{"field": f"elements.{position}.index", "message": "The widget has no element of this type in this place."}])
         kept = now[slot.index]
-        made.append({**{key: kept[key] for key in ("chart_type", "figures") if key in kept}, **element, "content": kept["content"]})
+        made.append({**{key: kept[key] for key in ("chart_type", "figures", "indicator") if key in kept}, **element, "content": kept["content"]})
     target = widget.plan and {key: value for key, value in widget.plan.items() if key != "elements"}
     if not target and any(element["type"] in SHOWS_DATA for element in made):
         # A text or a picture shows no indicator: a new element with data shows the first one of the report.
@@ -156,8 +156,16 @@ def change_elements(id: str, body: ElementsEdit, request: Request, user: Caller,
             target = plan.target(report.intake, chosen)
         except Failure as error:
             raise Problem(502, "source-unavailable", "The data source gave no answer", error.message)
-    plain = [{key: value for key, value in element.items() if key != "content"} for element in made]
+    try:
+        plain = plan.named(report.intake, [{key: value for key, value in element.items() if key != "content"} for element in made], target)
+    except Failure as error:
+        if error.code in ("indicator-not-found", "source-not-found"):
+            raise invalid([{"field": "elements", "message": error.message}])
+        raise Problem(502, "source-unavailable", "The data source gave no answer", error.message)
     if len(made) == 1:
+        if target and "indicator" in plain[0]:
+            # The one element that is left takes its own indicator with it.
+            target, plain = {**target, "indicator": plain[0]["indicator"]}, [plan.without_indicator(plain[0])]
         only = made[0]
         widget.type, widget.content = only["type"], only["content"]
         widget.plan = {**target, "elements": plain} if target and only["type"] in SHOWS_DATA else None
@@ -289,6 +297,7 @@ def add_widget(body: NewWidget, request: Request, user: Caller, session: db.Db) 
     try:
         # Any indicator the source has can be shown, also one the request did not name.
         shown = plan.target(report.intake, chosen) if chosen else None
+        elements = plan.named(report.intake, elements, shown)
     except Failure as error:
         if error.code in ("indicator-not-found", "source-not-found"):
             raise invalid([{"field": "indicator", "message": error.message}])

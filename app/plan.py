@@ -1,5 +1,5 @@
 """The plan job: proposes the pages and widgets of a report from its intake."""
-from app import catalog, db, sources
+from app import builders, catalog, db, periods, sources, steps
 from app.errors import Failure
 
 
@@ -16,11 +16,29 @@ def built(elements: list[dict], title_: str | None, width: str, shown: dict | No
     """A widget the author built from elements. One element makes a plain widget of its type, several a combined one."""
     type = elements[0]["type"] if len(elements) == 1 else "combined"
     bare = type in ("narrative", "image")
+    if len(elements) == 1 and "indicator" in elements[0]:
+        # One element makes a plain widget, which has one indicator: its own.
+        shown = {**shown, "indicator": elements[0]["indicator"]}
+        elements = [without_indicator(elements[0])]
     # The plan keeps the elements, so the generate job knows what to make and in which style.
-    row = widget(type, title_ or ("Image" if type == "image" else title(type, shown)), width,
+    row = widget(type, title_ or ("Image" if type == "image" else title(type, shown, elements)), width,
                  None if bare else {**shown, "elements": elements})
     row.layout = layout
     return row
+
+
+def without_indicator(element: dict) -> dict:
+    return {key: value for key, value in element.items() if key != "indicator"}
+
+
+def named(intake: dict, elements: list[dict], shown: dict | None) -> list[dict]:
+    """The elements with the name of each indicator that is their own. One that is the widget's is left to the widget."""
+    made = []
+    for element in elements:
+        own = element.get("indicator")
+        same = own is None or element["type"] == "image" or shown and all(own[key] == shown["indicator"][key] for key in ("source", "database", "id"))
+        made.append(without_indicator(element) if same else {**element, "indicator": target(intake, own)["indicator"]})
+    return made
 
 
 def target(intake: dict, chosen: dict) -> dict:
@@ -29,10 +47,13 @@ def target(intake: dict, chosen: dict) -> dict:
     return {"indicator": {**chosen, "name": name}, "economies": intake["economies"], "period": intake["period"]}
 
 
-def title(type: str, shown: dict) -> str:
-    short, first, last = shown["indicator"]["name"].split(" (")[0], shown["period"]["from"], shown["period"]["to"]
+def title(type: str, shown: dict, elements: list[dict] = ()) -> str:
+    """What a widget shows, in a few words. One that mixes indicators names each of them once."""
+    names = dict.fromkeys(builders.short(one) for one in
+                          (shown["indicator"], *(element["indicator"] for element in elements if "indicator" in element)))
+    short, first, last = ", ".join(names)[:180], *periods.ends(shown["period"])
     return {"kpi": f"{short} in {last}", "narrative": f"{short} since {first}", "chart": f"{short}, {first} to {last}",
-            "table": f"{short} by year", "map": f"{short}, {last}", "combined": f"{short}, {first} to {last}"}[type]
+            "table": f"{short} by {'month' if periods.months(shown['period']) else 'year'}", "map": f"{short}, {last}", "combined": f"{short}, {first} to {last}"}[type]
 
 
 def apply(report: db.Report) -> None:
@@ -66,7 +87,7 @@ def apply(report: db.Report) -> None:
 def shows(target: dict) -> tuple:
     """What a data widget shows, as a key: two widgets of one type with the same key show the same figure."""
     return (target["indicator"]["database"], target["indicator"]["id"], tuple(target["economies"]),
-            target["period"]["from"], target["period"]["to"])
+            *periods.ends(target["period"]))
 
 
 LAYOUT_COLUMNS = {"one-column": 1, "two-columns": 2, "three-columns": 3}
@@ -102,6 +123,7 @@ def from_templates(report: db.Report) -> None:
                     one = target(intake, wanted["indicator"]) if wanted["indicator"] else shown[turn % len(shown)]
                     turn += 1
                 layout = wanted["layout"] and {key: value for key, value in wanted["layout"].items() if value is not None}
+                elements = named(intake, elements, one)
                 widgets.append(built(elements, wanted["title"], wanted["width"], one, layout))
                 widgets[-1].position = position
             pages.append(db.Page(id=db.new_id("pg"), position=len(pages), title=choice["title"] or f"Page {len(pages) + 1}",

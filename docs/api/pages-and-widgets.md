@@ -46,7 +46,7 @@ The canvas: pages, widgets, their layout, edits by hand and the proposals of the
 | `widgets[].plan.indicator` | IndicatorPlan | yes |  |
 | `widgets[].plan.economies` | list of text | yes |  |
 | `widgets[].plan.period` | Period | yes |  |
-| `widgets[].plan.elements` | list of Element | yes |  |
+| `widgets[].plan.elements` | list of PlannedElement | yes |  |
 | `widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -74,7 +74,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "pg_632c46091246",
+  "id": "pg_863a6c9b1e86",
   "title": "Annex A",
   "columns": 2,
   "widgets": []
@@ -142,7 +142,7 @@ widgets is the whole page in its new order. A widget of another page of the repo
 | `widgets[].plan.indicator` | IndicatorPlan | yes |  |
 | `widgets[].plan.economies` | list of text | yes |  |
 | `widgets[].plan.period` | Period | yes |  |
-| `widgets[].plan.elements` | list of Element | yes |  |
+| `widgets[].plan.elements` | list of PlannedElement | yes |  |
 | `widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -163,19 +163,19 @@ widgets is the whole page in its new order. A widget of another page of the repo
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/pages/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_834ac6bd1ff3", "width": "full"}, {"id": "wid_19a85b9bc112", "width": "half"}, "…"]}'
+  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_cc978afa3076", "width": "full"}, {"id": "wid_eb66ad02eba6", "width": "half"}, "…"]}'
 ```
 
 Answer `200`:
 
 ```json
 {
-  "id": "pg_ca521c775305",
+  "id": "pg_ebd0e4facef3",
   "title": "Header and charts",
   "columns": 2,
   "widgets": [
     {
-      "id": "wid_834ac6bd1ff3",
+      "id": "wid_cc978afa3076",
       "type": "narrative",
       "title": "Summary of the findings",
       "state": "draft",
@@ -198,7 +198,7 @@ Answer `200`:
                 "text": "Inflation, consumer prices (annual % growth) in Kenya was "
               },
               {
-                "claim": "clm_371a744df91f",
+                "claim": "clm_fcd0db3f2601",
                 "display": "5.41",
                 "verified": true
               },
@@ -212,7 +212,7 @@ Answer `200`:
                 "text": "Inflation, consumer prices (annual % growth) in Uganda was "
               },
               {
-                "claim": "clm_14d537a6bfee",
+                "claim": "clm_6f411ce956af",
                 "display": "3.31",
                 "verified": true
               },
@@ -226,9 +226,9 @@ Answer `200`:
       "…": "1 more"
     },
     {
-      "id": "wid_19a85b9bc112",
+      "id": "wid_eb66ad02eba6",
       "type": "chart",
-      "title": "Inflation, consumer prices, 2015 to 2020",
+      "title": "Inflation, consumer prices growth, 2015 to 2020",
       "state": "draft",
       "width": "half",
       "row_version": 2,
@@ -277,14 +277,14 @@ Answer `200`:
               {
                 "x": "2015",
                 "y": 6.582154,
-                "claim": "clm_16cd103ada8a",
+                "claim": "clm_1086d54a9f63",
                 "display": "6.58",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 6.29725,
-                "claim": "clm_c5ef46e9bcfe",
+                "claim": "clm_1ed4e7f79469",
                 "display": "6.30",
                 "verified": true
               },
@@ -298,14 +298,14 @@ Answer `200`:
               {
                 "x": "2015",
                 "y": 5.589686,
-                "claim": "clm_7a08754bf07b",
+                "claim": "clm_b20c22d5a4b4",
                 "display": "5.59",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 5.706375,
-                "claim": "clm_b864fde97926",
+                "claim": "clm_9064b5551937",
                 "display": "5.71",
                 "verified": true
               },
@@ -313,7 +313,7 @@ Answer `200`:
             ]
           }
         ],
-        "description": "Line chart of Inflation, consumer prices in Kenya, Uganda from 2015 to 2020."
+        "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
       },
       "insight": null,
       "proposal": null,
@@ -406,11 +406,14 @@ null
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
-| `plan.elements` | list of Element | yes |  |
+| `plan.period.from_month` | integer or null | no |  |
+| `plan.period.to_month` | integer or null | no |  |
+| `plan.elements` | list of PlannedElement | yes |  |
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
-| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
-| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].chart_type` | text or null | no |  |
+| `plan.elements[].figures` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
+| `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -438,7 +441,7 @@ Answer `201`:
 
 ```json
 {
-  "id": "wid_cf738ff73fc5",
+  "id": "wid_aac1bb7a9d33",
   "type": "combined",
   "title": "Notes",
   "state": "draft",
@@ -520,11 +523,14 @@ Answer `201`:
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
-| `plan.elements` | list of Element | yes |  |
+| `plan.period.from_month` | integer or null | no |  |
+| `plan.period.to_month` | integer or null | no |  |
+| `plan.elements` | list of PlannedElement | yes |  |
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
-| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
-| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].chart_type` | text or null | no |  |
+| `plan.elements[].figures` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
+| `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -557,7 +563,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "250c4e476eff"
+  "correlation_id": "1783a39d01a8"
 }
 ```
 
@@ -577,7 +583,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "250c4e476eff"
+  "correlation_id": "1783a39d01a8"
 }
 ```
 
@@ -627,7 +633,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "27f675ac2574"
+  "correlation_id": "afce768ecb54"
 }
 ```
 
@@ -647,7 +653,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "27f675ac2574"
+  "correlation_id": "afce768ecb54"
 }
 ```
 
@@ -668,6 +674,10 @@ Example of `404`:
 | `elements.chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
 | `elements.figures` | text or null | no | one shows the first key figure, all one for each economy. |
 | `elements.beside` | true or false or null | no |  |
+| `elements.indicator` | IndicatorRef or null | no | What this element shows, when it is not the indicator of the widget. One of the request; a widget can mix several. |
+| `elements.indicator.source` | text | no |  |
+| `elements.indicator.database` | text | yes |  |
+| `elements.indicator.id` | text | yes |  |
 | `title` | text or null | no |  |
 | `width` | text | no | one of `full`, `half`, `third` |
 | `by_hand` | true or false | no | true makes an empty text for the author to write in. No job runs. |
@@ -705,7 +715,7 @@ Example of `404`:
 | `widget.plan.indicator` | IndicatorPlan | yes |  |
 | `widget.plan.economies` | list of text | yes |  |
 | `widget.plan.period` | Period | yes |  |
-| `widget.plan.elements` | list of Element | yes |  |
+| `widget.plan.elements` | list of PlannedElement | yes |  |
 | `widget.content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `widget.insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `widget.proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -727,7 +737,7 @@ Example of `404`:
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/widgets' \
   -H 'content-type: application/json' \
-  -d '{"page_id": "pg_ca521c775305", "type": "narrative", "by_hand": true, "title": "Notes"}'
+  -d '{"page_id": "pg_ebd0e4facef3", "type": "narrative", "by_hand": true, "title": "Notes"}'
 ```
 
 Answer `201`:
@@ -735,7 +745,7 @@ Answer `201`:
 ```json
 {
   "widget": {
-    "id": "wid_cf738ff73fc5",
+    "id": "wid_aac1bb7a9d33",
     "type": "narrative",
     "title": "Notes",
     "state": "draft",
@@ -818,11 +828,14 @@ The content stays, so no new version of the widget is made.
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
-| `plan.elements` | list of Element | yes |  |
+| `plan.period.from_month` | integer or null | no |  |
+| `plan.period.to_month` | integer or null | no |  |
+| `plan.elements` | list of PlannedElement | yes |  |
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
-| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
-| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].chart_type` | text or null | no |  |
+| `plan.elements[].figures` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
+| `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -852,9 +865,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_19a85b9bc112",
+  "id": "wid_eb66ad02eba6",
   "type": "chart",
-  "title": "Inflation, consumer prices, 2015 to 2020",
+  "title": "Inflation, consumer prices growth, 2015 to 2020",
   "state": "draft",
   "width": "half",
   "row_version": 1,
@@ -903,14 +916,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 6.582154,
-            "claim": "clm_16cd103ada8a",
+            "claim": "clm_1086d54a9f63",
             "display": "6.58",
             "verified": true
           },
           {
             "x": "2016",
             "y": 6.29725,
-            "claim": "clm_c5ef46e9bcfe",
+            "claim": "clm_1ed4e7f79469",
             "display": "6.30",
             "verified": true
           },
@@ -924,14 +937,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 5.589686,
-            "claim": "clm_7a08754bf07b",
+            "claim": "clm_b20c22d5a4b4",
             "display": "5.59",
             "verified": true
           },
           {
             "x": "2016",
             "y": 5.706375,
-            "claim": "clm_b864fde97926",
+            "claim": "clm_9064b5551937",
             "display": "5.71",
             "verified": true
           },
@@ -939,7 +952,7 @@ Answer `200`:
         ]
       }
     ],
-    "description": "Line chart of Inflation, consumer prices in Kenya, Uganda from 2015 to 2020."
+    "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
   },
   "insight": null,
   "proposal": null,
@@ -997,7 +1010,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "e48b42bbb332"
+  "correlation_id": "78e9a2c721f1"
 }
 ```
 
@@ -1017,7 +1030,7 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "e48b42bbb332"
+  "correlation_id": "78e9a2c721f1"
 }
 ```
 
@@ -1059,11 +1072,14 @@ Example of `503`:
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
-| `plan.elements` | list of Element | yes |  |
+| `plan.period.from_month` | integer or null | no |  |
+| `plan.period.to_month` | integer or null | no |  |
+| `plan.elements` | list of PlannedElement | yes |  |
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
-| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
-| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].chart_type` | text or null | no |  |
+| `plan.elements[].figures` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
+| `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1091,7 +1107,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_834ac6bd1ff3",
+  "id": "wid_cc978afa3076",
   "type": "narrative",
   "title": "Text",
   "state": "draft",
@@ -1114,7 +1130,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_371a744df91f",
+            "claim": "clm_fcd0db3f2601",
             "display": "5.41",
             "verified": true
           },
@@ -1128,7 +1144,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_14d537a6bfee",
+            "claim": "clm_6f411ce956af",
             "display": "3.31",
             "verified": true
           },
@@ -1198,11 +1214,14 @@ Answer `200`:
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
-| `plan.elements` | list of Element | yes |  |
+| `plan.period.from_month` | integer or null | no |  |
+| `plan.period.to_month` | integer or null | no |  |
+| `plan.elements` | list of PlannedElement | yes |  |
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
-| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
-| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].chart_type` | text or null | no |  |
+| `plan.elements[].figures` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
+| `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1232,7 +1251,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_834ac6bd1ff3",
+  "id": "wid_cc978afa3076",
   "type": "narrative",
   "title": "Summary",
   "state": "draft",
@@ -1255,7 +1274,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_371a744df91f",
+            "claim": "clm_fcd0db3f2601",
             "display": "5.41",
             "verified": true
           },
@@ -1269,7 +1288,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_14d537a6bfee",
+            "claim": "clm_6f411ce956af",
             "display": "3.31",
             "verified": true
           },
@@ -1340,11 +1359,14 @@ Answer `200`:
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
-| `plan.elements` | list of Element | yes |  |
+| `plan.period.from_month` | integer or null | no |  |
+| `plan.period.to_month` | integer or null | no |  |
+| `plan.elements` | list of PlannedElement | yes |  |
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
-| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
-| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].chart_type` | text or null | no |  |
+| `plan.elements[].figures` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
+| `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1374,7 +1396,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_834ac6bd1ff3",
+  "id": "wid_cc978afa3076",
   "type": "narrative",
   "title": "Summary of the findings",
   "state": "draft",
@@ -1397,7 +1419,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_371a744df91f",
+            "claim": "clm_fcd0db3f2601",
             "display": "5.41",
             "verified": true
           },
@@ -1411,7 +1433,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_14d537a6bfee",
+            "claim": "clm_6f411ce956af",
             "display": "3.31",
             "verified": true
           },
@@ -1458,6 +1480,10 @@ empty to write in, and a new element with data is filled by a job from the indic
 | `elements[].chart_type` | text or null | no |  |
 | `elements[].figures` | text or null | no |  |
 | `elements[].beside` | true or false or null | no |  |
+| `elements[].indicator` | IndicatorRef or null | no |  |
+| `elements[].indicator.source` | text | no |  |
+| `elements[].indicator.database` | text | yes |  |
+| `elements[].indicator.id` | text | yes |  |
 | `elements[].index` | integer or null | no |  |
 
 **Answer** `200` Successful Response
@@ -1481,7 +1507,7 @@ empty to write in, and a new element with data is filled by a job from the indic
 | `widget.plan.indicator` | IndicatorPlan | yes |  |
 | `widget.plan.economies` | list of text | yes |  |
 | `widget.plan.period` | Period | yes |  |
-| `widget.plan.elements` | list of Element | yes |  |
+| `widget.plan.elements` | list of PlannedElement | yes |  |
 | `widget.content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `widget.insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `widget.proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1511,7 +1537,7 @@ Answer `200`:
 ```json
 {
   "widget": {
-    "id": "wid_cf738ff73fc5",
+    "id": "wid_aac1bb7a9d33",
     "type": "combined",
     "title": "Notes",
     "state": "draft",
@@ -1634,7 +1660,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_3bda8a65686d"
+  "job_id": "job_a30ef555d76b"
 }
 ```
 

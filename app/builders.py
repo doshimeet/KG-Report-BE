@@ -5,11 +5,13 @@ Each takes the metadata of the indicator and its claims, ordered by economy and 
 from datetime import datetime
 from itertools import groupby
 
-from app import claims, writer
+from app import claims, periods, writer
 
 
 def short(indicator: dict) -> str:
-    return indicator["name"].split(" (")[0]
+    """The name without what is in brackets. A growth rate keeps the word: "GDP (annual % growth)" is not GDP itself."""
+    name, _, detail = indicator["name"].partition(" (")
+    return f"{name} growth" if "growth" in detail and "growth" not in name.lower() else name
 
 
 def period_label(indicator: dict) -> str:
@@ -23,7 +25,7 @@ def by_economy(made: list[dict]) -> list[list[dict]]:
 def kpi(indicator: dict, made: list[dict]) -> dict:
     """The latest value of each economy."""
     latest = [group[-1] for group in by_economy(made)]
-    return {"items": [{"label": f"{short(indicator) if len(latest) == 1 else claim['economy']['name']}, {claim['period']}",
+    return {"items": [{"label": f"{short(indicator) if len(latest) == 1 else claim['economy']['name']}, {periods.spoken(claim['period'])}",
                        "value": claims.ref(claim), "unit": indicator["measurement_unit"], "period": claim["period"]}
                       for claim in latest]}
 
@@ -33,12 +35,12 @@ def chart(indicator: dict, made: list[dict]) -> dict:
     series = [{"name": group[0]["economy"]["name"], "economy": group[0]["economy"]["code"],
                "points": [{"x": claim["period"], "y": float(claim["value"]), **claims.ref(claim)} for claim in group]}
               for group in by_economy(made)]
-    periods = sorted(claim["period"] for claim in made)
+    first, last = (end(claim["period"] for claim in made) for end in (min, max))
     names = ", ".join(line["name"] for line in series)
     moved = writer.trend(made) if len(series) == 1 else ""
     return {"chart_type": "line", "allowed_chart_types": ["line", "bar", "area", "pie", "scatter"], "x": {"title": period_label(indicator)},
             "y": {"title": indicator["name"], "unit": indicator["measurement_unit"]}, "series": series,
-            "description": f"Line chart of {short(indicator)} in {names} from {periods[0]} to {periods[-1]}.{moved}"}
+            "description": f"Line chart of {short(indicator)} in {names} from {periods.spoken(first)} to {periods.spoken(last)}.{moved}"}
 
 
 def table(indicator: dict, made: list[dict]) -> dict:
@@ -53,11 +55,11 @@ def map_(indicator: dict, made: list[dict]) -> dict:
     """The latest value of each economy, for a map. value and claim_id are the fields of the contract. claim, display and
     verified are what the verifier reads, as in every other widget."""
     latest = [group[-1] for group in by_economy(made)]
-    year = max(int(claim["period"]) for claim in latest)
+    newest = max(claim["period"] for claim in latest)
     return {"indicator": {"id": indicator["idno"], "database_id": indicator["database_id"], "name": indicator["name"]},
-            "unit": indicator["measurement_unit"], "year": year,
+            "unit": indicator["measurement_unit"], "year": periods.year(newest),
             "values": [{"economy": claim["economy"]["code"], "name": claim["economy"]["name"], "value": float(claim["value"]),
-                        "claim_id": claim["id"], **claims.ref(claim)} for claim in latest if int(claim["period"]) == year]}
+                        "claim_id": claim["id"], **claims.ref(claim)} for claim in latest if claim["period"] == newest]}
 
 
 def source_line(made: list[dict]) -> str:
@@ -99,5 +101,13 @@ def parts(widget: dict) -> list[dict]:
     """A widget as the plain widgets it is made of, for the exports and the checks: itself, or one for each element.
     A key figure set to show one figure keeps its first."""
     made = [{**widget, **element} for element in widget["content"]["elements"]] if widget["type"] == "combined" else [widget]
+    planned = (widget.get("plan") or {}).get("elements") or []
+    if widget["type"] == "combined" and any(element.get("indicator") for element in planned):
+        # The widget mixes indicators, so a figure labelled with its economy alone also says what it is a figure of.
+        for at, (part, element) in enumerate(zip(made, planned)):
+            name = short(element.get("indicator") or widget["plan"]["indicator"])
+            if part["type"] == "kpi":
+                made[at] = {**part, "content": part["content"] | {"items": [
+                    item if item["label"].startswith(name) else {**item, "label": f"{name}, {item['label']}"} for item in part["content"]["items"]]}}
     return [{**part, "content": part["content"] | {"items": part["content"]["items"][:1]}}
             if part["content"].get("figures") == "one" else part for part in made]

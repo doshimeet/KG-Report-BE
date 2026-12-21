@@ -11,7 +11,7 @@ from azure.servicebus import ServiceBusClient
 from azure.servicebus.exceptions import ServiceBusError
 from sqlalchemy import select, update
 
-from app import assist, db, export, generate, model, plan, queue, suggest, usage, versions
+from app import assist, db, export, generate, model, plan, queue, steps, suggest, usage, versions
 from app.errors import Failure
 from app.settings import settings
 
@@ -22,7 +22,9 @@ SWEEP_EVERY = 15
 
 
 def run_plan(session, report: db.Report, job: db.Job) -> None:
-    plan.apply(report)
+    with steps.step("plan") as step:
+        plan.apply(report)
+        step["count"] = sum(len(page.widgets) for page in report.pages)
     job.done = job.total
     # A report with nothing to fill in is a draft at once. Its author adds the widgets.
     db.touch(session, report, status="outline" if any(page.widgets for page in report.pages) else "draft")
@@ -33,6 +35,13 @@ def run_plan(session, report: db.Report, job: db.Job) -> None:
 JOBS = {"plan": (run_plan, None, None), "generate": (generate.apply, "draft", "generation_complete"),
         "assist": (assist.apply, "draft", None), "suggest": (suggest.apply, None, None),
         "export": (export.apply, None, None)}
+
+
+def keep_steps(job_id: str, rows: list[dict]) -> None:
+    """Stores the steps of a job in a transaction of their own, so that they show while the job still works."""
+    with db.open_session() as session:
+        session.execute(update(db.Job).where(db.Job.id == job_id).values(step_rows=rows))
+        session.commit()
 
 
 def run(job_id: str) -> None:
@@ -50,7 +59,8 @@ def run(job_id: str) -> None:
         model.stopped = usage.stopped(session)
         model.used.clear()
         try:
-            work(session, report, job)
+            with steps.watch(lambda rows: keep_steps(job_id, rows)):
+                work(session, report, job)
             if session.scalar(select(db.Job.status).where(db.Job.id == job.id)) == "cancelled":
                 # The author stopped it. The cancel call already put the report back.
                 model.stopped = False

@@ -4,7 +4,7 @@ import logging
 
 from sqlalchemy import select
 
-from app import db, sources, verifier, writer
+from app import db, model, periods, sources, steps, verifier, writer
 from app.builders import BUILDERS, CHART_NAMES, source_line
 from app.errors import Failure
 
@@ -26,8 +26,18 @@ def styled(content: dict, element: dict) -> dict:
     return content | {"chart_type": style, "description": content["description"].replace("Line chart", CHART_NAMES[style], 1)}
 
 
-def content_of(widget: db.Widget, indicator: dict, made: list[dict], intake: dict, instruction: str | None) -> dict:
-    """What a widget shows, from the claims of its indicator. A combined widget gets one content for each element."""
+def key(indicator: dict) -> tuple:
+    return indicator.get("source", "data360"), indicator["database"], indicator["id"]
+
+
+def own_indicators(widget: db.Widget) -> list[dict]:
+    """The indicators a widget shows beside its first one: those its elements name themselves."""
+    return [element["indicator"] for element in widget.plan.get("elements") or [] if element.get("indicator")]
+
+
+def content_of(widget: db.Widget, indicator: dict, made: list[dict], others: dict, intake: dict, instruction: str | None) -> dict:
+    """What a widget shows, from the claims of its indicator. A combined widget gets one content for each element, from
+    the claims of the indicator the element names, when it names one. others holds those, by indicator."""
     elements = widget.plan.get("elements") or [{"type": widget.type}]
     if widget.type != "combined":
         return styled(BUILDERS[widget.type](indicator, made), elements[0])
@@ -38,25 +48,29 @@ def content_of(widget: db.Widget, indicator: dict, made: list[dict], intake: dic
         # What the author chose in an element stays when the widget is built again: a picture, a style, a number of figures.
         old = (before[position]["content"] if position < len(before) else None) or {}
         side = {"beside": True} if element.get("beside") else {}
+        about, rows = others[key(element["indicator"])] if element.get("indicator") else (indicator, made)
         if adding and old:
             content = old
         elif element["type"] == "image":
             content = old or {"image_id": None, "alt": "", "fit": "contain"}
         elif element["type"] == "narrative":
-            content = writer.write(made, intake, instruction)
+            content = writer.write(rows, intake, instruction)
         else:
             chosen = {key: old[key] for key in ("chart_type", "figures") if key in old}
-            content = styled(BUILDERS[element["type"]](indicator, made), {"figures": "all"} | element | chosen)
+            content = styled(BUILDERS[element["type"]](about, rows), {"figures": "all"} | element | chosen)
         parts.append({"type": element["type"], "content": content, **side})
     return {"elements": parts}
 
 
-def insight_of(widget: db.Widget, made: list[dict], intake: dict, instruction: str | None) -> dict | None:
+def insight_of(widget: db.Widget, made: list[dict], others: dict, intake: dict, instruction: str | None) -> dict | None:
     """What stands out. A combined widget with a text of its own needs none, and any other takes that of its first element."""
     if widget.type != "combined":
         return writer.insight(widget.type, made, intake, instruction)
-    types = [element["type"] for element in widget.plan["elements"]]
-    return None if "narrative" in types else writer.insight(next(type for type in types if type != "image"), made, intake, instruction)
+    elements = widget.plan["elements"]
+    if any(element["type"] == "narrative" for element in elements):
+        return None
+    first = next(element for element in elements if element["type"] != "image")
+    return writer.insight(first["type"], others[key(first["indicator"])][1] if first.get("indicator") else made, intake, instruction)
 
 
 def apply(session, report: db.Report, job: db.Job) -> None:
@@ -75,6 +89,24 @@ def apply(session, report: db.Report, job: db.Job) -> None:
     # A row the report already holds as a claim is not stored a second time.
     known = {claim.data["fingerprint"]: claim.data
              for claim in session.scalars(select(db.Claim).where(db.Claim.report_id == report.id))}
+    fetched_already = {}
+
+    def fetch(target: dict, chosen: dict) -> tuple[dict, list[dict]]:
+        """The indicator and its claims, for the economies and years of the target. Each is fetched once in a job."""
+        period = target["period"]
+        at = (key(chosen), tuple(target["economies"]), *periods.ends(period))
+        if at not in fetched_already:
+            source = sources.of(chosen)
+            indicator = source.indicator(chosen["database"], chosen["id"])
+            # Only a request in months hands them on, so a source that knows only years still works.
+            asked = {"months": periods.months(period)} if periods.months(period) else {}
+            fetched = source.claims(indicator, target["economies"], period["from"], period["to"], **asked)
+            new = [claim for claim in fetched if claim["fingerprint"] not in known]
+            session.add_all(db.Claim(id=claim["id"], report_id=report.id, data=claim) for claim in new)
+            known.update((claim["fingerprint"], claim) for claim in new)
+            fetched_already[at] = indicator, [known[claim["fingerprint"]] for claim in fetched]
+        return fetched_already[at]
+
     groups = {}
     for widget in waiting:
         if widget.type in FROM_ROWS and widget.plan:
@@ -86,24 +118,26 @@ def apply(session, report: db.Report, job: db.Job) -> None:
             return
         target = widgets[0].plan
         try:
-            source = sources.of(target["indicator"])
-            indicator = source.indicator(target["indicator"]["database"], target["indicator"]["id"])
-            fetched = source.claims(indicator, target["economies"], target["period"]["from"], target["period"]["to"])
+            indicator, made = fetch(target, target["indicator"])
         except Failure as error:
             log.warning("job %s: %s", job.id, error.message)
             for widget in widgets:
                 fail(widget, job, error.message, error.code not in FINAL)
         else:
-            new = [claim for claim in fetched if claim["fingerprint"] not in known]
-            session.add_all(db.Claim(id=claim["id"], report_id=report.id, data=claim) for claim in new)
-            known.update((claim["fingerprint"], claim) for claim in new)
-            made = [known[claim["fingerprint"]] for claim in fetched]
             for widget in widgets:
+                try:
+                    others = {key(own): fetch(target, own) for own in own_indicators(widget)}
+                except Failure as error:
+                    log.warning("job %s: %s", job.id, error.message)
+                    fail(widget, job, error.message, error.code not in FINAL)
+                    continue
                 adding = widget.type == "combined" and any(part.get("content") is None for part in (widget.content or {}).get("elements", []))
-                widget.content = content_of(widget, indicator, made, report.intake, job.instruction)
-                widget.source_line = source_line(made)
-                if not adding:
-                    widget.insight = insight_of(widget, made, report.intake, job.instruction)
+                shown = [*made, *(claim for _, rows in others.values() for claim in rows)]
+                with steps.step("build", subject=widget.title, by=writes(), count=len(shown)):
+                    widget.content = content_of(widget, indicator, made, others, report.intake, job.instruction)
+                    widget.source_line = source_line(shown)
+                    if not adding:
+                        widget.insight = insight_of(widget, made, others, report.intake, job.instruction)
                 filled(widget, job)
         job.done += len(widgets)
         job.updated_at = db.now()
@@ -120,7 +154,8 @@ def apply(session, report: db.Report, job: db.Job) -> None:
             job.done += 1
             continue
         if made:
-            widget.content = writer.write(made, report.intake, job.instruction)
+            with steps.step("write", subject=widget.title, by=writes(), count=len(made)):
+                widget.content = writer.write(made, report.intake, job.instruction)
             widget.source_line = source_line(made)
             filled(widget, job)
         else:
@@ -129,7 +164,14 @@ def apply(session, report: db.Report, job: db.Job) -> None:
         job.updated_at = db.now()
         db.touch(session, report)
         session.commit()
-    verifier.run(report)
+    with steps.step("check") as step:
+        verifier.run(report)
+        step["count"] = (report.verified or {}).get("n")
+
+
+def writes() -> str:
+    """Who writes the words of a widget now: the AI model, or the templates."""
+    return "model" if model.on() else "rules"
 
 
 def filled(widget: db.Widget, job: db.Job) -> None:

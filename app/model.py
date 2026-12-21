@@ -6,6 +6,7 @@ import json
 import logging
 import time
 import urllib.request
+from contextvars import ContextVar
 
 from app.errors import Failure
 from app.settings import settings
@@ -15,6 +16,8 @@ log = logging.getLogger(__name__)
 PATIENCE = 120
 # One entry for each call since the list was last emptied: what the ledger needs to know.
 used = []
+# A list of its own for the calls of one request to the API, which must not mix with those of another (usage.charged).
+apart: ContextVar[list | None] = ContextVar("apart", default=None)
 # Set by the worker for the length of one job while the switch that stops AI work is on.
 stopped = False
 
@@ -24,8 +27,9 @@ def on() -> bool:
     return bool(settings.model_url) and not stopped
 
 
-def ask(system: str, user: str) -> dict:
-    """The model's reply to one request, which must be a JSON object."""
+def ask(system: str, user: str, patience: float = PATIENCE) -> dict:
+    """The model's reply to one request, which must be a JSON object. patience is the seconds to wait for it."""
+    calls = used if apart.get() is None else apart.get()
     body = {"model": settings.model_name, "temperature": 0, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     # A name of our own: some services (behind Cloudflare, like Groq) refuse the default "Python-urllib" with a 403.
@@ -37,15 +41,15 @@ def ask(system: str, user: str) -> dict:
                                      headers)
     started = time.monotonic()
     try:
-        with urllib.request.urlopen(request, timeout=PATIENCE) as reply:
+        with urllib.request.urlopen(request, timeout=patience) as reply:
             answer = json.load(reply)
         # Written down before the answer is read, because an answer that cannot be used was paid for too.
         tokens = answer.get("usage") or {}
         written = tokens.get("completion_tokens", 0)
-        used.append({"model": settings.model_name, "tokens_in": tokens.get("total_tokens", written) - written,
+        calls.append({"model": settings.model_name, "tokens_in": tokens.get("total_tokens", written) - written,
                      "tokens_out": written, "seconds": round(time.monotonic() - started, 1)})
-        log.info("model %s answered in %.1f s: %d tokens in, %d out", settings.model_name, used[-1]["seconds"],
-                 used[-1]["tokens_in"], written)
+        log.info("model %s answered in %.1f s: %d tokens in, %d out", settings.model_name, calls[-1]["seconds"],
+                 calls[-1]["tokens_in"], written)
         said = json.loads(answer["choices"][0]["message"]["content"])
         if not isinstance(said, dict):
             raise ValueError("the reply is not an object")

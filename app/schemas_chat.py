@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
-from app.schemas import Model, Timestamp
+from app.schemas import Model, Step, Timestamp
 
 
 class DocumentOut(Model):
@@ -58,6 +58,8 @@ class ChatPage(Model):
 class NewChat(Model):
     report_id: str | None = None
     document_id: str | None = None
+    # Starts the chat with the request of the report and what was made from it.
+    introduce: bool = False
 
 
 class ChatEdit(Model):
@@ -92,6 +94,13 @@ class MessageOut(Model):
     widgets: list[dict] = []
     # Which reports each widget went to: {widget id: [{report_id, widget_id}]}.
     added: dict = {}
+    # What was done for the reply, step by step: the calls to Data360 among them.
+    steps: list[Step] = []
+    # Changes of the report the author can apply: {action, widget_id, element, title, value}, or, for what the report
+    # covers, {action: request, period, economies}. Nothing changes until the front end applies one.
+    changes: list[dict] = []
+    # Messages ready to send, such as an answer to which widget is meant.
+    suggestions: list[str] = []
     error: dict | None = None
 
 

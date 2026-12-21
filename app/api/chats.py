@@ -32,7 +32,8 @@ def out(row: db.Message) -> dict:
     return {"id": row.id, "role": row.role, "at": row.at, "text": row.text, "status": row.status, "agent": body.get("agent"),
             "model": body.get("model"), "quotes": body.get("quotes") or [], "question": body.get("question"),
             "request": body.get("request"), "widgets": body.get("widgets") or [], "added": body.get("added") or {},
-            "error": body.get("error")}
+            "error": body.get("error"), "steps": body.get("steps") or [], "changes": body.get("changes") or [],
+            "suggestions": body.get("suggestions") or []}
 
 
 @router.get("/chats")
@@ -48,14 +49,20 @@ def list_chats(user: Caller, session: db.Db, archived: bool = False, cursor: str
 
 @router.post("/chats", status_code=201)
 def create_chat(body: NewChat, user: Caller, session: db.Db) -> ChatOut:
-    """A new chat. It has no title until the first message, which gives it one."""
-    if body.report_id:
-        own_report(session, user, body.report_id)
+    """A new chat. It has no title until the first message, which gives it one.
+
+    introduce: true starts it with the request of its report and what was made from it, ready for changes."""
+    report = own_report(session, user, body.report_id) if body.report_id else None
     if body.document_id:
         own_document(session, user, body.document_id)
     now = db.now()
     row = db.Chat(id=db.new_id("cht"), owner_id=user.id, title="", archived=False, report_id=body.report_id,
                   document_id=body.document_id, created_at=now, updated_at=now)
+    if report and body.introduce:
+        # What the newest job of the report did, to show how it was made.
+        job = session.scalars(select(db.Job).where(db.Job.report_id == report.id, db.Job.kind == "generate")
+                              .order_by(db.Job.created_at.desc()).limit(1)).first()
+        chat.introduce(row, report, job.steps if job else [])
     session.add(row)
     session.commit()
     return row
@@ -138,14 +145,19 @@ def event(name: str, data) -> str:
 
 
 def stream(chat_id: str, message_id: str):
-    """The events of one reply: tokens, then the question, the quotes and the widgets, then the whole message."""
+    """The events of one reply: the steps while it is made, then tokens, then the question, the quotes and the widgets, then the whole message."""
     opened = spoke = time.monotonic()
+    told = []
     while time.monotonic() - opened < LONGEST:
         with db.open_session() as session:
             message = session.get(db.Message, message_id)
             status, shown = message.status, out(message) if message.status != "streaming" else None
+            doing = (message.body or {}).get("steps") or []
         if status != "streaming":
             break
+        if doing != told:
+            yield event("steps", doing)
+            told, spoke = doing, time.monotonic()
         if time.monotonic() - spoke >= QUIET:
             yield ": waiting\n\n"
             spoke = time.monotonic()
@@ -170,7 +182,7 @@ def stream(chat_id: str, message_id: str):
 
 @router.get("/chats/{id}/messages/{message_id}/events", response_class=StreamingResponse)
 def reply_events(id: str, message_id: str, user: Caller, session: db.Db):
-    """The reply as server-sent events: token, question, quotes, widgets, done (the whole message) or error."""
+    """The reply as server-sent events: steps (all so far, each time one starts or ends), token, question, quotes, widgets, done (the whole message) or error."""
     own_message(session, user, id, message_id)
     return StreamingResponse(stream(id, message_id), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

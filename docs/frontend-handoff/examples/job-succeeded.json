@@ -32,6 +32,9 @@
     }
   ],
   "error": null,
+  "steps": [
+    {"id": 1, "kind": "check", "status": "done", "at": "2026-11-19T14:03:40Z", "tool": null, "subject": null, "by": null, "source": null, "count": 12, "ms": 3}
+  ],
   "created_at": "2026-11-19T14:03:02Z",
   "updated_at": "2026-11-19T14:03:40Z"
 }

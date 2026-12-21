@@ -42,6 +42,7 @@ def tour(call, wait_job) -> None:
     call("GET", base + "/coverage", params={"economies": "KEN,UGA"})
 
     # The request, and the data
+    call("POST", "/requests/correct", json={"texts": {"request": "Compair inflation in Kenya and Uganda", "audience": "Policy peers"}})
     call("POST", "/requests/parse", json={"messages": [{"role": "user", "text": "Compare inflation in Kenya and Uganda"}]})
     call("POST", "/requests/parse", json={"messages": [{"role": "user", "text": "Compare inflation in Kenya and Uganda"},
                                                       {"role": "user", "text": "2015 to 2020"}]})
@@ -63,6 +64,8 @@ def tour(call, wait_job) -> None:
     created = json_of(call("POST", "/reports", json=REPORT))
     rid = created["id"]
     call("GET", "/reports")
+    call("PATCH", f"/reports/{rid}", json={"title": "Inflation in Kenya"})
+    created = json_of(call("GET", f"/reports/{rid}"))
     call("PATCH", f"/reports/{rid}/request", json={"tone": "Neutral", "row_version": created["row_version"]})
     wait_job(json_of(call("POST", f"/reports/{rid}/plan"))["job_id"])
     outline = json_of(call("GET", f"/reports/{rid}"))

@@ -69,6 +69,8 @@ class DataQuery(Model):
 
 class DataPoint(Model):
     year: int
+    # The period as the source has it: 2023, 2023-Q4 or 2023-12.
+    period: str
     value: float
     claim_id: str
 
