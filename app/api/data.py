@@ -88,6 +88,6 @@ def data_query_route(body: DataQuery, user: Caller) -> DataReply:
     A request with no values at all is answered with 200 and series: [].
     """
     try:
-        return data_query.query(user.id, body.model_dump(by_alias=True) )
+        return data_query.query(user.id, body.model_dump(by_alias=True))
     except Failure as error:
         raise unavailable(error)

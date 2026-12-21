@@ -105,9 +105,9 @@ def by_rules(text: str, report) -> dict | None:
             return {"changes": [{"action": "rename", "widget_id": found[0]["id"], "title": found[0]["title"], "value": value[:200]}]}
         if value and found:
             return one_of(found, "Which widget should be renamed?", lambda one: f"Rename “{one['title']}” to {value}")
-    style = re.search(rf"\b(?:to|into|as|a|an)\s+(?:an?\s+)?(?:\w+\s+)?{CHART}\b(?:\s*(?:charts?|graphs?|plots?))?|\b{CHART}\s+(?:charts?|graphs?)\s*[.!]?$", lowered)
+    style = re.search(rf"\b(?:to|into|as|a|an)\s+(?:an?\s+)?(?:\w+\s+)?{CHART}\b(?:\s*(?:charts?|graphs?|plots?))?|\b{CHART}\s+(?:charts?|graphs?)\s*[.!]?$|\b(?:charts?|graphs?)\s+{CHART}\s*[.!]?$", lowered)
     if changing and style and not adding and widgets:
-        wanted = CHARTS[style[1] or style[2]]
+        wanted = CHARTS[style[1] or style[2] or style[3]]
         found = target(text[:style.start()], [one for one in widgets if charts_of(one)])
         several = re.search(r"\b(all|every|each)\b", lowered)
         if not found:
