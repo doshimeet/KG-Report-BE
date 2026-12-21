@@ -146,6 +146,7 @@ def answers(monkeypatch):
                 raise reply
             return reply
         monkeypatch.setattr(settings, "model_url", "http://model.test/v1")
+        monkeypatch.setattr(settings, "model_is_private", True)
         monkeypatch.setattr(model, "ask", ask)
     give.asked = []
     return give

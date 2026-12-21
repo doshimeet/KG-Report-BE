@@ -196,3 +196,16 @@ def test_numbers_of_a_reply_are_checked_against_their_claims(client, a_chat):
 
     found = [mark for widget in reply["widgets"] for mark in marks(widget["content"])]
     assert found and all(found)
+
+
+def test_chat_widgets_include_api_widget_fields(client, a_chat):
+    send(client, a_chat["id"], INFLATION)
+    send(client, a_chat["id"], "2015 to 2020")
+    widgets = last(client, a_chat["id"])["widgets"]
+    assert len(widgets) == 3
+    for w in widgets:
+        assert w["state"] == "draft"
+        assert w["width"] in ("half", "full")
+        assert w["row_version"] == 1
+        assert isinstance(w["verified"], dict) and w["verified"]["m"] > 0
+        assert "source_line" in w and "failure" in w and "insight" in w

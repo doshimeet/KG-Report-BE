@@ -40,7 +40,7 @@ def cancel_job(id: str, user: Caller, session: db.Db) -> Job:
     report = job.report
     if job.kind == "export":
         session.get(db.Export, job.export_id).status = "failed"
-    elif job.kind in ("plan", "generate"):
+    elif job.kind in ("plan", "generate", "assist"):
         for page in report.pages:
             for widget in page.widgets:
                 if widget.state == "generating":
