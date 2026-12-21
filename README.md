@@ -108,7 +108,7 @@ The same tests on SQL Server, in a container: `docker compose --profile test run
 
 ## API reference
 
-- **Swagger UI:** `/api/v1/docs` on the API's port, for example http://localhost:8000/api/v1/docs. Every route has a summary, its error replies and, where possible, a real example.
+- **Swagger UI:** `/api/v1/docs` on the API's port, for example http://localhost:8000/api/v1/docs. Every route has a summary, its error replies and, where possible, a real example. It needs no token; set `API_DOCS=off` to stop serving it and `openapi.json` on an API that other people reach.
 - **Written out:** `docs/api/README.md` lists every route, and each group of routes has its own page in `docs/api/` with the parameters, request fields, answer fields and an example.
 - **Keeping it current:** `python -m scripts.make_docs` rewrites `docs/api/`. It needs the network and a working model setting, because it walks the API against live Data360. `tests/test_api_docs.py` fails while `docs/api/` is out of date.
 
