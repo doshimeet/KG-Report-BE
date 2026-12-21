@@ -10,7 +10,7 @@ from app import catalog, checks, db, files, model, queue, suggest, usage, versio
 from app.auth import Caller
 from app.errors import Problem, invalid
 from app.export_formats import CONTENT_TYPES
-from app.schemas import (CreateReport, ExportAccepted, ExportOut, ExportRequest, Intake, JobAccepted, OutlineEdit, PageOfWidgets, Report, ReportSummary,
+from app.schemas import (CreateReport, ExportAccepted, ExportOut, ExportRequest, Intake, JobAccepted, OutlineEdit, PageOfWidgets, Report, ReportSummary, ReportTitle,
                          Suggestion, Version)
 
 router = APIRouter()
@@ -42,7 +42,8 @@ def not_in_the_catalog(intake: Intake) -> list[dict]:
         if isinstance(choice, PageOfWidgets):
             errors += [{"field": f"intake.pages.{position}.widgets.{at}.indicator",
                         "message": "This indicator is not among those of the request."}
-                       for at, widget in enumerate(choice.widgets) if widget.indicator and widget.indicator not in intake.indicators]
+                       for at, widget in enumerate(choice.widgets)
+                       if any(one and one not in intake.indicators for one in (widget.indicator, *(element.indicator for element in widget.elements)))]
         elif choice.template not in templates:
             errors.append({"field": f"intake.pages.{position}.template", "message": "This page template does not exist."})
         elif choice.layout not in templates[choice.template].layouts:
@@ -115,6 +116,17 @@ def create_report(body: CreateReport, user: Caller, session: db.Db) -> Report:
 @router.get("/reports/{id}")
 def read_report(id: str, user: Caller, session: db.Db) -> Report:
     return own_report(session, user, id)
+
+
+@router.patch("/reports/{id}")
+def rename_report(id: str, body: ReportTitle, user: Caller, session: db.Db) -> Report:
+    """Gives the report another title. A finalised report keeps the one it was finalised with."""
+    report = own_report(session, user, id)
+    if report.status == "finalised":
+        raise Problem(409, "wrong-state", "The report cannot be renamed now", "The report is finalised.")
+    report.title, report.updated_at = body.title, db.now()
+    session.commit()
+    return report
 
 
 @router.delete("/reports/{id}", status_code=204)

@@ -138,7 +138,7 @@ def answers(monkeypatch):
     def give(*replies):
         waiting = list(replies)
 
-        def ask(system, user):
+        def ask(system, user, patience=None):
             give.asked.append(user)
             model.used.append({"model": "writer-test", "tokens_in": 400, "tokens_out": 100, "seconds": 0.5})
             reply = waiting.pop(0)

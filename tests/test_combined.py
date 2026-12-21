@@ -213,3 +213,49 @@ def test_elements_side_by_side_share_a_row_in_every_format(client, built, run_jo
         assert reply.status_code == 200, (format, reply.text[:300])
         files[format] = reply.content
     assert b'<div class="row"><div><svg' in files["html"]
+
+
+INCOME = {"source": "data360", "database": "WB_WDI", "id": "WB_WDI_NY_GDP_PCAP_KD"}
+PEOPLE = {"source": "data360", "database": "WB_WDI", "id": "WB_WDI_SP_POP_TOTL"}
+
+
+@pytest.fixture
+def mixed(client, intake_request, run_jobs):
+    """One widget with two indicators: a chart of the first, and a figure, a table and a text of the second."""
+    intake_request["intake"]["indicators"] = [INCOME, PEOPLE]
+    return guided(client, intake_request, run_jobs, [{"layout": "one-column", "widgets": [
+        {"indicator": INCOME, "elements": [{"type": "chart", "chart_type": "line", "indicator": INCOME}, {"type": "kpi", "figures": "one", "indicator": PEOPLE},
+                                           {"type": "table", "indicator": PEOPLE}, {"type": "narrative", "indicator": PEOPLE}]}]}])
+
+
+def test_a_widget_mixes_indicators(mixed):
+    planned, filled = (report["pages"][0]["widgets"][0] for report in mixed)
+    # The indicator of the widget itself is not repeated on its elements.
+    assert [(element["indicator"] or {}).get("id") for element in planned["plan"]["elements"]] == [None] + [PEOPLE["id"]] * 3
+    assert "GDP per capita" in planned["title"] and "Population" in planned["title"]
+    chart, figure, table, text = (element["content"] for element in filled["content"]["elements"])
+    assert "GDP per capita" in chart["y"]["title"] and "Population" in table["columns"][2]["label"]
+    about = {id: claim for id, claim in mixed[1]["claims"].items()}
+    assert "Population" in about[figure["items"][0]["value"]["claim"]]["indicator"]
+    said = [piece["claim"] for block in text["blocks"] for piece in block["children"] if "claim" in piece]
+    assert said and all("Population" in about[id]["indicator"] for id in said)
+    assert filled["state"] == "draft" and filled["verified"]["n"] == filled["verified"]["m"] > 0
+
+
+def test_an_element_keeps_its_indicator_when_the_others_change(client, mixed, run_jobs):
+    widget = mixed[1]["pages"][0]["widgets"][0]
+    reply = client.put(f"/widgets/{widget['id']}/elements", json={"row_version": widget["row_version"], "elements": [
+        {"type": "table", "index": 2}, {"type": "chart", "chart_type": "line", "index": 0}, {"type": "map", "indicator": PEOPLE}]})
+    assert reply.status_code == 200, reply.json()
+    run_jobs()
+    saved = client.get(f"/widgets/{widget['id']}/draft").json()
+    assert [(element["indicator"] or {}).get("id") for element in saved["plan"]["elements"]] == [PEOPLE["id"], None, PEOPLE["id"]]
+    assert saved["content"]["elements"][2]["content"]["indicator"]["id"] == PEOPLE["id"]
+    alone = client.put(f"/widgets/{widget['id']}/elements", json={"row_version": saved["row_version"], "elements": [{"type": "table", "index": 0}]}).json()["widget"]
+    assert alone["type"] == "table" and alone["plan"]["indicator"]["id"] == PEOPLE["id"]
+
+
+def test_an_element_shows_only_an_indicator_of_the_request(client, intake_request):
+    intake_request["intake"]["indicators"] = [INCOME]
+    intake_request["intake"] |= {"pages": [{"layout": "one-column", "widgets": [{"elements": [{"type": "table", "indicator": PEOPLE}]}]}]}
+    assert client.post("/reports", json=intake_request).status_code == 422

@@ -148,6 +148,28 @@ Answer `200`:
 
 ---
 
+### `POST /requests/correct`
+
+**Has the AI model correct the spelling of what was typed into the text boxes of a request.**
+
+`available` is false when no model is set up, AI work is stopped, the allowance is used up or the model gave no answer.
+The texts then come back as they were sent, and the author goes on with them.
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `texts` | object of text | yes | The texts, each under a name of the caller's choice. At most 10, each of at most 2000 characters. |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `available` | true or false | yes | false when no AI model read the texts. |
+| `texts` | object of text | yes | The texts under the same names, corrected or as they were. |
+
+---
+
 ### `POST /requests/parse`
 
 **Turns the conversation so far into the fields of a request, or says what is still missing.**

@@ -3,7 +3,7 @@ import hashlib
 import json
 from decimal import ROUND_HALF_UP, Decimal
 
-from app import db
+from app import db, periods
 
 SOURCE = {"id": "data360", "name": "Data360, public MCP endpoint", "version": None}
 # The columns of a Data360 row that have a field of their own in a claim.
@@ -26,7 +26,7 @@ def from_row(row: dict, indicator: dict, link: str) -> dict:
         "indicator": {"id": indicator["idno"], "name": indicator["name"]},
         "database": {"id": indicator["database_id"], "name": indicator["database_name"]},
         "economy": {"code": row["REF_AREA"], "name": row["REF_AREA_NAME"]},
-        "period": row["TIME_PERIOD"],
+        "period": periods.clean(row["TIME_PERIOD"]),
         # A row split by sex, age and so on keeps those columns here, so two such rows never look the same.
         "disaggregations": {column: value for column, value in row.items() if column not in FIELDS},
         # source_row_id names the row by what it is about, and mcp_claim_id is the short hash Data360 gave the row.

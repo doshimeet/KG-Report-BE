@@ -52,6 +52,7 @@ The numbers behind every chart, and the reading of a request typed in words.
 | Route | What it does |
 |---|---|
 | [`POST /data/query`](data-and-requests.md#post-dataquery) | The values of one or more indicators for some economies and years |
+| [`POST /requests/correct`](data-and-requests.md#post-requestscorrect) | Has the AI model correct the spelling of what was typed into the text boxes of a request |
 | [`POST /requests/parse`](data-and-requests.md#post-requestsparse) | Turns the conversation so far into the fields of a request, or says what is still missing |
 
 ## [Lookups and indicators](lookups-and-indicators.md)
@@ -147,6 +148,7 @@ Create a report, its request and plan, generate it, finalise it.
 |---|---|
 | [`GET /reports`](reports.md#get-reports) | List Reports |
 | [`POST /reports`](reports.md#post-reports) | Create Report |
+| [`PATCH /reports/{id}`](reports.md#patch-reportsid) | Gives the report another title |
 | [`DELETE /reports/{id}`](reports.md#delete-reportsid) | Takes the report off the list |
 | [`GET /reports/{id}`](reports.md#get-reportsid) | Read Report |
 | [`POST /reports/{id}/finalise`](reports.md#post-reportsidfinalise) | Closes the report: a version that never changes, and no more edits |

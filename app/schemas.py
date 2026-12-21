@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints, field_validator, model_serializer, model_validator
 from pydantic_core import PydanticCustomError
 
 Timestamp = Annotated[datetime, PlainSerializer(lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"), return_type=str)]
@@ -78,6 +78,9 @@ class IndicatorRef(Model):
 class Period(Model):
     from_: int = Field(alias="from")
     to: int
+    # The first and the last month, when the request names months. Left out, whole years.
+    from_month: int | None = Field(None, ge=1, le=12)
+    to_month: int | None = Field(None, ge=1, le=12)
 
     @field_validator("to")
     @classmethod
@@ -85,6 +88,17 @@ class Period(Model):
         if "from_" in info.data and to < info.data["from_"]:
             raise PydanticCustomError("period_order", "The last year cannot be before the first year.")
         return to
+
+    @model_validator(mode="after")
+    def not_before_the_first_month(self):
+        if self.from_ == self.to and self.from_month and self.to_month and self.to_month < self.from_month:
+            raise PydanticCustomError("period_order", "The last month cannot be before the first month.")
+        return self
+
+    @model_serializer(mode="wrap")
+    def without_months(self, make):
+        # A period in years is written with its two years alone.
+        return {key: value for key, value in make(self).items() if value is not None or not key.endswith("_month")}
 
 
 class Element(Model):
@@ -94,6 +108,8 @@ class Element(Model):
     figures: Literal["one", "all"] | None = None
     # In the same row as the element before it, side by side. Left out, it starts a row of its own.
     beside: bool | None = None
+    # What this element shows, when it is not the indicator of the widget: a widget can mix indicators.
+    indicator: IndicatorRef | None = None
 
 
 # The most elements side by side in one row.
@@ -128,7 +144,7 @@ class WidgetLayout(Sent):
 
 
 class WidgetChoice(Model):
-    """A widget the author built in the guided form: its elements share one title, one indicator and one source."""
+    """A widget the author built in the guided form. Its elements share one title, and one indicator unless they name their own."""
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
     width: Literal["full", "half", "third"] = "half"
     elements: Elements
@@ -155,6 +171,8 @@ class IntakeBase(Model):
     request: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
     report_type: str
     persona: PersonaRef
+    # The role in the author's own words, when it is none of the personas.
+    role: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
     audience: str
     tone: str
     length: str
@@ -167,6 +185,10 @@ class IntakeBase(Model):
     external_publishing: bool = False
     # The pages picked in the guided form. null: the plan follows the report type.
     pages: list[PageChoice | PageOfWidgets] | None = Field(None, max_length=30)
+
+    @model_serializer(mode="wrap")
+    def without_role(self, make):
+        return {key: value for key, value in make(self).items() if key != "role" or value is not None}
 
     @field_validator("report_type")
     @classmethod
@@ -300,9 +322,13 @@ class WidgetPlan(Model):
     period: Period
 
 
+class PlannedElement(Element):
+    indicator: IndicatorPlan | None = None
+
+
 class BuiltPlan(WidgetPlan):
     """The plan of a widget the author built: what it shows, and its elements."""
-    elements: list[Element]
+    elements: list[PlannedElement]
 
 
 class Widget(Model):
@@ -708,6 +734,26 @@ class Suggestion(Model):
     reason: str
 
 
+class Step(Model):
+    """One thing the work did, listed as it happened."""
+    id: int
+    # source: a call to a data source. understand, plan, build, write and check: what is made of the answers.
+    kind: Literal["understand", "source", "plan", "build", "write", "check"]
+    status: Literal["running", "done", "failed"]
+    # The MCP tool of Data360 that was called.
+    tool: str | None = None
+    # What the step is about: an indicator, a search or the title of a widget.
+    subject: str | None = None
+    # Who wrote the words: the AI model, or the templates.
+    by: Literal["model", "rules"] | None = None
+    # live: answered now. kept: answered a moment ago. saved: from a reply saved earlier.
+    source: Literal["live", "kept", "saved"] | None = None
+    # Values, matches, widgets or figures, by the kind of the step.
+    count: int | None = None
+    at: Timestamp | str
+    ms: int | None = None
+
+
 class Job(Model):
     id: str
     kind: Literal["plan", "generate", "assist", "suggest", "export"]
@@ -718,6 +764,7 @@ class Job(Model):
     progress: Progress
     widgets: list[JobWidget] = []
     error: JobError | None = None
+    steps: list[Step] = []
     created_at: Timestamp
     updated_at: Timestamp
 
@@ -736,6 +783,21 @@ class ParseContext(Model):
 class ParseRequest(Model):
     messages: list[ChatLine] = Field(min_length=1, max_length=50)
     context: ParseContext | None = None
+
+
+class ReportTitle(Model):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class CorrectRequest(Model):
+    """Texts the author typed, each under a name of the caller's choice."""
+    texts: dict[Annotated[str, StringConstraints(max_length=40)], Annotated[str, StringConstraints(max_length=2000)]] = Field(min_length=1, max_length=10)
+
+
+class CorrectReply(Model):
+    # False when no AI model read the texts. They then come back unchanged.
+    available: bool
+    texts: dict[str, str]
 
 
 class ParseEconomy(Model):
@@ -785,6 +847,7 @@ class IntakePatch(Model):
     request: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] | None = None
     report_type: str | None = None
     persona: PersonaRef | None = None
+    role: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] | None = None
     audience: str | None = None
     tone: str | None = None
     length: str | None = None

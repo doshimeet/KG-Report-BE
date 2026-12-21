@@ -306,9 +306,15 @@ class Job(Base):
     instruction: Mapped[str | None] = mapped_column(String(1000))
     # Set when the job makes a file.
     export_id: Mapped[str | None] = mapped_column(String(40))
+    # What the job did, step by step (app/steps.py). None for a job made before steps were kept.
+    step_rows: Mapped[list | None] = mapped_column(JSON)
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     report: Mapped[Report] = relationship()
+
+    @property
+    def steps(self):
+        return self.step_rows or []
 
     @property
     def progress(self):

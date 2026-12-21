@@ -1,7 +1,7 @@
 """The data endpoints: what Data360 holds about an indicator, how far its values reach, and the values themselves."""
 from fastapi import APIRouter
 
-from app import catalog, data360, data_query
+from app import catalog, data360, data_query, periods
 from app.auth import Caller
 from app.errors import Failure, Problem
 from app.schemas_data import (CoverageReply, DataQuery, DataReply, Dimension, IndicatorDetail, PageTemplate, SourceChip)
@@ -67,7 +67,7 @@ def indicator_coverage(database_id: str, indicator_id: str, economies: str, user
     try:
         about = data360.metadata(database_id, indicator_id)["indicator_metadata"]
         spans = about.get("time_periods") or []
-        first, last = int(min(span["start"] for span in spans)), int(max(span["end"] for span in spans))
+        first, last = min(periods.year(span["start"]) for span in spans), max(periods.year(span["end"]) for span in spans)
         rows = data360.rows(database_id, indicator_id, codes, first, last)
     except Failure as error:
         if error.code == "no-data":
@@ -77,7 +77,7 @@ def indicator_coverage(database_id: str, indicator_id: str, economies: str, user
         raise Problem(503, "source-unavailable", "The data source gave no answer", "Data360 gave no years for this indicator.")
     seen: dict[str, list[int]] = {}
     for row in rows:
-        seen.setdefault(row["REF_AREA"], []).append(int(row["TIME_PERIOD"]))
+        seen.setdefault(row["REF_AREA"], []).append(periods.year(row["TIME_PERIOD"]))
     return {"coverage": [{"economy": code, "from": min(seen[code]), "to": max(seen[code])} for code in codes if code in seen]}
 
 
@@ -88,6 +88,6 @@ def data_query_route(body: DataQuery, user: Caller) -> DataReply:
     A request with no values at all is answered with 200 and series: [].
     """
     try:
-        return data_query.query(user.id, body.model_dump(by_alias=True) | {"period": {"from": body.period.from_, "to": body.period.to}})
+        return data_query.query(user.id, body.model_dump(by_alias=True) )
     except Failure as error:
         raise unavailable(error)

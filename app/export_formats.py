@@ -2,7 +2,7 @@
 import html
 from io import BytesIO
 
-from app import builders, catalog, db
+from app import builders, catalog, db, periods
 
 COVER = "#0067B1"
 CONTENT_TYPES = {"pdf": "application/pdf", "html": "text/html; charset=utf-8",
@@ -25,7 +25,7 @@ def on_show(page: dict) -> list[dict]:
 def facts(report: dict, version: db.Version) -> list[tuple[str, str]]:
     """The economies, the years, the version and the date, as the cover prints them."""
     intake = report["intake"]
-    return [("Economies", ", ".join(intake["economies"])), ("Period", f"{intake['period']['from']} to {intake['period']['to']}"),
+    return [("Economies", ", ".join(intake["economies"])), ("Period", " to ".join(periods.ends(intake["period"]))),
             ("Version", str(version.number)), ("Date", f"{version.created_at:%Y-%m-%d}")]
 
 

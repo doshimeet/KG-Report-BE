@@ -71,7 +71,6 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
-            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -86,7 +85,6 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
-            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -110,7 +108,7 @@
           },
           "elements": {
             "items": {
-              "$ref": "#/components/schemas/Element"
+              "$ref": "#/components/schemas/PlannedElement"
             },
             "title": "Elements",
             "type": "array"
@@ -590,6 +588,52 @@
         "title": "Coded",
         "type": "object"
       },
+      "CorrectReply": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "texts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Texts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "available",
+          "texts"
+        ],
+        "title": "CorrectReply",
+        "type": "object"
+      },
+      "CorrectRequest": {
+        "additionalProperties": false,
+        "description": "Texts the author typed, each under a name of the caller's choice.",
+        "properties": {
+          "texts": {
+            "additionalProperties": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "maxProperties": 10,
+            "minProperties": 1,
+            "propertyNames": {
+              "maxLength": 40
+            },
+            "title": "Texts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "texts"
+        ],
+        "title": "CorrectRequest",
+        "type": "object"
+      },
       "CoverageReply": {
         "additionalProperties": false,
         "properties": {
@@ -689,6 +733,11 @@
             "title": "Claim Id",
             "type": "string"
           },
+          "period": {
+            "description": "The period as the source has it: 2023, 2023-Q4 or 2023-12.",
+            "title": "Period",
+            "type": "string"
+          },
           "value": {
             "description": "The value as a number, multiplied by its unit multiplier.",
             "title": "Value",
@@ -702,6 +751,7 @@
         },
         "required": [
           "year",
+          "period",
           "value",
           "claim_id"
         ],
@@ -755,7 +805,7 @@
           },
           "period": {
             "$ref": "#/components/schemas/Period",
-            "description": "The first and the last year, both included."
+            "description": "The first and the last year, both included. from_month and to_month narrow it to months, for the indicators that have monthly values."
           }
         },
         "required": [
@@ -1208,6 +1258,17 @@
             "description": "one shows the first key figure, all one for each economy.",
             "title": "Figures"
           },
+          "indicator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndicatorRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What this element shows, when it is not the indicator of the widget. One of the request; a widget can mix several."
+          },
           "type": {
             "enum": [
               "kpi",
@@ -1286,6 +1347,16 @@
               }
             ],
             "title": "Index"
+          },
+          "indicator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndicatorRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "type": {
             "enum": [
@@ -2010,7 +2081,7 @@
           },
           "period": {
             "$ref": "#/components/schemas/Period",
-            "description": "The first and the last year of the report."
+            "description": "The first and the last year of the report, and its months when it names any."
           },
           "persona": {
             "$ref": "#/components/schemas/PersonaRef",
@@ -2027,6 +2098,19 @@
             "minLength": 1,
             "title": "Request",
             "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
           },
           "sources": {
             "default": [],
@@ -2128,6 +2212,19 @@
             "title": "Request",
             "type": "string"
           },
+          "role": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
           "sources": {
             "default": [],
             "items": {
@@ -2220,6 +2317,14 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "steps": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "title": "Steps",
+            "type": "array"
           },
           "updated_at": {
             "title": "Updated At",
@@ -2407,6 +2512,15 @@
             "title": "At",
             "type": "string"
           },
+          "changes": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
           "error": {
             "anyOf": [
               {
@@ -2495,6 +2609,22 @@
             "description": "streaming while the reply is made, then done, stopped or failed.",
             "title": "Status"
           },
+          "steps": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "suggestions": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -2573,6 +2703,11 @@
               }
             ],
             "title": "Document Id"
+          },
+          "introduce": {
+            "default": false,
+            "title": "Introduce",
+            "type": "boolean"
           },
           "report_id": {
             "anyOf": [
@@ -3295,9 +3430,35 @@
             "title": "From",
             "type": "integer"
           },
+          "from_month": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Month"
+          },
           "to": {
             "title": "To",
             "type": "integer"
+          },
+          "to_month": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Month"
           }
         },
         "required": [
@@ -3410,6 +3571,82 @@
           "id"
         ],
         "title": "Placed",
+        "type": "object"
+      },
+      "PlannedElement": {
+        "additionalProperties": false,
+        "properties": {
+          "beside": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beside"
+          },
+          "chart_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "line",
+                  "bar",
+                  "area",
+                  "pie",
+                  "scatter"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chart Type"
+          },
+          "figures": {
+            "anyOf": [
+              {
+                "enum": [
+                  "one",
+                  "all"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Figures"
+          },
+          "indicator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndicatorPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "enum": [
+              "kpi",
+              "narrative",
+              "chart",
+              "table",
+              "map",
+              "image"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "PlannedElement",
         "type": "object"
       },
       "Problem": {
@@ -3787,6 +4024,22 @@
         "title": "ReportSummary",
         "type": "object"
       },
+      "ReportTitle": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "ReportTitle",
+        "type": "object"
+      },
       "ReportType": {
         "additionalProperties": false,
         "description": "A kind of report and the pages a report of that kind starts with. A page with no widget starts empty.",
@@ -3956,6 +4209,19 @@
             ],
             "title": "Request"
           },
+          "role": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
           "row_version": {
             "anyOf": [
               {
@@ -4048,6 +4314,124 @@
           "tokens"
         ],
         "title": "Spent",
+        "type": "object"
+      },
+      "Step": {
+        "additionalProperties": false,
+        "description": "One thing the work did, listed as it happened.",
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "enum": [
+                  "model",
+                  "rules"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "understand",
+              "source",
+              "plan",
+              "build",
+              "write",
+              "check"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ms"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "live",
+                  "kept",
+                  "saved"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "at"
+        ],
+        "title": "Step",
         "type": "object"
       },
       "Suggestion": {
@@ -4618,7 +5002,7 @@
       },
       "WidgetChoice": {
         "additionalProperties": false,
-        "description": "A widget the author built in the guided form: its elements share one title, one indicator and one source.",
+        "description": "A widget the author built in the guided form. Its elements share one title, and one indicator unless they name their own.",
         "properties": {
           "elements": {
             "description": "The parts of the widget, top to bottom. One makes a plain widget of its type, several a combined one.",
@@ -4925,7 +5309,7 @@
     }
   },
   "info": {
-    "description": "The back end of Development DataWorkBench, the report builder. The browser only calls this API. The API calls Data360, the public data\nservice of the World Bank, and nothing else outside the organisation: what the author types, uploads or writes never leaves it.\n\n**Conventions**\n\n- Base path `/api/v1`. JSON, UTF-8, `snake_case` names, times in ISO 8601 UTC, IDs as opaque strings.\n- Numbers are numbers (`5.4`, not `\"5.4%\"`). The unit is a field of its own.\n- A write that changes a report or a widget carries the `row_version` it was based on. A stale one answers `409` with the\n  current version.\n- Slow work (plan, generate, assist, export) answers `202` with a `job_id`. Read `GET /jobs/{id}`, or stream\n  `GET /jobs/{id}/events`, until the status is `succeeded`, `failed` or `cancelled`.\n- Errors are problem details (`application/problem+json`): `type`, `title`, `status`, `code`, `detail` and a `correlation_id`\n  that finds the request in the logs. The front end maps `code` to its own text (`not_found`, `conflict`, `validation`,\n  `data_source_unavailable`, `kill_switch`, `rate_limited`, `unauthenticated`, `access`, ...). A `422` lists `errors`:\n  `[{field, message}]`.\n- Every number a widget shows names a **claim**: the Data360 row it came from. `GET /claims/{id}` is the evidence.\n\n**Where the numbers come from.** Every value is a row of Data360's `data360_get_data`. No AI model reads or writes a number.\nThe chat and the request parser are plain code that matches words against Data360's own lists.",
+    "description": "The back end of Development DataWorkBench, the report builder. The browser only calls this API. The API calls Data360, the public data\nservice of the World Bank, and the AI model service when one is set up (`MODEL_URL`). With none set up, what the author types is\nonly looked up in Data360. A file the author uploads never leaves the organisation.\n\n**Conventions**\n\n- Base path `/api/v1`. JSON, UTF-8, `snake_case` names, times in ISO 8601 UTC, IDs as opaque strings.\n- Numbers are numbers (`5.4`, not `\"5.4%\"`). The unit is a field of its own.\n- A write that changes a report or a widget carries the `row_version` it was based on. A stale one answers `409` with the\n  current version.\n- Slow work (plan, generate, assist, export) answers `202` with a `job_id`. Read `GET /jobs/{id}`, or stream\n  `GET /jobs/{id}/events`, until the status is `succeeded`, `failed` or `cancelled`.\n- Errors are problem details (`application/problem+json`): `type`, `title`, `status`, `code`, `detail` and a `correlation_id`\n  that finds the request in the logs. The front end maps `code` to its own text (`not_found`, `conflict`, `validation`,\n  `data_source_unavailable`, `kill_switch`, `rate_limited`, `unauthenticated`, `access`, ...). A `422` lists `errors`:\n  `[{field, message}]`.\n- Every number a widget shows names a **claim**: the Data360 row it came from. `GET /claims/{id}` is the evidence.\n\n**Where the numbers come from.** Every value is a row of Data360's `data360_get_data`. No AI model writes a number.\nThe chat and the request parser match words against Data360's own lists. When an AI model is set up, it reads the chat message\nfirst, corrects spelling (`POST /requests/correct`) and writes the words around the numbers.",
     "title": "Development DataWorkBench API",
     "version": "0.1.0"
   },
@@ -5126,7 +5510,7 @@
         ]
       },
       "post": {
-        "description": "A new chat. It has no title until the first message, which gives it one.",
+        "description": "A new chat. It has no title until the first message, which gives it one.\n\nintroduce: true starts it with the request of its report and what was made from it, ready for changes.",
         "operationId": "create_chat_api_v1_chats_post",
         "requestBody": {
           "content": {
@@ -5731,7 +6115,7 @@
     },
     "/api/v1/chats/{id}/messages/{message_id}/events": {
       "get": {
-        "description": "The reply as server-sent events: token, question, quotes, widgets, done (the whole message) or error.",
+        "description": "The reply as server-sent events: steps (all so far, each time one starts or ends), token, question, quotes, widgets, done (the whole message) or error.",
         "operationId": "reply_events_api_v1_chats__id__messages__message_id__events_get",
         "parameters": [
           {
@@ -5800,7 +6184,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "The reply as server-sent events: token, question, quotes, widgets, done (the whole message) or error",
+        "summary": "The reply as server-sent events: steps (all so far, each time one starts or ends), token, question, quotes, widgets, done (the whole message) or error",
         "tags": [
           "Chats"
         ]
@@ -9515,6 +9899,92 @@
         "tags": [
           "Reports"
         ]
+      },
+      "patch": {
+        "description": "Gives the report another title. A finalised report keeps the one it was finalised with.",
+        "operationId": "rename_report_api_v1_reports__id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportTitle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The ID names nothing, or it belongs to another author."
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The state does not allow it, or the row version is stale."
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid. `errors` names each field."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Data360 or the AI model gave no answer."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gives the report another title",
+        "tags": [
+          "Reports"
+        ]
       }
     },
     "/api/v1/reports/{id}/finalise": {
@@ -11678,6 +12148,63 @@
         "summary": "Adds widgets of a chat reply to a report (the Add to report button)",
         "tags": [
           "Chats"
+        ]
+      }
+    },
+    "/api/v1/requests/correct": {
+      "post": {
+        "description": "Has the AI model correct the spelling of what was typed into the text boxes of a request.\n\navailable is false when no model is set up, AI work is stopped, the allowance is used up or the model gave no answer.\nThe texts then come back as they were sent, and the author goes on with them.",
+        "operationId": "correct_texts_api_v1_requests_correct_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectReply"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The request is not valid. `errors` names each field."
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Data360 or the AI model gave no answer."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Has the AI model correct the spelling of what was typed into the text boxes of a request",
+        "tags": [
+          "Data and requests"
         ]
       }
     },

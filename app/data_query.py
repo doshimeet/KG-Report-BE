@@ -9,7 +9,7 @@ import time
 from datetime import datetime
 from decimal import Decimal
 
-from app import data360, db
+from app import data360, db, periods
 from app.errors import Failure
 
 log = logging.getLogger(__name__)
@@ -41,7 +41,8 @@ def fetch(owner: str, body: dict) -> tuple[list[dict], list[tuple[dict, list[dic
         reply = data360.metadata(one["database_id"], one["indicator_id"])
         about, stale = reply["indicator_metadata"], stale or bool(reply.get("stale"))
         try:
-            made = data360.claims(about, body["economies"], body["period"]["from"], body["period"]["to"], body.get("filters"))
+            made = data360.claims(about, body["economies"], body["period"]["from"], body["period"]["to"], body.get("filters"),
+                                  periods.months(body["period"]))
         except Failure as error:
             # No values is an answer, and not an error. Any other failure is.
             if error.code != "no-data":
@@ -75,10 +76,10 @@ def query(owner: str, body: dict) -> dict:
                 claims = claims[-1:]
             stored += claims
             retrieved += [claim["retrieved_at"] for claim in claims]
-            seen.setdefault(code, set()).update(int(claim["period"]) for claim in claims)
+            seen.setdefault(code, set()).update(periods.year(claim["period"]) for claim in claims)
             series.append({"indicator": {"database_id": meta["database_id"], "id": meta["idno"], "name": meta["name"]},
                            "economy": claims[0]["economy"], "unit": meta.get("measurement_unit"),
-                           "points": [{"year": int(claim["period"]), "value": number(claim), "claim_id": claim["id"]}
+                           "points": [{"year": periods.year(claim["period"]), "period": claim["period"], "value": number(claim), "claim_id": claim["id"]}
                                       for claim in claims]})
     coverage = [{"economy": code, "from": min(years), "to": max(years)} for code, years in seen.items()]
     # Only a yearly indicator can say which year is missing. A series that exists but has holes lists them.

@@ -218,6 +218,22 @@ Answer `201`:
 
 ---
 
+### `PATCH /reports/{id}`
+
+**Gives the report another title.**
+
+A finalised report keeps the one it was finalised with, and answers 409.
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `title` | text | yes | min length `1`; max length `200` |
+
+**Answer** `200` Successful Response: the report, as [`GET /reports/{id}`](#get-reportsid) gives it.
+
+---
+
 ### `DELETE /reports/{id}`
 
 **Takes the report off the list.**

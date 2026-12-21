@@ -3,7 +3,7 @@
 Which rules run, and how severe a finding of each is, is set in config/checks.json. The checks report. They block
 an export only when enforce is switched on there.
 """
-from app import builders, catalog, db, verifier
+from app import builders, catalog, db, periods, verifier
 
 
 def on_show(report: dict) -> list[dict]:
@@ -71,12 +71,17 @@ def no_missing_values(report, claims):
         if not asked or all(part["type"] != "table" for part in builders.parts(widget)):
             # One finding for each indicator, raised on its table, which lists every value.
             continue
-        for economy in asked["economies"]:
-            years = [str(year) for year in range(asked["period"]["from"], asked["period"]["to"] + 1)
-                     if (asked["indicator"]["id"], economy, str(year)) not in held]
-            if years:
-                yield {"widget_id": widget["id"],
-                       "message": f"{asked['indicator']['name']} has no value for {economy} in {', '.join(years)}."}
+        tables = [element.get("indicator") or asked["indicator"] for element in asked.get("elements") or [] if element["type"] == "table"]
+        for indicator in {one["id"]: one for one in tables or [asked["indicator"]]}.values():
+            for economy in asked["economies"]:
+                have = {period for id, code, period in held if (id, code) == (indicator["id"], economy)}
+                if any(periods.read(period)[0] != "year" for period in have):
+                    # Values by month or quarter: only whole years with none at all are named.
+                    have = {str(periods.year(period)) for period in have}
+                years = [str(year) for year in range(asked["period"]["from"], asked["period"]["to"] + 1) if str(year) not in have]
+                if years:
+                    yield {"widget_id": widget["id"],
+                           "message": f"{indicator['name']} has no value for {economy} in {', '.join(years)}."}
 
 
 def charts_labelled(report, claims):

@@ -8,7 +8,7 @@ import re
 from decimal import Decimal
 from itertools import groupby
 
-from app import claims, model, verifier
+from app import claims, model, periods, verifier
 from app.errors import Failure
 
 log = logging.getLogger(__name__)
@@ -56,6 +56,11 @@ def shape(series: list[dict]) -> tuple[str | None, dict | None, bool]:
     return None, None, False
 
 
+def unit_of(series: list[dict]) -> str:
+    """What the values of a series stand for: a year, a quarter or a month."""
+    return periods.read(series[0]["period"])[0] or "period"
+
+
 def paragraph(series: list[dict]) -> dict:
     """One paragraph on one indicator in one economy. series is ordered by period."""
     pieces = []
@@ -70,19 +75,20 @@ def paragraph(series: list[dict]) -> dict:
                 pieces.append({"text": part})
 
     first, last = series[0], series[-1]
-    add(f"{last['indicator']['name']} in {last['economy']['name']} was ", last, f" in {last['period']}")
+    add(f"{last['indicator']['name']} in {last['economy']['name']} was ", last, f" in {periods.spoken(last['period'])}")
     if len(series) > 1:
         change = Decimal(last["value"]) - Decimal(first["value"])
         add(", up from " if change > 0 else ", down from " if change < 0 else ", the same as ", first,
-            f" in {first['period']}")
+            f" in {periods.spoken(first['period'])}")
     kind, turn, steady = shape(series)
     if turn:
         verb, then = ("dipped to", "rose") if kind == "dip" else ("peaked at", "fell")
         after = len(series) - 1 - series.index(turn)
-        years = "the year after" if after == 1 else f"in each of the {WORDS[after - 2] if after <= 10 else after} years after"
-        add(f". It {verb} ", turn, f" in {turn['period']}" + (f" and {then} {years}" if steady else ""))
+        unit = unit_of(series)
+        years = f"the {unit} after" if after == 1 else f"in each of the {WORDS[after - 2] if after <= 10 else after} {unit}s after"
+        add(f". It {verb} ", turn, f" in {periods.spoken(turn['period'])}" + (f" and {then} {years}" if steady else ""))
     elif kind:
-        add(f". It {'rose' if kind == 'rise' else 'fell'} in every year of the period")
+        add(f". It {'rose' if kind == 'rise' else 'fell'} in every {unit_of(series)} of the period")
     add(".")
     return {"type": "paragraph", "children": pieces}
 
@@ -139,11 +145,12 @@ def by_model(task: str, made: list[dict], reader: dict | None = None, instructio
     if len(made) > MOST_FACTS:
         raise Failure("model-answer-refused", "There are too many facts for one request.")
     markers = {f"C{number}": claim for number, claim in enumerate(in_order(made), 1)}
-    lines = ["Facts:"] + [f"[{marker}] {claim['indicator']['name']}, {claim['economy']['name']}, {claim['period']}: "
+    lines = ["Facts:"] + [f"[{marker}] {claim['indicator']['name']}, {claim['economy']['name']}, {periods.spoken(claim['period'])}: "
                           f"{claims.display(claim['value'])}" for marker, claim in markers.items()]
     lines += ["", TASKS[task]]
     if reader:
-        lines.append(f"Audience: {reader['audience']}. Tone: {reader['tone']}.")
+        lines.append((f"The author writes as: {reader['role']}. " if reader.get("role") else "") +
+                     f"Audience: {reader['audience']}. Tone: {reader['tone']}.")
     if now:
         lines.append(f"The text now:\n{marked(now, markers)}")
     if instruction:
@@ -193,18 +200,18 @@ def insight(type: str, series: list[dict], reader: dict | None = None, instructi
     top, bottom = values.index(max(values)), values.index(min(values))
     if values.count(max(values)) > 1 or values.count(min(values)) > 1:
         top = bottom = None
-    first, last, change = series[0]["period"], series[-1]["period"], values[-1] - values[0]
+    first, last, change = periods.spoken(series[0]["period"]), periods.spoken(series[-1]["period"]), values[-1] - values[0]
     if type == "kpi":
         step = values[-1] - values[-2]
         said = (f"The highest value of the period, {first} to {last}." if top == len(values) - 1
                 else f"The lowest value of the period, {first} to {last}." if bottom == len(values) - 1
-                else f"{'Up' if step > 0 else 'Down' if step < 0 else 'Unchanged'} from {series[-2]['period']}.")
+                else f"{'Up' if step > 0 else 'Down' if step < 0 else 'Unchanged'} from {periods.spoken(series[-2]['period'])}.")
     elif type == "chart":
         said = trend(series).strip() or (f"{'Higher' if change > 0 else 'Lower'} in {last} than in {first}." if change
                                          else f"The same in {last} as in {first}.")
     elif top is not None:
-        said = (f"Values from {first} to {last}. The highest is in {series[top]['period']} "
-                f"and the lowest in {series[bottom]['period']}.")
+        said = (f"Values from {first} to {last}. The highest is in {periods.spoken(series[top]['period'])} "
+                f"and the lowest in {periods.spoken(series[bottom]['period'])}.")
     else:
         return None
     return {"children": [{"text": said}], "origin": "template"}
@@ -215,7 +222,7 @@ def trend(series: list[dict]) -> str:
     kind, turn, steady = shape(series)
     if turn:
         where, then = ("lowest", "rises") if kind == "dip" else ("highest", "falls")
-        return f" The value is {where} in {turn['period']}" + (f" and {then} in each later year." if steady else ".")
+        return f" The value is {where} in {periods.spoken(turn['period'])}" + (f" and {then} in each later {unit_of(series)}." if steady else ".")
     if kind:
-        return f" The value {'rises' if kind == 'rise' else 'falls'} in every year."
+        return f" The value {'rises' if kind == 'rise' else 'falls'} in every {unit_of(series)}."
     return ""

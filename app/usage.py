@@ -1,4 +1,5 @@
 """Cost control: the ledger of calls to the AI model, the cap for each person, and the switch that stops AI work."""
+from contextlib import contextmanager
 from datetime import datetime, time
 
 from sqlalchemy import func, select
@@ -41,6 +42,28 @@ def allow(session, user_id: str) -> None:
     if today(session, user_id)["tokens"] >= cap:
         raise Problem(429, "usage-cap-reached", "The allowance for the day is used up",
                       f"The allowance is {cap:,} tokens a day for each person. It starts again at midnight UTC.")
+
+
+def ready(session, user_id: str) -> bool:
+    """True when the model can be used for this person now. For work that goes on without it when it cannot."""
+    return model.on() and not stopped(session) and today(session, user_id)["tokens"] < catalog.LIMITS.tokens_per_person_per_day
+
+
+@contextmanager
+def charged(user_id: str, work: str, report_id: str | None = None):
+    """The calls to the model made outside a job, as in a chat reply. Each is written in the ledger under the name of the
+    work, and none mixes with the calls of another request that runs at the same time."""
+    calls: list[dict] = []
+    token = model.apart.set(calls)
+    try:
+        yield
+    finally:
+        model.apart.reset(token)
+        if calls:
+            with db.open_session() as session:
+                session.add_all(db.Usage(user_id=user_id, report_id=report_id or "", job_id=work, widget_id=None,
+                                         created_at=db.now(), **call) for call in calls)
+                session.commit()
 
 
 def record(session, job: db.Job) -> None:

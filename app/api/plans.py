@@ -1,11 +1,11 @@
 """The request: read what the author typed, edit the request of a report, and plan the pages."""
 from fastapi import APIRouter, Request
 
-from app import db, parse
+from app import correct, db, parse, usage
 from app.api.reports import not_in_the_catalog, own_report, start_job
 from app.auth import Caller
 from app.errors import Problem, invalid
-from app.schemas import Intake, JobAccepted, ParseReply, ParseRequest, Report, RequestEdit
+from app.schemas import CorrectRequest, CorrectReply, Intake, JobAccepted, ParseReply, ParseRequest, Report, RequestEdit
 
 router = APIRouter()
 
@@ -18,6 +18,21 @@ def parse_request(body: ParseRequest, user: Caller) -> ParseReply:
     and never guessed. The words are matched against Data360's own lists, and no AI model reads them.
     """
     return parse.parse([message.model_dump() for message in body.messages], body.context and body.context.model_dump(by_alias=True))
+
+
+@router.post("/requests/correct")
+def correct_texts(body: CorrectRequest, user: Caller, session: db.Db) -> CorrectReply:
+    """Has the AI model correct the spelling of what was typed into the text boxes of a request.
+
+    available is false when no model is set up, AI work is stopped, the allowance is used up or the model gave no answer.
+    The texts then come back as they were sent, and the author goes on with them.
+    """
+    texts = {key: text for key, text in body.texts.items() if text.strip()}
+    made = None
+    if texts and usage.ready(session, user.id):
+        with usage.charged(user.id, "correct"):
+            made = correct.correct(texts)
+    return {"available": made is not None, "texts": {**body.texts, **(made or {})}}
 
 
 @router.patch("/reports/{id}/request")
