@@ -26,8 +26,14 @@ logging.getLogger("azure").setLevel(logging.WARNING)
 log = logging.getLogger(__name__)
 calls = logging.getLogger("app.requests")
 
-app = FastAPI(title="Development DataWorkBench API", version="0.1.0", openapi_url=f"{API}/openapi.json", docs_url=f"{API}/docs",
-              redoc_url=None)
+
+
+def docs_urls(on: bool) -> dict:
+    """Where Swagger UI and openapi.json are served, or nowhere when API_DOCS=off (an API that other people reach)."""
+    return {"openapi_url": f"{API}/openapi.json", "docs_url": f"{API}/docs"} if on else {"openapi_url": None, "docs_url": None}
+
+
+app = FastAPI(title="Development DataWorkBench API", version="0.1.0", redoc_url=None, **docs_urls(settings.api_docs == "on"))
 def schema():
     if not app.openapi_schema:
         app.openapi_schema = openapi_docs.build(app)

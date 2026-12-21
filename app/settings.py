@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     model_key: str
     # The one setting that has a default: a laptop in dev mode needs none. AUTH_MODE=token needs one of at least 24 characters.
     api_token: str = ""
+    # on: Swagger UI and openapi.json are served at /api/v1/docs and /api/v1/openapi.json, without a token. off: they are not served.
+    api_docs: Literal["on", "off"] = "on"
 
 
 def load() -> Settings:
