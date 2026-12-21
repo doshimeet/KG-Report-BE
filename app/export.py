@@ -14,7 +14,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from app import catalog, db, files
+from app import builders, catalog, db, files
 
 # 0 leaves the text of the file readable, which the tests use: no compression and no font file.
 COMPRESS = 1
@@ -126,6 +126,18 @@ def note(text: str, styles: dict) -> Table:
         ("BOTTOMPADDING", (0, 0), (-1, -1), 2)]))
 
 
+def narrowed(flowable, wide: float):
+    """A chart or a picture made to fit a narrower place, with its shape kept. Words wrap by themselves."""
+    if isinstance(flowable, Drawing) and flowable.width > wide:
+        scale = wide / flowable.width
+        flowable.width, flowable.height = wide, flowable.height * scale
+        flowable.scale(scale, scale)
+    elif isinstance(flowable, Image) and flowable.drawWidth > wide:
+        scale = wide / flowable.drawWidth
+        flowable.drawWidth, flowable.drawHeight = wide, flowable.drawHeight * scale
+    return flowable
+
+
 def body(widget: dict, styles: dict) -> list:
     """What one widget puts on the page."""
     content, type = widget["content"], widget["type"]
@@ -208,12 +220,21 @@ def render(version: db.Version) -> bytes:
         if on_show:
             flow.append(Paragraph(escape(page["title"]), styles["page"]))
         for widget in on_show:
-            flow.append(Paragraph(escape(widget["title"]), styles["widget"]))
-            flow += body(widget, styles)
+            if title := builders.heading(widget):
+                flow.append(Paragraph(escape(title), styles["widget"]))
+            for row in builders.rows(widget):
+                if len(row) == 1:
+                    flow += body(row[0], styles)
+                    continue
+                # Elements side by side: one cell each, every one drawn to the width of its cell.
+                wide = WIDTH / len(row)
+                cells = [[narrowed(part_flow, wide - 4 * mm) for part_flow in body(part, styles)] for part in row]
+                flow.append(Table([cells], colWidths=[wide] * len(row), style=[("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                  ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 4 * mm)]))
             # The insight and the source line stay on one page.
             foot = [Spacer(1, 2 * mm), note(words(widget["insight"]["children"]), styles)] if widget["insight"] else []
-            if widget["source_line"]:
-                foot.append(Paragraph(escape(widget["source_line"]), styles["caption"]))
+            if line := builders.foot(widget):
+                foot.append(Paragraph(escape(line), styles["caption"]))
             flow += [KeepTogether(foot), Spacer(1, 4 * mm)]
     if count["n"] < count["m"]:
         flow.append(Paragraph("* A number with a star does not match its source. A number typed into the text by hand "

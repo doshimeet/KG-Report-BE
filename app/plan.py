@@ -12,6 +12,17 @@ def widget(type: str, title: str, width: str, target: dict | None) -> db.Widget:
     return row
 
 
+def built(elements: list[dict], title_: str | None, width: str, shown: dict | None, layout: dict | None = None) -> db.Widget:
+    """A widget the author built from elements. One element makes a plain widget of its type, several a combined one."""
+    type = elements[0]["type"] if len(elements) == 1 else "combined"
+    bare = type in ("narrative", "image")
+    # The plan keeps the elements, so the generate job knows what to make and in which style.
+    row = widget(type, title_ or ("Image" if type == "image" else title(type, shown)), width,
+                 None if bare else {**shown, "elements": elements})
+    row.layout = layout
+    return row
+
+
 def target(intake: dict, chosen: dict) -> dict:
     """What a data widget shows: one indicator of the request, for its economies and years."""
     name = sources.of(chosen).indicator(chosen["database"], chosen["id"])["name"]
@@ -21,7 +32,7 @@ def target(intake: dict, chosen: dict) -> dict:
 def title(type: str, shown: dict) -> str:
     short, first, last = shown["indicator"]["name"].split(" (")[0], shown["period"]["from"], shown["period"]["to"]
     return {"kpi": f"{short} in {last}", "narrative": f"{short} since {first}", "chart": f"{short}, {first} to {last}",
-            "table": f"{short} by year", "map": f"{short}, {last}"}[type]
+            "table": f"{short} by year", "map": f"{short}, {last}", "combined": f"{short}, {first} to {last}"}[type]
 
 
 def apply(report: db.Report) -> None:
@@ -62,7 +73,7 @@ LAYOUT_COLUMNS = {"one-column": 1, "two-columns": 2, "three-columns": 3}
 
 
 def from_templates(report: db.Report) -> None:
-    """The pages the author picked in the guided form, each with the widgets of its template.
+    """The pages the author picked in the guided form, each with the widgets of its template or the ones they built.
 
     Nothing is shown twice (owner request 2026-12-14): a data slot takes the next indicator of the request
     that no widget of its type shows yet, and a slot with none left is not made. A text is written from every
@@ -71,12 +82,31 @@ def from_templates(report: db.Report) -> None:
     """
     intake = report.intake
     templates = {template.id: template for template in catalog.PAGE_TEMPLATES}
-    if not intake["indicators"] and any(widget.type not in ("narrative", "image")
-                                        for choice in intake["pages"] for widget in templates[choice["template"]].widgets):
+    def needs_data(choice):
+        if "widgets" in choice:
+            return any(element["type"] != "image" for made in choice["widgets"] for element in made["elements"])
+        return any(planned.type not in ("narrative", "image") for planned in templates[choice["template"]].widgets)
+
+    if not intake["indicators"] and any(needs_data(choice) for choice in intake["pages"]):
         raise Failure("no-indicator", "The request names no indicator. Pick at least one.")
     shown = [target(intake, chosen) for chosen in intake["indicators"]]
-    pages, used, made = [], 0, set()
+    pages, used, made, turn = [], 0, set(), 0
     for choice in intake["pages"]:
+        if "widgets" in choice:
+            # Built by the author, so all of it is made, also what another widget shows already.
+            widgets = []
+            for position, wanted in enumerate(choice["widgets"]):
+                elements = [{key: value for key, value in element.items() if value is not None} for element in wanted["elements"]]
+                one = None
+                if any(element["type"] != "image" for element in elements):
+                    one = target(intake, wanted["indicator"]) if wanted["indicator"] else shown[turn % len(shown)]
+                    turn += 1
+                layout = wanted["layout"] and {key: value for key, value in wanted["layout"].items() if value is not None}
+                widgets.append(built(elements, wanted["title"], wanted["width"], one, layout))
+                widgets[-1].position = position
+            pages.append(db.Page(id=db.new_id("pg"), position=len(pages), title=choice["title"] or f"Page {len(pages) + 1}",
+                                 columns=LAYOUT_COLUMNS[choice["layout"]], widgets=widgets))
+            continue
         template = templates[choice["template"]]
         widgets = []
         for planned in template.widgets:

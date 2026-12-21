@@ -2,7 +2,7 @@
 import html
 from io import BytesIO
 
-from app import catalog, db
+from app import builders, catalog, db
 
 COVER = "#0067B1"
 CONTENT_TYPES = {"pdf": "application/pdf", "html": "text/html; charset=utf-8",
@@ -103,29 +103,38 @@ def render_html(version: db.Version) -> bytes:
             continue
         body.append(f'<section id="p{number}"><h2>{esc(page["title"])}</h2><div class="grid">')
         for widget in on_show(page):
-            body.append(f'<article class="{widget["width"]}"><h3>{esc(widget["title"])}</h3>')
-            content = widget["content"]
-            if widget["type"] == "narrative":
-                body += [f"<{'h4' if b['type'] == 'heading' else 'p'}>{esc(text_of(b['children']))}</"
-                         f"{'h4' if b['type'] == 'heading' else 'p'}>" for b in content["blocks"]]
-            elif widget["type"] == "kpi":
-                body += [f'<p class="big">{esc(shown(i["value"]))}</p><p class="cap">{esc(i["label"])}, {esc(i["unit"])}</p>'
-                         for i in content["items"]]
-            elif widget["type"] == "image":
-                data = image_bytes(content.get("image_id"))
-                if data:
-                    import base64
-                    body.append(f'<img alt="{esc(content.get("alt") or "")}" src="data:image/png;base64,{base64.b64encode(data).decode()}">')
-            else:
-                if widget["type"] == "chart":
-                    body.append(svg_chart(content))
-                head, rows = rows_of(widget)
-                body.append("<table><thead><tr>" + "".join(f"<th>{esc(h)}</th>" for h in head) + "</tr></thead><tbody>" +
-                            "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in row) + "</tr>" for row in rows) + "</tbody></table>")
+            body.append(f'<article class="{widget["width"]}">')
+            if title := builders.heading(widget):
+                body.append(f"<h3>{esc(title)}</h3>")
+            # Elements side by side share a row; each row runs across the widget.
+            for group in builders.rows(widget):
+                body.append('<div class="row">')
+                for part in group:
+                    body.append("<div>")
+                    content = part["content"]
+                    if part["type"] == "narrative":
+                        body += [f"<{'h4' if b['type'] == 'heading' else 'p'}>{esc(text_of(b['children']))}</"
+                                 f"{'h4' if b['type'] == 'heading' else 'p'}>" for b in content["blocks"]]
+                    elif part["type"] == "kpi":
+                        body += [f'<p class="big">{esc(shown(i["value"]))}</p><p class="cap">{esc(i["label"])}, {esc(i["unit"])}</p>'
+                                 for i in content["items"]]
+                    elif part["type"] == "image":
+                        data = image_bytes(content.get("image_id"))
+                        if data:
+                            import base64
+                            body.append(f'<img alt="{esc(content.get("alt") or "")}" src="data:image/png;base64,{base64.b64encode(data).decode()}">')
+                    else:
+                        if part["type"] == "chart":
+                            body.append(svg_chart(content))
+                        head, rows = rows_of(part)
+                        body.append("<table><thead><tr>" + "".join(f"<th>{esc(h)}</th>" for h in head) + "</tr></thead><tbody>" +
+                                    "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in row) + "</tr>" for row in rows) + "</tbody></table>")
+                    body.append("</div>")
+                body.append("</div>")
             if widget["insight"]:
                 body.append(f'<p class="insight">{esc(text_of(widget["insight"]["children"]))}</p>')
-            if widget["source_line"]:
-                body.append(f'<p class="cap">{esc(widget["source_line"])}</p>')
+            if line := builders.foot(widget):
+                body.append(f'<p class="cap">{esc(line)}</p>')
             body.append("</article>")
         body.append("</div></section>")
     style = (f"body{{font:15px/1.5 system-ui,sans-serif;color:{colors.text};margin:0;background:#fff}}"
@@ -134,6 +143,7 @@ def render_html(version: db.Version) -> bytes:
              "main,nav,.note{margin:0 8vw}.grid{display:flex;flex-wrap:wrap;gap:16px}article{border:1px solid "
              f"{colors.line};border-radius:6px;padding:12px 16px;flex:1 1 100%;box-sizing:border-box}}"
              "article.half{flex:1 1 calc(50% - 16px)}article.third{flex:1 1 calc(33% - 16px)}table{border-collapse:collapse;width:100%}"
+             ".row{display:flex;gap:16px}.row>div{flex:1 1 0;min-width:0}"
              f"th{{background:{colors.table_head};text-align:left}}th,td{{padding:4px 8px;border-bottom:1px solid {colors.line}}}"
              f".big{{font-size:28px;margin:0}}.cap{{color:{colors.muted};font-size:12px;margin:2px 0}}"
              f".insight{{background:{colors.note_fill};border-left:3px solid {colors.note_line};padding:6px 10px}}svg{{width:100%;height:auto}}"
@@ -181,35 +191,37 @@ def render_docx(version: db.Version) -> bytes:
             continue
         doc.add_heading(page["title"], 1)
         for widget in on_show(page):
-            doc.add_heading(widget["title"], 2)
-            content = widget["content"]
-            if widget["type"] == "narrative":
-                for block in content["blocks"]:
-                    if block["type"] == "heading":
-                        doc.add_heading(text_of(block["children"]), 3)
-                    else:
-                        doc.add_paragraph(text_of(block["children"]))
-            elif widget["type"] == "kpi":
-                for item in content["items"]:
-                    doc.add_paragraph().add_run(shown(item["value"])).font.size = Pt(22)
-                    doc.add_paragraph(f"{item['label']}, {item['unit']}")
-            elif widget["type"] == "image":
-                if data := image_bytes(content.get("image_id")):
-                    doc.add_picture(BytesIO(data), width=Inches(5.5))
-                    doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-            else:
-                head, rows = rows_of(widget)
-                table = doc.add_table(rows=1, cols=len(head))
-                table.style = "Light Grid Accent 1"
-                for at, label in enumerate(head):
-                    table.rows[0].cells[at].text = label
-                for row in rows:
-                    for at, value in enumerate(table.add_row().cells):
-                        value.text = row[at]
+            if title := builders.heading(widget):
+                doc.add_heading(title, 2)
+            for part in builders.parts(widget):
+                content = part["content"]
+                if part["type"] == "narrative":
+                    for block in content["blocks"]:
+                        if block["type"] == "heading":
+                            doc.add_heading(text_of(block["children"]), 3)
+                        else:
+                            doc.add_paragraph(text_of(block["children"]))
+                elif part["type"] == "kpi":
+                    for item in content["items"]:
+                        doc.add_paragraph().add_run(shown(item["value"])).font.size = Pt(22)
+                        doc.add_paragraph(f"{item['label']}, {item['unit']}")
+                elif part["type"] == "image":
+                    if data := image_bytes(content.get("image_id")):
+                        doc.add_picture(BytesIO(data), width=Inches(5.5))
+                        doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                else:
+                    head, rows = rows_of(part)
+                    table = doc.add_table(rows=1, cols=len(head))
+                    table.style = "Light Grid Accent 1"
+                    for at, label in enumerate(head):
+                        table.rows[0].cells[at].text = label
+                    for row in rows:
+                        for at, value in enumerate(table.add_row().cells):
+                            value.text = row[at]
             if widget["insight"]:
                 doc.add_paragraph(text_of(widget["insight"]["children"])).italic = True
-            if widget["source_line"]:
-                doc.add_paragraph(widget["source_line"]).runs[0].font.size = Pt(9)
+            if line := builders.foot(widget):
+                doc.add_paragraph(line).runs[0].font.size = Pt(9)
     out = BytesIO()
     doc.save(out)
     return out.getvalue()
@@ -278,44 +290,57 @@ def render_pptx(version: db.Version) -> bytes:
         for at, widget in enumerate(widgets):
             x, y = Inches(0.3) + (at % columns) * cell_w, Inches(1.3) + (at // columns) * (cell_h + Inches(0.1))
             w = cell_w - Inches(0.1) if widget["width"] != "full" or columns == 1 else cell_w * columns - Inches(0.1)
-            textbox(slide, x, y, w, Inches(0.3), widget["title"], 11, True)
-            content, area = widget["content"], (x, y + Inches(0.35), w, cell_h - Inches(0.4))
-            if widget["type"] == "chart":
-                data = CategoryChartData()
-                periods = sorted({p["x"] for line in content["series"] for p in line["points"]})
-                data.categories = periods
-                for line in content["series"]:
-                    values = {p["x"]: p["y"] for p in line["points"]}
-                    data.add_series(line["name"], [values.get(period) for period in periods])
-                kind = {"bar": XL_CHART_TYPE.COLUMN_CLUSTERED, "area": XL_CHART_TYPE.AREA, "pie": XL_CHART_TYPE.PIE,
-                        "scatter": XL_CHART_TYPE.LINE_MARKERS}.get(content["chart_type"], XL_CHART_TYPE.LINE_MARKERS)
-                shape = slide.shapes.add_chart(kind, *area, data)
-                shape.chart.has_legend = len(content["series"]) > 1
-                shape._element.nvGraphicFramePr.cNvPr.set("descr", content["description"])
-            elif widget["type"] in ("table", "map"):
-                head, rows = rows_of(widget)
-                rows = rows[:8]
-                table = slide.shapes.add_table(len(rows) + 1, len(head), *area).table
-                for c, label in enumerate(head):
-                    table.cell(0, c).text = label
-                for r, row in enumerate(rows, 1):
-                    for c, value in enumerate(row):
-                        table.cell(r, c).text = value
-                for cell in (table.cell(r, c) for r in range(len(rows) + 1) for c in range(len(head))):
-                    for p in cell.text_frame.paragraphs:
-                        for run in p.runs:
-                            run.font.size = Pt(9)
-            elif widget["type"] == "kpi":
-                text = "\n".join(f"{shown(i['value'])}  {i['label']}" for i in content["items"][:4])
-                textbox(slide, *area, text, 14)
-            elif widget["type"] == "image":
-                if data := image_bytes(content.get("image_id")):
-                    slide.shapes.add_picture(BytesIO(data), *area[:2], width=area[2])
-            else:
-                # The words fit the box: what runs past it is left out.
-                text = " ".join(text_of(b["children"]) for b in content["blocks"])
-                limit = max(120, int(Emu(area[2]).inches * Emu(area[3]).inches * 38))
-                textbox(slide, *area, text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0], 11)
+            # A widget has its title over it. One element has none, and its line goes under it.
+            title, line = builders.heading(widget), builders.foot(widget)
+            top = Inches(0.35) if title else 0
+            if title:
+                textbox(slide, x, y, w, Inches(0.3), title, 11, True)
+            elif line:
+                textbox(slide, x, y + cell_h - Inches(0.35), w, Inches(0.3), line, 9)
+            rows = builders.rows(widget)
+            # The elements of a combined widget share its box: in rows, and side by side within a row.
+            tall = (cell_h - Inches(0.4)) // len(rows)
+            placed = [(part, (x + column * (w // len(row)), y + top + place * tall, w // len(row), tall))
+                      for place, row in enumerate(rows) for column, part in enumerate(row)]
+            for part, area in placed:
+                content = part["content"]
+                if part["type"] == "chart":
+                    data = CategoryChartData()
+                    periods = sorted({p["x"] for line in content["series"] for p in line["points"]})
+                    data.categories = periods
+                    for line in content["series"]:
+                        values = {p["x"]: p["y"] for p in line["points"]}
+                        data.add_series(line["name"], [values.get(period) for period in periods])
+                    kind = {"bar": XL_CHART_TYPE.COLUMN_CLUSTERED, "area": XL_CHART_TYPE.AREA, "pie": XL_CHART_TYPE.PIE,
+                            "scatter": XL_CHART_TYPE.LINE_MARKERS}.get(content["chart_type"], XL_CHART_TYPE.LINE_MARKERS)
+                    shape = slide.shapes.add_chart(kind, *area, data)
+                    shape.chart.has_legend = len(content["series"]) > 1
+                    shape._element.nvGraphicFramePr.cNvPr.set("descr", content["description"])
+                elif part["type"] in ("table", "map"):
+                    head, rows = rows_of(part)
+                    # As many rows as the box holds, at most eight.
+                    rows = rows[:min(8, max(1, int(Emu(tall).inches / 0.28) - 1))]
+                    table = slide.shapes.add_table(len(rows) + 1, len(head), *area).table
+                    for c, label in enumerate(head):
+                        table.cell(0, c).text = label
+                    for r, row in enumerate(rows, 1):
+                        for c, value in enumerate(row):
+                            table.cell(r, c).text = value
+                    for cell in (table.cell(r, c) for r in range(len(rows) + 1) for c in range(len(head))):
+                        for p in cell.text_frame.paragraphs:
+                            for run in p.runs:
+                                run.font.size = Pt(9)
+                elif part["type"] == "kpi":
+                    text = "\n".join(f"{shown(i['value'])}  {i['label']}" for i in content["items"][:4])
+                    textbox(slide, *area, text, 14)
+                elif part["type"] == "image":
+                    if data := image_bytes(content.get("image_id")):
+                        slide.shapes.add_picture(BytesIO(data), *area[:2], width=area[2])
+                else:
+                    # The words fit the box: what runs past it is left out.
+                    text = " ".join(text_of(b["children"]) for b in content["blocks"])
+                    limit = max(120, int(Emu(area[2]).inches * Emu(area[3]).inches * 38))
+                    textbox(slide, *area, text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0], 11)
             notes.append(widget["title"] + (": " + text_of(widget["insight"]["children"]) if widget["insight"] else ""))
         slide.notes_slide.notes_text_frame.text = "\n".join(notes)
     out = BytesIO()

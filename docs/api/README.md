@@ -135,6 +135,7 @@ The canvas: pages, widgets, their layout, edits by hand and the proposals of the
 | [`GET /widgets/{id}/draft`](pages-and-widgets.md#get-widgetsiddraft) | Read Widget |
 | [`PATCH /widgets/{id}/draft`](pages-and-widgets.md#patch-widgetsiddraft) | Save Edit |
 | [`PUT /widgets/{id}/draft`](pages-and-widgets.md#put-widgetsiddraft) | The same as PATCH /widgets/{id}/draft: saves what the author changed in the content of the widget |
+| [`PUT /widgets/{id}/elements`](pages-and-widgets.md#put-widgetsidelements) | Adds, moves and takes out the elements of a widget |
 | [`GET /widgets/{id}/proposals`](pages-and-widgets.md#get-widgetsidproposals) | Every proposal made for the widget, newest first, whatever became of it |
 | [`POST /widgets/{id}/regenerate`](pages-and-widgets.md#post-widgetsidregenerate) | Builds one widget again from the source, whether it failed or is filled |
 

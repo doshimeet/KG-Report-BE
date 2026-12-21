@@ -69,3 +69,35 @@ def source_line(made: list[dict]) -> str:
 
 
 BUILDERS = {"kpi": kpi, "chart": chart, "table": table, "map": map_}
+# How the text description of a chart names each style.
+CHART_NAMES = {"line": "Line chart", "bar": "Bar chart", "area": "Area chart", "pie": "Pie chart", "scatter": "Scatter plot"}
+
+
+def heading(widget: dict) -> str | None:
+    """The title the exports print: only a widget of several elements has one, as on the canvas."""
+    return widget["title"] if widget["type"] == "combined" else None
+
+
+def foot(widget: dict) -> str:
+    """The line under a widget: its source. One element has no title, so its line also says what the data is."""
+    named = widget["type"] not in ("combined", "narrative", "image")
+    return ". ".join(filter(None, [widget["title"].rstrip(".") if named else "", widget["source_line"] or ""]))
+
+
+def rows(widget: dict) -> list[list[dict]]:
+    """The parts of a widget in rows: an element beside the one before it shares its row."""
+    out: list[list[dict]] = []
+    for part in parts(widget):
+        if part.get("beside") and out:
+            out[-1].append(part)
+        else:
+            out.append([part])
+    return out
+
+
+def parts(widget: dict) -> list[dict]:
+    """A widget as the plain widgets it is made of, for the exports and the checks: itself, or one for each element.
+    A key figure set to show one figure keeps its first."""
+    made = [{**widget, **element} for element in widget["content"]["elements"]] if widget["type"] == "combined" else [widget]
+    return [{**part, "content": part["content"] | {"items": part["content"]["items"][:1]}}
+            if part["content"].get("figures") == "one" else part for part in made]

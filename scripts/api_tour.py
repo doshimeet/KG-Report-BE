@@ -94,6 +94,9 @@ def tour(call, wait_job) -> None:
     call("POST", "/proposals/prp_000000000000/reject")
     wait_job(json_of(call("POST", f"/widgets/{chart['id']}/regenerate"))["job_id"])
     added = json_of(call("POST", "/widgets", json={"page_id": pages[0]["id"], "type": "narrative", "by_hand": True, "title": "Notes"}))
+    # A text dropped beside the text: one widget of two elements, side by side.
+    call("PUT", f"/widgets/{added['widget']['id']}/elements", json={"row_version": added["widget"]["row_version"], "elements": [
+        {"index": 0, "type": "narrative"}, {"type": "narrative", "beside": True}]})
     call("POST", "/widgets", json={"page_id": pages[0]["id"], "type": "image", "content": {"alt": "The port of Mombasa", "fit": "cover"}})
     extra = json_of(call("POST", f"/reports/{rid}/pages", json={"title": "Annex", "columns": 2}))
     call("PATCH", f"/pages/{extra['id']}", json={"title": "Annex A"})

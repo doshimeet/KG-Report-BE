@@ -22,7 +22,10 @@ def apply(session, report: db.Report, job: db.Job) -> None:
     made, text = facts(widget, report), widget.type == "narrative"
     now = [block["children"] for block in widget.content["blocks"]] if text else \
         [widget.insight["children"]] if widget.insight else None
-    title, paragraphs, chart_type = writer.by_model("text" if text else widget.type, made, report.intake,
+    # A combined widget takes its insight for its first element that shows data.
+    lead = next((element["type"] for element in widget.content["elements"] if element["type"] in writer.TASKS), "text") \
+        if widget.type == "combined" else widget.type
+    title, paragraphs, chart_type = writer.by_model("text" if text else lead, made, report.intake,
                                                     job.instruction, now)
     proposal = db.Proposal(id=db.new_id("prp"), report_id=report.id, instruction=job.instruction, status="pending",
                            based_on=widget.row_version, title=title, created_at=db.now())

@@ -3,7 +3,7 @@
 Which rules run, and how severe a finding of each is, is set in config/checks.json. The checks report. They block
 an export only when enforce is switched on there.
 """
-from app import catalog, db, verifier
+from app import builders, catalog, db, verifier
 
 
 def on_show(report: dict) -> list[dict]:
@@ -68,7 +68,7 @@ def no_missing_values(report, claims):
     held = {(claim["indicator"]["id"], claim["economy"]["code"], claim["period"]) for claim in claims}
     for widget in on_show(report):
         asked = widget.get("plan")
-        if not asked or widget["type"] != "table":
+        if not asked or all(part["type"] != "table" for part in builders.parts(widget)):
             # One finding for each indicator, raised on its table, which lists every value.
             continue
         for economy in asked["economies"]:
@@ -80,7 +80,7 @@ def no_missing_values(report, claims):
 
 
 def charts_labelled(report, claims):
-    for widget in on_show(report):
+    for widget in (part for shown in on_show(report) for part in builders.parts(shown)):
         content = widget["content"]
         if widget["type"] == "chart" and not (content["x"].get("title") and content["y"].get("title")
                                               and content["y"].get("unit")):

@@ -29,8 +29,8 @@ def key(indicator: dict) -> tuple:
 
 def shown(report: db.Report) -> set:
     """The data widgets a report has, each as its type and its indicator."""
-    return {(widget.type, key(widget.plan["indicator"]))
-            for page in report.pages for widget in page.widgets if widget.plan}
+    return {(type, key(widget.plan["indicator"])) for page in report.pages for widget in page.widgets if widget.plan
+            for type in [widget.type, *(element["type"] for element in widget.plan.get("elements", []))]}
 
 
 def choices(report: db.Report) -> list[dict]:
