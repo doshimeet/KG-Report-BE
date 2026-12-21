@@ -42,9 +42,9 @@ Answer `200`:
 {
   "items": [
     {
-      "id": "cht_18d8234f5aba",
+      "id": "cht_6f70b9f4c37d",
       "title": "Compare inflation in Kenya and Uganda",
-      "updated_at": "2026-12-14T02:56:24Z",
+      "updated_at": "2026-12-21T00:02:55Z",
       "archived": false,
       "report_id": null,
       "document_id": null
@@ -95,9 +95,9 @@ Answer `201`:
 
 ```json
 {
-  "id": "cht_18d8234f5aba",
+  "id": "cht_6f70b9f4c37d",
   "title": "",
-  "updated_at": "2026-12-14T02:56:24Z",
+  "updated_at": "2026-12-21T00:02:55Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -187,9 +187,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_18d8234f5aba",
+  "id": "cht_6f70b9f4c37d",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-14T02:56:24Z",
+  "updated_at": "2026-12-21T00:02:55Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -322,9 +322,9 @@ Answer `200`:
 ```json
 [
   {
-    "id": "msg_2fbfa374a16e",
+    "id": "msg_22267dcbd3d6",
     "role": "user",
-    "at": "2026-12-14T02:56:24Z",
+    "at": "2026-12-21T00:02:55Z",
     "text": "Compare inflation in Kenya and Uganda",
     "status": null,
     "agent": null,
@@ -337,9 +337,9 @@ Answer `200`:
     "error": null
   },
   {
-    "id": "msg_b2acd8a9a67f",
+    "id": "msg_97f58326db6d",
     "role": "assistant",
-    "at": "2026-12-14T02:56:24Z",
+    "at": "2026-12-21T00:02:55Z",
     "text": "Which years should the data cover?",
     "status": "done",
     "agent": "data-assistant",
@@ -427,7 +427,7 @@ Answer `202`:
 
 ```json
 {
-  "message_id": "msg_b2acd8a9a67f"
+  "message_id": "msg_97f58326db6d"
 }
 ```
 
@@ -463,7 +463,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: question\ndata: {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}\n\nevent: done\ndata: {\"id\": \"msg_b2acd8a9a67f\", \"role\": \"assistant\", \"at\": \"2026-12-14T02:56:24Z\", \"text\": \"Which years should the data cover?\", \"status\": \"done\", \"agent\": \"data-assistant\", \"model\": \"rules\", \"quotes\": [], \"question\": {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}, \"request\": {\"economies\": [{\"code\": \"KEN\", \"name\": \"Kenya\"}, {\"code\": \"UGA\", \"name\": \"Uganda\"}], \"indicators\": [{\"database_id\": \"WB_WDI\", \"i"
+  "_event_stream": "event: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: question\ndata: {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}\n\nevent: done\ndata: {\"id\": \"msg_97f58326db6d\", \"role\": \"assistant\", \"at\": \"2026-12-21T00:02:55Z\", \"text\": \"Which years should the data cover?\", \"status\": \"done\", \"agent\": \"data-assistant\", \"model\": \"rules\", \"quotes\": [], \"question\": {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}, \"request\": {\"economies\": [{\"code\": \"KEN\", \"name\": \"Kenya\"}, {\"code\": \"UGA\", \"name\": \"Uganda\"}], \"indicators\": [{\"database_id\": \"WB_WDI\", \"i"
 }
 ```
 
@@ -521,9 +521,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "msg_96e65dfc680f",
+  "id": "msg_5663606b5526",
   "role": "assistant",
-  "at": "2026-12-14T02:56:24Z",
+  "at": "2026-12-21T00:02:55Z",
   "text": "Here is the data you asked for: Inflation, consumer prices (annual % growth) in Kenya and Uganda, 2015 to 2020, shown in 3 widgets.",
   "status": "done",
   "agent": "data-assistant",
@@ -555,7 +555,7 @@ Answer `200`:
   },
   "widgets": [
     {
-      "id": "cw_1670b267c83b",
+      "id": "cw_b02f4b202aa3",
       "type": "chart",
       "title": "Inflation, consumer prices: bar chart",
       "content": {
@@ -580,16 +580,16 @@ Answer `200`:
               {
                 "x": "2015",
                 "y": 6.582154,
-                "claim": "clm_b5b478c7ac0d",
+                "claim": "clm_a7a08bbc823a",
                 "display": "6.58",
-                "verified": false
+                "verified": true
               },
               {
                 "x": "2016",
                 "y": 6.29725,
-                "claim": "clm_256ec4fbffed",
+                "claim": "clm_46910d66874c",
                 "display": "6.30",
-                "verified": false
+                "verified": true
               },
               "…"
             ]
@@ -601,16 +601,16 @@ Answer `200`:
               {
                 "x": "2015",
                 "y": 5.589686,
-                "claim": "clm_3c26a56ead8e",
+                "claim": "clm_5c8d2783dffd",
                 "display": "5.59",
-                "verified": false
+                "verified": true
               },
               {
                 "x": "2016",
                 "y": 5.706375,
-                "claim": "clm_eb8539bb2fe3",
+                "claim": "clm_e0d3b36bc164",
                 "display": "5.71",
-                "verified": false
+                "verified": true
               },
               "…"
             ]
@@ -618,7 +618,7 @@ Answer `200`:
         ],
         "description": "Line chart of Inflation, consumer prices in Kenya, Uganda from 2015 to 2020."
       },
-      "query_id": "qry_c588dd4bfcd4",
+      "query_id": "qry_c562dab8ac98",
       "plan": {
         "indicator": {
           "source": "data360",
@@ -637,7 +637,7 @@ Answer `200`:
       }
     },
     {
-      "id": "cw_55802b08d69d",
+      "id": "cw_3d2b387bb123",
       "type": "kpi",
       "title": "Inflation, consumer prices: key figures",
       "content": {
@@ -645,9 +645,9 @@ Answer `200`:
           {
             "label": "Kenya, 2020",
             "value": {
-              "claim": "clm_168a1d1f2825",
+              "claim": "clm_13e5344c32dc",
               "display": "5.41",
-              "verified": false
+              "verified": true
             },
             "unit": "%",
             "period": "2020"
@@ -655,16 +655,16 @@ Answer `200`:
           {
             "label": "Uganda, 2020",
             "value": {
-              "claim": "clm_888d834e925d",
+              "claim": "clm_cb129f496219",
               "display": "3.31",
-              "verified": false
+              "verified": true
             },
             "unit": "%",
             "period": "2020"
           }
         ]
       },
-      "query_id": "qry_c588dd4bfcd4",
+      "query_id": "qry_c562dab8ac98",
       "plan": {
         "indicator": {
           "source": "data360",
@@ -729,9 +729,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_18d8234f5aba",
+  "id": "cht_6f70b9f4c37d",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-14T02:56:24Z",
+  "updated_at": "2026-12-21T00:02:55Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -782,24 +782,24 @@ Nothing is fetched again: the claims of the numbers go with the widgets.
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/reports/<id>/widgets/from-chat' \
   -H 'content-type: application/json' \
-  -d '{"chat_id": "cht_18d8234f5aba", "message_id": "msg_1ffe6e67ac02", "widget_ids": ["cw_4498a98dd0c5", "cw_5d49056e045f", "…"]}'
+  -d '{"chat_id": "cht_6f70b9f4c37d", "message_id": "msg_00db0c5de8e8", "widget_ids": ["cw_4e87513fca3c", "cw_f63306c2cfe1", "…"]}'
 ```
 
 Answer `201`:
 
 ```json
 {
-  "report_id": "rep_ac5951a5d4f6",
+  "report_id": "rep_0093a9c80419",
   "widgets": [
     {
-      "id": "wid_005e449d9a81",
+      "id": "wid_3826983ce33d",
       "type": "chart",
       "title": "Inflation, consumer prices: bar chart",
       "state": "draft",
       "width": "full",
       "row_version": 1,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
       "verified": {
         "n": 12,
         "m": 12
@@ -843,14 +843,14 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 6.582154,
-                "claim": "clm_b5b478c7ac0d",
+                "claim": "clm_a7a08bbc823a",
                 "display": "6.58",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 6.29725,
-                "claim": "clm_256ec4fbffed",
+                "claim": "clm_46910d66874c",
                 "display": "6.30",
                 "verified": true
               },
@@ -864,14 +864,14 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 5.589686,
-                "claim": "clm_3c26a56ead8e",
+                "claim": "clm_5c8d2783dffd",
                 "display": "5.59",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 5.706375,
-                "claim": "clm_eb8539bb2fe3",
+                "claim": "clm_e0d3b36bc164",
                 "display": "5.71",
                 "verified": true
               },
@@ -886,14 +886,14 @@ Answer `201`:
       "…": "1 more"
     },
     {
-      "id": "wid_ef5ee418a753",
+      "id": "wid_4c784fe643bf",
       "type": "kpi",
       "title": "Inflation, consumer prices: key figures",
       "state": "draft",
       "width": "half",
       "row_version": 1,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
       "verified": {
         "n": 2,
         "m": 2
@@ -920,7 +920,7 @@ Answer `201`:
           {
             "label": "Kenya, 2020",
             "value": {
-              "claim": "clm_168a1d1f2825",
+              "claim": "clm_13e5344c32dc",
               "display": "5.41",
               "verified": true
             },
@@ -930,7 +930,7 @@ Answer `201`:
           {
             "label": "Uganda, 2020",
             "value": {
-              "claim": "clm_888d834e925d",
+              "claim": "clm_cb129f496219",
               "display": "3.31",
               "verified": true
             },

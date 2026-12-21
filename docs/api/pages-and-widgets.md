@@ -31,7 +31,7 @@ The canvas: pages, widgets, their layout, edits by hand and the proposals of the
 | `columns` | integer | yes |  |
 | `widgets` | list of Widget | yes |  |
 | `widgets[].id` | text | yes |  |
-| `widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `widgets[].title` | text | yes |  |
 | `widgets[].state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `widgets[].width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -42,10 +42,11 @@ The canvas: pages, widgets, their layout, edits by hand and the proposals of the
 | `widgets[].verified.n` | integer | yes |  |
 | `widgets[].verified.m` | integer | yes |  |
 | `widgets[].failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `widgets[].plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `widgets[].plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `widgets[].plan.indicator` | IndicatorPlan | yes |  |
 | `widgets[].plan.economies` | list of text | yes |  |
 | `widgets[].plan.period` | Period | yes |  |
+| `widgets[].plan.elements` | list of Element | yes |  |
 | `widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -73,7 +74,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "pg_04129caf885b",
+  "id": "pg_632c46091246",
   "title": "Annex A",
   "columns": 2,
   "widgets": []
@@ -126,7 +127,7 @@ widgets is the whole page in its new order. A widget of another page of the repo
 | `columns` | integer | yes |  |
 | `widgets` | list of Widget | yes |  |
 | `widgets[].id` | text | yes |  |
-| `widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `widgets[].title` | text | yes |  |
 | `widgets[].state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `widgets[].width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -137,10 +138,11 @@ widgets is the whole page in its new order. A widget of another page of the repo
 | `widgets[].verified.n` | integer | yes |  |
 | `widgets[].verified.m` | integer | yes |  |
 | `widgets[].failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `widgets[].plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `widgets[].plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `widgets[].plan.indicator` | IndicatorPlan | yes |  |
 | `widgets[].plan.economies` | list of text | yes |  |
 | `widgets[].plan.period` | Period | yes |  |
+| `widgets[].plan.elements` | list of Element | yes |  |
 | `widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -161,26 +163,26 @@ widgets is the whole page in its new order. A widget of another page of the repo
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/pages/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_8d757b027978", "width": "full"}, {"id": "wid_c1b2f1ca20ec", "width": "half"}, "…"]}'
+  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_834ac6bd1ff3", "width": "full"}, {"id": "wid_19a85b9bc112", "width": "half"}, "…"]}'
 ```
 
 Answer `200`:
 
 ```json
 {
-  "id": "pg_7cd33bb26ffd",
+  "id": "pg_ca521c775305",
   "title": "Header and charts",
   "columns": 2,
   "widgets": [
     {
-      "id": "wid_8d757b027978",
+      "id": "wid_834ac6bd1ff3",
       "type": "narrative",
-      "title": "Text",
+      "title": "Summary of the findings",
       "state": "draft",
       "width": "full",
-      "row_version": 1,
+      "row_version": 3,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
       "verified": {
         "n": 6,
         "m": 6
@@ -196,7 +198,7 @@ Answer `200`:
                 "text": "Inflation, consumer prices (annual % growth) in Kenya was "
               },
               {
-                "claim": "clm_ee7d644bb99e",
+                "claim": "clm_371a744df91f",
                 "display": "5.41",
                 "verified": true
               },
@@ -210,7 +212,7 @@ Answer `200`:
                 "text": "Inflation, consumer prices (annual % growth) in Uganda was "
               },
               {
-                "claim": "clm_15f695076693",
+                "claim": "clm_14d537a6bfee",
                 "display": "3.31",
                 "verified": true
               },
@@ -224,14 +226,14 @@ Answer `200`:
       "…": "1 more"
     },
     {
-      "id": "wid_c1b2f1ca20ec",
+      "id": "wid_19a85b9bc112",
       "type": "chart",
       "title": "Inflation, consumer prices, 2015 to 2020",
       "state": "draft",
       "width": "half",
-      "row_version": 1,
+      "row_version": 2,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
       "verified": {
         "n": 12,
         "m": 12
@@ -275,14 +277,14 @@ Answer `200`:
               {
                 "x": "2015",
                 "y": 6.582154,
-                "claim": "clm_e5d688399f6c",
+                "claim": "clm_16cd103ada8a",
                 "display": "6.58",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 6.29725,
-                "claim": "clm_8a4068e6652b",
+                "claim": "clm_c5ef46e9bcfe",
                 "display": "6.30",
                 "verified": true
               },
@@ -296,14 +298,14 @@ Answer `200`:
               {
                 "x": "2015",
                 "y": 5.589686,
-                "claim": "clm_a1054bbc1d65",
+                "claim": "clm_7a08754bf07b",
                 "display": "5.59",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 5.706375,
-                "claim": "clm_47a64e6b7fac",
+                "claim": "clm_b864fde97926",
                 "display": "5.71",
                 "verified": true
               },
@@ -383,7 +385,7 @@ null
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `title` | text | yes |  |
 | `state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -394,7 +396,7 @@ null
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
 | `failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `plan.indicator` | IndicatorPlan | yes |  |
 | `plan.indicator.source` | text | no |  |
 | `plan.indicator.database` | text | yes |  |
@@ -404,6 +406,11 @@ null
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
+| `plan.elements` | list of Element | yes |  |
+| `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
+| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].beside` | true or false or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -431,12 +438,12 @@ Answer `201`:
 
 ```json
 {
-  "id": "wid_83e75fb9dd4c",
-  "type": "narrative",
+  "id": "wid_cf738ff73fc5",
+  "type": "combined",
   "title": "Notes",
   "state": "draft",
   "width": "half",
-  "row_version": 1,
+  "row_version": 2,
   "schema_version": 1,
   "source_line": null,
   "verified": {
@@ -446,7 +453,21 @@ Answer `201`:
   "failure": null,
   "plan": null,
   "content": {
-    "blocks": []
+    "elements": [
+      {
+        "type": "narrative",
+        "content": {
+          "blocks": []
+        }
+      },
+      {
+        "type": "narrative",
+        "content": {
+          "blocks": []
+        },
+        "beside": true
+      }
+    ]
   },
   "insight": null,
   "proposal": null,
@@ -478,7 +499,7 @@ Answer `201`:
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `title` | text | yes |  |
 | `state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -489,7 +510,7 @@ Answer `201`:
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
 | `failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `plan.indicator` | IndicatorPlan | yes |  |
 | `plan.indicator.source` | text | no |  |
 | `plan.indicator.database` | text | yes |  |
@@ -499,6 +520,11 @@ Answer `201`:
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
+| `plan.elements` | list of Element | yes |  |
+| `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
+| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].beside` | true or false or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -531,7 +557,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "8af90015915f"
+  "correlation_id": "250c4e476eff"
 }
 ```
 
@@ -551,7 +577,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "8af90015915f"
+  "correlation_id": "250c4e476eff"
 }
 ```
 
@@ -601,7 +627,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "4e59aafbed70"
+  "correlation_id": "27f675ac2574"
 }
 ```
 
@@ -621,7 +647,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "4e59aafbed70"
+  "correlation_id": "27f675ac2574"
 }
 ```
 
@@ -636,7 +662,12 @@ Example of `404`:
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `page_id` | text | yes |  |
-| `type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
+| `elements` | list of Element or null | no | What a combined widget is made of. Send it with type combined, and only then. |
+| `elements.type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `elements.chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
+| `elements.figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `elements.beside` | true or false or null | no |  |
 | `title` | text or null | no |  |
 | `width` | text | no | one of `full`, `half`, `third` |
 | `by_hand` | true or false | no | true makes an empty text for the author to write in. No job runs. |
@@ -659,7 +690,7 @@ Example of `404`:
 |---|---|---|---|
 | `widget` | Widget | yes |  |
 | `widget.id` | text | yes |  |
-| `widget.type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `widget.type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `widget.title` | text | yes |  |
 | `widget.state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `widget.width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -670,10 +701,11 @@ Example of `404`:
 | `widget.verified.n` | integer | yes |  |
 | `widget.verified.m` | integer | yes |  |
 | `widget.failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `widget.plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `widget.plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `widget.plan.indicator` | IndicatorPlan | yes |  |
 | `widget.plan.economies` | list of text | yes |  |
 | `widget.plan.period` | Period | yes |  |
+| `widget.plan.elements` | list of Element | yes |  |
 | `widget.content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `widget.insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `widget.proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -695,7 +727,7 @@ Example of `404`:
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/widgets' \
   -H 'content-type: application/json' \
-  -d '{"page_id": "pg_7cd33bb26ffd", "type": "narrative", "by_hand": true, "title": "Notes"}'
+  -d '{"page_id": "pg_ca521c775305", "type": "narrative", "by_hand": true, "title": "Notes"}'
 ```
 
 Answer `201`:
@@ -703,7 +735,7 @@ Answer `201`:
 ```json
 {
   "widget": {
-    "id": "wid_83e75fb9dd4c",
+    "id": "wid_cf738ff73fc5",
     "type": "narrative",
     "title": "Notes",
     "state": "draft",
@@ -765,7 +797,7 @@ The content stays, so no new version of the widget is made.
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `title` | text | yes |  |
 | `state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -776,7 +808,7 @@ The content stays, so no new version of the widget is made.
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
 | `failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `plan.indicator` | IndicatorPlan | yes |  |
 | `plan.indicator.source` | text | no |  |
 | `plan.indicator.database` | text | yes |  |
@@ -786,6 +818,11 @@ The content stays, so no new version of the widget is made.
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
+| `plan.elements` | list of Element | yes |  |
+| `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
+| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].beside` | true or false or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -815,14 +852,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_93b9ea57d917",
+  "id": "wid_19a85b9bc112",
   "type": "chart",
   "title": "Inflation, consumer prices, 2015 to 2020",
   "state": "draft",
   "width": "half",
   "row_version": 1,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
   "verified": {
     "n": 12,
     "m": 12
@@ -866,14 +903,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 6.582154,
-            "claim": "clm_e5d688399f6c",
+            "claim": "clm_16cd103ada8a",
             "display": "6.58",
             "verified": true
           },
           {
             "x": "2016",
             "y": 6.29725,
-            "claim": "clm_8a4068e6652b",
+            "claim": "clm_c5ef46e9bcfe",
             "display": "6.30",
             "verified": true
           },
@@ -887,14 +924,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 5.589686,
-            "claim": "clm_a1054bbc1d65",
+            "claim": "clm_7a08754bf07b",
             "display": "5.59",
             "verified": true
           },
           {
             "x": "2016",
             "y": 5.706375,
-            "claim": "clm_47a64e6b7fac",
+            "claim": "clm_b864fde97926",
             "display": "5.71",
             "verified": true
           },
@@ -960,7 +997,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "b8b1e812852d"
+  "correlation_id": "e48b42bbb332"
 }
 ```
 
@@ -980,7 +1017,7 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "b8b1e812852d"
+  "correlation_id": "e48b42bbb332"
 }
 ```
 
@@ -1001,7 +1038,7 @@ Example of `503`:
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `title` | text | yes |  |
 | `state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -1012,7 +1049,7 @@ Example of `503`:
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
 | `failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `plan.indicator` | IndicatorPlan | yes |  |
 | `plan.indicator.source` | text | no |  |
 | `plan.indicator.database` | text | yes |  |
@@ -1022,6 +1059,11 @@ Example of `503`:
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
+| `plan.elements` | list of Element | yes |  |
+| `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
+| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].beside` | true or false or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1049,14 +1091,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_0b196ce9006c",
+  "id": "wid_834ac6bd1ff3",
   "type": "narrative",
   "title": "Text",
   "state": "draft",
-  "width": "half",
+  "width": "full",
   "row_version": 1,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1072,7 +1114,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_ee7d644bb99e",
+            "claim": "clm_371a744df91f",
             "display": "5.41",
             "verified": true
           },
@@ -1086,7 +1128,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_15f695076693",
+            "claim": "clm_14d537a6bfee",
             "display": "3.31",
             "verified": true
           },
@@ -1135,7 +1177,7 @@ Answer `200`:
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `title` | text | yes |  |
 | `state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -1146,7 +1188,7 @@ Answer `200`:
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
 | `failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `plan.indicator` | IndicatorPlan | yes |  |
 | `plan.indicator.source` | text | no |  |
 | `plan.indicator.database` | text | yes |  |
@@ -1156,6 +1198,11 @@ Answer `200`:
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
+| `plan.elements` | list of Element | yes |  |
+| `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
+| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].beside` | true or false or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1185,14 +1232,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_0b196ce9006c",
+  "id": "wid_834ac6bd1ff3",
   "type": "narrative",
   "title": "Summary",
   "state": "draft",
-  "width": "half",
+  "width": "full",
   "row_version": 2,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1208,7 +1255,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_ee7d644bb99e",
+            "claim": "clm_371a744df91f",
             "display": "5.41",
             "verified": true
           },
@@ -1222,7 +1269,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_15f695076693",
+            "claim": "clm_14d537a6bfee",
             "display": "3.31",
             "verified": true
           },
@@ -1272,7 +1319,7 @@ Answer `200`:
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `title` | text | yes |  |
 | `state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -1283,7 +1330,7 @@ Answer `200`:
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
 | `failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `plan.indicator` | IndicatorPlan | yes |  |
 | `plan.indicator.source` | text | no |  |
 | `plan.indicator.database` | text | yes |  |
@@ -1293,6 +1340,11 @@ Answer `200`:
 | `plan.period` | Period | yes |  |
 | `plan.period.from` | integer | yes |  |
 | `plan.period.to` | integer | yes |  |
+| `plan.elements` | list of Element | yes |  |
+| `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `plan.elements[].chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
+| `plan.elements[].figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `plan.elements[].beside` | true or false or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1322,14 +1374,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_0b196ce9006c",
+  "id": "wid_834ac6bd1ff3",
   "type": "narrative",
   "title": "Summary of the findings",
   "state": "draft",
-  "width": "half",
+  "width": "full",
   "row_version": 3,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1345,7 +1397,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_ee7d644bb99e",
+            "claim": "clm_371a744df91f",
             "display": "5.41",
             "verified": true
           },
@@ -1359,7 +1411,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_15f695076693",
+            "claim": "clm_14d537a6bfee",
             "display": "3.31",
             "verified": true
           },
@@ -1371,6 +1423,130 @@ Answer `200`:
   "insight": null,
   "proposal": null,
   "…": "1 more"
+}
+```
+
+**Errors**
+
+- `404`: The ID names nothing, or it belongs to another author.
+- `422`: The request is not valid. `errors` names each field.
+- `409`: The state does not allow it, or the row version is stale.
+- `503`: Data360 or the AI model gave no answer.
+
+---
+
+### `PUT /widgets/{id}/elements`
+
+**Adds, moves and takes out the elements of a widget.**
+
+An element that is kept keeps what it shows, a new text is
+empty to write in, and a new element with data is filled by a job from the indicator of the widget.
+
+**Parameters**
+
+| Name | Type (where) | Required | What it is |
+|---|---|---|---|
+| `id` | text (path) | yes |  |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `row_version` | integer | yes |  |
+| `elements` | list of ElementSlot | yes |  |
+| `elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `elements[].chart_type` | text or null | no |  |
+| `elements[].figures` | text or null | no |  |
+| `elements[].beside` | true or false or null | no |  |
+| `elements[].index` | integer or null | no |  |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `widget` | Widget | yes |  |
+| `widget.id` | text | yes |  |
+| `widget.type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
+| `widget.title` | text | yes |  |
+| `widget.state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
+| `widget.width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
+| `widget.row_version` | integer | yes | Send it back with an edit. A stale one answers 409. |
+| `widget.schema_version` | integer | yes |  |
+| `widget.source_line` | text or null | no | Where the numbers come from and when they were fetched. |
+| `widget.verified` | Verified or null | no | n numbers match their claim, of m numbers shown. |
+| `widget.verified.n` | integer | yes |  |
+| `widget.verified.m` | integer | yes |  |
+| `widget.failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
+| `widget.plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `widget.plan.indicator` | IndicatorPlan | yes |  |
+| `widget.plan.economies` | list of text | yes |  |
+| `widget.plan.period` | Period | yes |  |
+| `widget.plan.elements` | list of Element | yes |  |
+| `widget.content` | object or null | no | What the widget shows. Its shape depends on the type. |
+| `widget.insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
+| `widget.proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
+| `widget.proposal.id` | text | yes |  |
+| `widget.proposal.widget_id` | text | yes |  |
+| `widget.proposal.instruction` | text | yes |  |
+| `widget.proposal.status` | text | yes | one of `pending`, `accepted`, `rejected` |
+| `widget.proposal.title` | text or null | yes |  |
+| `widget.proposal.content` | object or null | yes |  |
+| `widget.proposal.insight` | object or null | yes |  |
+| `widget.proposal.verified` | Verified or null | yes |  |
+| `widget.proposal.created_at` | text | yes |  |
+| `widget.proposal.decided_at` | text or null | yes |  |
+| `widget.layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `job_id` | text or null | no |  |
+
+**Example**
+
+```sh
+curl -X PUT 'http://localhost:8000/api/v1/widgets/<id>/elements' \
+  -H 'content-type: application/json' \
+  -d '{"row_version": 1, "elements": [{"index": 0, "type": "narrative"}, {"type": "narrative", "beside": true}]}'
+```
+
+Answer `200`:
+
+```json
+{
+  "widget": {
+    "id": "wid_cf738ff73fc5",
+    "type": "combined",
+    "title": "Notes",
+    "state": "draft",
+    "width": "half",
+    "row_version": 2,
+    "schema_version": 1,
+    "source_line": null,
+    "verified": {
+      "n": 0,
+      "m": 0
+    },
+    "failure": null,
+    "plan": null,
+    "content": {
+      "elements": [
+        {
+          "type": "narrative",
+          "content": {
+            "blocks": []
+          }
+        },
+        {
+          "type": "narrative",
+          "content": {
+            "blocks": []
+          },
+          "beside": true
+        }
+      ]
+    },
+    "insight": null,
+    "proposal": null,
+    "…": "1 more"
+  },
+  "job_id": null
 }
 ```
 
@@ -1458,7 +1634,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_92035a41dfa2"
+  "job_id": "job_3bda8a65686d"
 }
 ```
 

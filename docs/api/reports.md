@@ -33,10 +33,10 @@ Answer `200`:
 ```json
 [
   {
-    "id": "rep_af8b59dc75a5",
+    "id": "rep_118cb30062e2",
     "title": "Inflation in Kenya and Uganda",
     "status": "intake",
-    "updated_at": "2026-12-14T02:56:24Z",
+    "updated_at": "2026-12-21T00:02:54Z",
     "verified": null
   }
 ]
@@ -76,9 +76,7 @@ Answer `200`:
 | `intake.period.to` | integer | yes |  |
 | `intake.sources` | list of text | no | The source chips chosen (GET /config/sources). |
 | `intake.external_publishing` | true or false | no | true when the report is meant to leave the organisation. An internal source cannot then be chosen. |
-| `intake.pages` | list of PageChoice or null | no | The pages picked in the guided form (GET /config/page-templates). null: the plan follows the report type. |
-| `intake.pages.template` | text | yes |  |
-| `intake.pages.layout` | text | no |  |
+| `intake.pages` | list of PageChoice or PageOfWidgets or null | no | The pages of the guided form: each a template (GET /config/page-templates) or the widgets the author built. null: the plan follows the report type. |
 
 **Answer** `201` Successful Response
 
@@ -112,9 +110,7 @@ Answer `200`:
 | `intake.period.to` | integer | yes |  |
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
-| `intake.pages` | list of PageChoice or null | no |  |
-| `intake.pages.template` | text | yes |  |
-| `intake.pages.layout` | text | no |  |
+| `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -128,7 +124,7 @@ Answer `200`:
 | `pages[].columns` | integer | yes |  |
 | `pages[].widgets` | list of Widget | yes |  |
 | `pages[].widgets[].id` | text | yes |  |
-| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `pages[].widgets[].title` | text | yes |  |
 | `pages[].widgets[].state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `pages[].widgets[].width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -137,7 +133,7 @@ Answer `200`:
 | `pages[].widgets[].source_line` | text or null | no | Where the numbers come from and when they were fetched. |
 | `pages[].widgets[].verified` | Verified or null | no | n numbers match their claim, of m numbers shown. |
 | `pages[].widgets[].failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `pages[].widgets[].plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `pages[].widgets[].plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `pages[].widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -156,12 +152,12 @@ Answer `201`:
 
 ```json
 {
-  "id": "rep_af8b59dc75a5",
+  "id": "rep_118cb30062e2",
   "title": "Inflation in Kenya and Uganda",
   "status": "intake",
   "row_version": 1,
-  "created_at": "2026-12-14T02:56:24Z",
-  "updated_at": "2026-12-14T02:56:24Z",
+  "created_at": "2026-12-21T00:02:54Z",
+  "updated_at": "2026-12-21T00:02:54Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -299,9 +295,7 @@ null
 | `intake.period.to` | integer | yes |  |
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
-| `intake.pages` | list of PageChoice or null | no |  |
-| `intake.pages.template` | text | yes |  |
-| `intake.pages.layout` | text | no |  |
+| `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -315,7 +309,7 @@ null
 | `pages[].columns` | integer | yes |  |
 | `pages[].widgets` | list of Widget | yes |  |
 | `pages[].widgets[].id` | text | yes |  |
-| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `pages[].widgets[].title` | text | yes |  |
 | `pages[].widgets[].state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `pages[].widgets[].width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -324,7 +318,7 @@ null
 | `pages[].widgets[].source_line` | text or null | no | Where the numbers come from and when they were fetched. |
 | `pages[].widgets[].verified` | Verified or null | no | n numbers match their claim, of m numbers shown. |
 | `pages[].widgets[].failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `pages[].widgets[].plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `pages[].widgets[].plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `pages[].widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -341,12 +335,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_af8b59dc75a5",
+  "id": "rep_118cb30062e2",
   "title": "Inflation in Kenya and Uganda",
   "status": "outline",
   "row_version": 3,
-  "created_at": "2026-12-14T02:56:24Z",
-  "updated_at": "2026-12-14T02:56:24Z",
+  "created_at": "2026-12-21T00:02:54Z",
+  "updated_at": "2026-12-21T00:02:54Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -400,12 +394,12 @@ Answer `200`:
   "current_version": null,
   "pages": [
     {
-      "id": "pg_7cd33bb26ffd",
+      "id": "pg_ca521c775305",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_8d757b027978",
+          "id": "wid_834ac6bd1ff3",
           "type": "narrative",
           "title": "Text",
           "state": "planned",
@@ -422,7 +416,7 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_c1b2f1ca20ec",
+          "id": "wid_19a85b9bc112",
           "type": "chart",
           "title": "Inflation, consumer prices, 2015 to 2020",
           "state": "planned",
@@ -452,17 +446,16 @@ Answer `200`:
           "insight": null,
           "proposal": null,
           "…": "1 more"
-        },
-        "…"
+        }
       ]
     },
     {
-      "id": "pg_13459c2888fd",
+      "id": "pg_98874918ddfd",
       "title": "Data table",
       "columns": 1,
       "widgets": [
         {
-          "id": "wid_e073faf4ebc5",
+          "id": "wid_0f7d01a23087",
           "type": "table",
           "title": "Inflation, consumer prices by year",
           "state": "planned",
@@ -547,16 +540,16 @@ Answer `200`:
 
 ```json
 {
-  "id": "ver_47ed48527034",
+  "id": "ver_77ff1d97dbde",
   "number": 2,
   "event": "finalised",
-  "created_at": "2026-12-14T02:56:24Z",
+  "created_at": "2026-12-21T00:02:55Z",
   "verified": {
-    "n": 48,
-    "m": 48
+    "n": 30,
+    "m": 30
   },
   "checks": {
-    "run_id": "chk_2eece1ed5af1",
+    "run_id": "chk_1cc4230f46ec",
     "decision": "pass",
     "blocking": 0,
     "warn": 0,
@@ -600,7 +593,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_85c654cac5d5"
+  "job_id": "job_b40e6fb83ff2"
 }
 ```
 
@@ -664,9 +657,7 @@ Every page of the report must be named once.
 | `intake.period.to` | integer | yes |  |
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
-| `intake.pages` | list of PageChoice or null | no |  |
-| `intake.pages.template` | text | yes |  |
-| `intake.pages.layout` | text | no |  |
+| `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -680,7 +671,7 @@ Every page of the report must be named once.
 | `pages[].columns` | integer | yes |  |
 | `pages[].widgets` | list of Widget | yes |  |
 | `pages[].widgets[].id` | text | yes |  |
-| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `pages[].widgets[].title` | text | yes |  |
 | `pages[].widgets[].state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `pages[].widgets[].width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -689,7 +680,7 @@ Every page of the report must be named once.
 | `pages[].widgets[].source_line` | text or null | no | Where the numbers come from and when they were fetched. |
 | `pages[].widgets[].verified` | Verified or null | no | n numbers match their claim, of m numbers shown. |
 | `pages[].widgets[].failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `pages[].widgets[].plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `pages[].widgets[].plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `pages[].widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -701,19 +692,19 @@ Every page of the report must be named once.
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/reports/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"pages": [{"id": "pg_04129caf885b"}, {"id": "pg_7cd33bb26ffd"}, "…"]}'
+  -d '{"pages": [{"id": "pg_632c46091246"}, {"id": "pg_ca521c775305"}, "…"]}'
 ```
 
 Answer `200`:
 
 ```json
 {
-  "id": "rep_af8b59dc75a5",
+  "id": "rep_118cb30062e2",
   "title": "Inflation in Kenya and Uganda",
   "status": "draft",
-  "row_version": 16,
-  "created_at": "2026-12-14T02:56:24Z",
-  "updated_at": "2026-12-14T02:56:24Z",
+  "row_version": 17,
+  "created_at": "2026-12-21T00:02:54Z",
+  "updated_at": "2026-12-21T00:02:55Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -761,35 +752,35 @@ Answer `200`:
     ]
   },
   "verified": {
-    "n": 48,
-    "m": 48
+    "n": 30,
+    "m": 30
   },
   "current_version": {
-    "id": "ver_c065f73e0667",
+    "id": "ver_281bfff8479c",
     "number": 1,
     "event": "generation_complete"
   },
   "pages": [
     {
-      "id": "pg_04129caf885b",
+      "id": "pg_632c46091246",
       "title": "Annex A",
       "columns": 2,
       "widgets": []
     },
     {
-      "id": "pg_7cd33bb26ffd",
+      "id": "pg_ca521c775305",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_8d757b027978",
+          "id": "wid_834ac6bd1ff3",
           "type": "narrative",
-          "title": "Text",
+          "title": "Summary of the findings",
           "state": "draft",
           "width": "full",
-          "row_version": 1,
+          "row_version": 3,
           "schema_version": 1,
-          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
           "verified": {
             "n": 6,
             "m": 6
@@ -805,7 +796,7 @@ Answer `200`:
                     "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                   },
                   {
-                    "claim": "clm_ee7d644bb99e",
+                    "claim": "clm_371a744df91f",
                     "display": "5.41",
                     "verified": true
                   },
@@ -819,7 +810,7 @@ Answer `200`:
                     "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                   },
                   {
-                    "claim": "clm_15f695076693",
+                    "claim": "clm_14d537a6bfee",
                     "display": "3.31",
                     "verified": true
                   },
@@ -833,14 +824,14 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_c1b2f1ca20ec",
+          "id": "wid_19a85b9bc112",
           "type": "chart",
           "title": "Inflation, consumer prices, 2015 to 2020",
           "state": "draft",
           "width": "half",
-          "row_version": 1,
+          "row_version": 2,
           "schema_version": 1,
-          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 14, 2026.",
+          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
           "verified": {
             "n": 12,
             "m": 12
@@ -884,14 +875,14 @@ Answer `200`:
                   {
                     "x": "2015",
                     "y": 6.582154,
-                    "claim": "clm_e5d688399f6c",
+                    "claim": "clm_16cd103ada8a",
                     "display": "6.58",
                     "verified": true
                   },
                   {
                     "x": "2016",
                     "y": 6.29725,
-                    "claim": "clm_8a4068e6652b",
+                    "claim": "clm_c5ef46e9bcfe",
                     "display": "6.30",
                     "verified": true
                   },
@@ -905,14 +896,14 @@ Answer `200`:
                   {
                     "x": "2015",
                     "y": 5.589686,
-                    "claim": "clm_a1054bbc1d65",
+                    "claim": "clm_7a08754bf07b",
                     "display": "5.59",
                     "verified": true
                   },
                   {
                     "x": "2016",
                     "y": 5.706375,
-                    "claim": "clm_47a64e6b7fac",
+                    "claim": "clm_b864fde97926",
                     "display": "5.71",
                     "verified": true
                   },
@@ -932,8 +923,8 @@ Answer `200`:
     "…"
   ],
   "claims": {
-    "clm_e5d688399f6c": {
-      "id": "clm_e5d688399f6c",
+    "clm_16cd103ada8a": {
+      "id": "clm_16cd103ada8a",
       "value": "6.582154",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -941,8 +932,8 @@ Answer `200`:
       "period": "2015",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_8a4068e6652b": {
-      "id": "clm_8a4068e6652b",
+    "clm_c5ef46e9bcfe": {
+      "id": "clm_c5ef46e9bcfe",
       "value": "6.29725",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -950,8 +941,8 @@ Answer `200`:
       "period": "2016",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_264d684ee1c1": {
-      "id": "clm_264d684ee1c1",
+    "clm_1eb1935abc02": {
+      "id": "clm_1eb1935abc02",
       "value": "8.00565",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -959,8 +950,8 @@ Answer `200`:
       "period": "2017",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_cc306790e6d0": {
-      "id": "clm_cc306790e6d0",
+    "clm_bbea092b44c2": {
+      "id": "clm_bbea092b44c2",
       "value": "4.689806",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -968,8 +959,8 @@ Answer `200`:
       "period": "2018",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_530616aa80a9": {
-      "id": "clm_530616aa80a9",
+    "clm_4de456f0b718": {
+      "id": "clm_4de456f0b718",
       "value": "5.239638",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -977,8 +968,8 @@ Answer `200`:
       "period": "2019",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_ee7d644bb99e": {
-      "id": "clm_ee7d644bb99e",
+    "clm_371a744df91f": {
+      "id": "clm_371a744df91f",
       "value": "5.405162",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -986,8 +977,8 @@ Answer `200`:
       "period": "2020",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_a1054bbc1d65": {
-      "id": "clm_a1054bbc1d65",
+    "clm_7a08754bf07b": {
+      "id": "clm_7a08754bf07b",
       "value": "5.589686",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -995,8 +986,8 @@ Answer `200`:
       "period": "2015",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_47a64e6b7fac": {
-      "id": "clm_47a64e6b7fac",
+    "clm_b864fde97926": {
+      "id": "clm_b864fde97926",
       "value": "5.706375",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1004,8 +995,8 @@ Answer `200`:
       "period": "2016",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_3e95d840a923": {
-      "id": "clm_3e95d840a923",
+    "clm_cd49a5db7dae": {
+      "id": "clm_cd49a5db7dae",
       "value": "5.209717",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1013,8 +1004,8 @@ Answer `200`:
       "period": "2017",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_d9ee4f5d84c1": {
-      "id": "clm_d9ee4f5d84c1",
+    "clm_3fc6eef87e79": {
+      "id": "clm_3fc6eef87e79",
       "value": "2.616012",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1022,8 +1013,8 @@ Answer `200`:
       "period": "2018",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_85698095c02e": {
-      "id": "clm_85698095c02e",
+    "clm_bcee25f7c527": {
+      "id": "clm_bcee25f7c527",
       "value": "2.867588",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1031,8 +1022,8 @@ Answer `200`:
       "period": "2019",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_15f695076693": {
-      "id": "clm_15f695076693",
+    "clm_14d537a6bfee": {
+      "id": "clm_14d537a6bfee",
       "value": "3.313323",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1079,7 +1070,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_ce9e59f85d99"
+  "job_id": "job_8eb66e25c058"
 }
 ```
 
@@ -1144,9 +1135,7 @@ Answer `202`:
 | `intake.period.to` | integer | yes |  |
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
-| `intake.pages` | list of PageChoice or null | no |  |
-| `intake.pages.template` | text | yes |  |
-| `intake.pages.layout` | text | no |  |
+| `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -1160,7 +1149,7 @@ Answer `202`:
 | `pages[].columns` | integer | yes |  |
 | `pages[].widgets` | list of Widget | yes |  |
 | `pages[].widgets[].id` | text | yes |  |
-| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `pages[].widgets[].title` | text | yes |  |
 | `pages[].widgets[].state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `pages[].widgets[].width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -1169,7 +1158,7 @@ Answer `202`:
 | `pages[].widgets[].source_line` | text or null | no | Where the numbers come from and when they were fetched. |
 | `pages[].widgets[].verified` | Verified or null | no | n numbers match their claim, of m numbers shown. |
 | `pages[].widgets[].failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `pages[].widgets[].plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `pages[].widgets[].plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `pages[].widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1181,19 +1170,19 @@ Answer `202`:
 ```sh
 curl -X PUT 'http://localhost:8000/api/v1/reports/<id>/outline' \
   -H 'content-type: application/json' \
-  -d '{"row_version": 3, "pages": [{"id": "pg_7cd33bb26ffd", "widgets": [{"id": "wid_8d757b027978"}, {"id": "wid_c1b2f1ca20ec"}, "…"]}, {"id": "pg_13459c2888fd", "widgets": [{"id": "wid_e073faf4ebc5"}]}, "…"]}'
+  -d '{"row_version": 3, "pages": [{"id": "pg_ca521c775305", "widgets": [{"id": "wid_834ac6bd1ff3"}, {"id": "wid_19a85b9bc112"}]}, {"id": "pg_98874918ddfd", "widgets": [{"id": "wid_0f7d01a23087"}]}, "…"]}'
 ```
 
 Answer `200`:
 
 ```json
 {
-  "id": "rep_af8b59dc75a5",
+  "id": "rep_118cb30062e2",
   "title": "Inflation in Kenya and Uganda",
   "status": "outline",
   "row_version": 4,
-  "created_at": "2026-12-14T02:56:24Z",
-  "updated_at": "2026-12-14T02:56:24Z",
+  "created_at": "2026-12-21T00:02:54Z",
+  "updated_at": "2026-12-21T00:02:54Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1247,12 +1236,12 @@ Answer `200`:
   "current_version": null,
   "pages": [
     {
-      "id": "pg_7cd33bb26ffd",
+      "id": "pg_ca521c775305",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_8d757b027978",
+          "id": "wid_834ac6bd1ff3",
           "type": "narrative",
           "title": "Text",
           "state": "planned",
@@ -1269,7 +1258,7 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_c1b2f1ca20ec",
+          "id": "wid_19a85b9bc112",
           "type": "chart",
           "title": "Inflation, consumer prices, 2015 to 2020",
           "state": "planned",
@@ -1299,17 +1288,16 @@ Answer `200`:
           "insight": null,
           "proposal": null,
           "…": "1 more"
-        },
-        "…"
+        }
       ]
     },
     {
-      "id": "pg_13459c2888fd",
+      "id": "pg_98874918ddfd",
       "title": "Data table",
       "columns": 1,
       "widgets": [
         {
-          "id": "wid_e073faf4ebc5",
+          "id": "wid_0f7d01a23087",
           "type": "table",
           "title": "Inflation, consumer prices by year",
           "state": "planned",
@@ -1383,7 +1371,7 @@ Answer `200`:
 | `columns` | integer | yes |  |
 | `widgets` | list of Widget | yes |  |
 | `widgets[].id` | text | yes |  |
-| `widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `widgets[].title` | text | yes |  |
 | `widgets[].state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `widgets[].width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -1394,10 +1382,11 @@ Answer `200`:
 | `widgets[].verified.n` | integer | yes |  |
 | `widgets[].verified.m` | integer | yes |  |
 | `widgets[].failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `widgets[].plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `widgets[].plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `widgets[].plan.indicator` | IndicatorPlan | yes |  |
 | `widgets[].plan.economies` | list of text | yes |  |
 | `widgets[].plan.period` | Period | yes |  |
+| `widgets[].plan.elements` | list of Element | yes |  |
 | `widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1425,7 +1414,7 @@ Answer `201`:
 
 ```json
 {
-  "id": "pg_04129caf885b",
+  "id": "pg_632c46091246",
   "title": "Annex",
   "columns": 2,
   "widgets": []
@@ -1471,7 +1460,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_76904decb7b4"
+  "job_id": "job_a7bcb722f5e0"
 }
 ```
 
@@ -1607,9 +1596,7 @@ The widgets stay as they are.
 | `intake.period.to` | integer | yes |  |
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
-| `intake.pages` | list of PageChoice or null | no |  |
-| `intake.pages.template` | text | yes |  |
-| `intake.pages.layout` | text | no |  |
+| `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -1623,7 +1610,7 @@ The widgets stay as they are.
 | `pages[].columns` | integer | yes |  |
 | `pages[].widgets` | list of Widget | yes |  |
 | `pages[].widgets[].id` | text | yes |  |
-| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `pages[].widgets[].title` | text | yes |  |
 | `pages[].widgets[].state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `pages[].widgets[].width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -1632,7 +1619,7 @@ The widgets stay as they are.
 | `pages[].widgets[].source_line` | text or null | no | Where the numbers come from and when they were fetched. |
 | `pages[].widgets[].verified` | Verified or null | no | n numbers match their claim, of m numbers shown. |
 | `pages[].widgets[].failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `pages[].widgets[].plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `pages[].widgets[].plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `pages[].widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1651,12 +1638,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_af8b59dc75a5",
+  "id": "rep_118cb30062e2",
   "title": "Inflation in Kenya and Uganda",
   "status": "intake",
   "row_version": 2,
-  "created_at": "2026-12-14T02:56:24Z",
-  "updated_at": "2026-12-14T02:56:24Z",
+  "created_at": "2026-12-21T00:02:54Z",
+  "updated_at": "2026-12-21T00:02:54Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1761,9 +1748,7 @@ Answer `200`:
 | `intake.period.to` | integer | yes |  |
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
-| `intake.pages` | list of PageChoice or null | no |  |
-| `intake.pages.template` | text | yes |  |
-| `intake.pages.layout` | text | no |  |
+| `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -1777,7 +1762,7 @@ Answer `200`:
 | `pages[].columns` | integer | yes |  |
 | `pages[].widgets` | list of Widget | yes |  |
 | `pages[].widgets[].id` | text | yes |  |
-| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map or image.; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `pages[].widgets[].type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
 | `pages[].widgets[].title` | text | yes |  |
 | `pages[].widgets[].state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
 | `pages[].widgets[].width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
@@ -1786,7 +1771,7 @@ Answer `200`:
 | `pages[].widgets[].source_line` | text or null | no | Where the numbers come from and when they were fetched. |
 | `pages[].widgets[].verified` | Verified or null | no | n numbers match their claim, of m numbers shown. |
 | `pages[].widgets[].failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
-| `pages[].widgets[].plan` | WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `pages[].widgets[].plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
 | `pages[].widgets[].content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1803,12 +1788,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_e39856bc5cd8",
+  "id": "rep_cca636f88277",
   "title": "Inflation in Kenya and Uganda",
   "status": "outline",
   "row_version": 6,
-  "created_at": "2026-12-14T02:56:24Z",
-  "updated_at": "2026-12-14T02:56:24Z",
+  "created_at": "2026-12-21T00:02:55Z",
+  "updated_at": "2026-12-21T00:02:55Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1862,12 +1847,12 @@ Answer `200`:
   "current_version": null,
   "pages": [
     {
-      "id": "pg_288512d13abe",
+      "id": "pg_e785ebd63554",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_7a7a76f63e1c",
+          "id": "wid_adcdcf89d8e5",
           "type": "narrative",
           "title": "Text",
           "state": "planned",
@@ -1884,7 +1869,7 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_2e2f7a2115f3",
+          "id": "wid_2d47f60502b4",
           "type": "chart",
           "title": "Inflation, consumer prices, 2015 to 2020",
           "state": "planned",
@@ -1914,17 +1899,16 @@ Answer `200`:
           "insight": null,
           "proposal": null,
           "…": "1 more"
-        },
-        "…"
+        }
       ]
     },
     {
-      "id": "pg_6cfa96ee512e",
+      "id": "pg_3e65b2812956",
       "title": "Data table",
       "columns": 1,
       "widgets": [
         {
-          "id": "wid_c639a6db26b9",
+          "id": "wid_afa1071a87e7",
           "type": "table",
           "title": "Inflation, consumer prices by year",
           "state": "planned",
@@ -2049,7 +2033,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "ad491c87d5cb"
+  "correlation_id": "1c87ed431d74"
 }
 ```
 
@@ -2069,7 +2053,7 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "ad491c87d5cb"
+  "correlation_id": "1c87ed431d74"
 }
 ```
 
@@ -2156,13 +2140,13 @@ Answer `200`:
 ```json
 [
   {
-    "id": "ver_c065f73e0667",
+    "id": "ver_281bfff8479c",
     "number": 1,
     "event": "generation_complete",
-    "created_at": "2026-12-14T02:56:24Z",
+    "created_at": "2026-12-21T00:02:55Z",
     "verified": {
-      "n": 48,
-      "m": 48
+      "n": 30,
+      "m": 30
     },
     "checks": null
   }
