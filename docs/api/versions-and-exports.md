@@ -36,13 +36,13 @@ Answer `200`:
 
 ```json
 {
-  "id": "exp_38491deb60af",
-  "version_id": "ver_77ff1d97dbde",
+  "id": "exp_c2b5b25fb261",
+  "version_id": "ver_7f9686da18ff",
   "status": "ready",
   "format": "pdf",
-  "file_name": "Inflation in Kenya and Uganda v2.pdf",
-  "size_bytes": 24799,
-  "created_at": "2026-12-21T00:02:55Z"
+  "file_name": "Inflation in Kenya v2.pdf",
+  "size_bytes": 24784,
+  "created_at": "2026-12-21T15:56:07Z"
 }
 ```
 
@@ -77,7 +77,7 @@ Answer `200`:
 ```json
 {
   "_file": "application/pdf",
-  "bytes": 24799
+  "bytes": 24784
 }
 ```
 
@@ -129,28 +129,28 @@ Answer `200`:
 
 ```json
 {
-  "id": "ver_77ff1d97dbde",
+  "id": "ver_7f9686da18ff",
   "number": 2,
   "event": "finalised",
-  "created_at": "2026-12-21T00:02:55Z",
+  "created_at": "2026-12-21T15:56:07Z",
   "verified": {
     "n": 30,
     "m": 30
   },
   "checks": {
-    "run_id": "chk_1cc4230f46ec",
+    "run_id": "chk_6b250e55fed9",
     "decision": "pass",
     "blocking": 0,
     "warn": 0,
     "info": 0
   },
   "report": {
-    "id": "rep_118cb30062e2",
-    "title": "Inflation in Kenya and Uganda",
+    "id": "rep_101d4ad07e79",
+    "title": "Inflation in Kenya",
     "status": "finalised",
-    "row_version": 19,
-    "created_at": "2026-12-21T00:02:54Z",
-    "updated_at": "2026-12-21T00:02:55Z",
+    "row_version": 20,
+    "created_at": "2026-12-21T15:56:07Z",
+    "updated_at": "2026-12-21T15:56:07Z",
     "owner": {
       "id": "usr_dev",
       "name": "Dev Author"
@@ -202,24 +202,24 @@ Answer `200`:
       "m": 30
     },
     "current_version": {
-      "id": "ver_77ff1d97dbde",
+      "id": "ver_7f9686da18ff",
       "number": 2,
       "event": "finalised"
     },
     "pages": [
       {
-        "id": "pg_632c46091246",
+        "id": "pg_863a6c9b1e86",
         "title": "Annex A",
         "columns": 2,
         "widgets": []
       },
       {
-        "id": "pg_ca521c775305",
+        "id": "pg_ebd0e4facef3",
         "title": "Header and charts",
         "columns": 2,
         "widgets": [
           {
-            "id": "wid_834ac6bd1ff3",
+            "id": "wid_cc978afa3076",
             "type": "narrative",
             "title": "Summary of the findings",
             "state": "finalised",
@@ -242,7 +242,7 @@ Answer `200`:
                       "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                     },
                     {
-                      "claim": "clm_371a744df91f",
+                      "claim": "clm_fcd0db3f2601",
                       "display": "5.41",
                       "verified": true
                     },
@@ -256,7 +256,7 @@ Answer `200`:
                       "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                     },
                     {
-                      "claim": "clm_14d537a6bfee",
+                      "claim": "clm_6f411ce956af",
                       "display": "3.31",
                       "verified": true
                     },
@@ -270,9 +270,9 @@ Answer `200`:
             "…": "1 more"
           },
           {
-            "id": "wid_19a85b9bc112",
+            "id": "wid_eb66ad02eba6",
             "type": "chart",
-            "title": "Inflation, consumer prices, 2015 to 2020",
+            "title": "Inflation, consumer prices growth, 2015 to 2020",
             "state": "finalised",
             "width": "half",
             "row_version": 2,
@@ -321,14 +321,14 @@ Answer `200`:
                     {
                       "x": "2015",
                       "y": 6.582154,
-                      "claim": "clm_16cd103ada8a",
+                      "claim": "clm_1086d54a9f63",
                       "display": "6.58",
                       "verified": true
                     },
                     {
                       "x": "2016",
                       "y": 6.29725,
-                      "claim": "clm_c5ef46e9bcfe",
+                      "claim": "clm_1ed4e7f79469",
                       "display": "6.30",
                       "verified": true
                     },
@@ -342,14 +342,14 @@ Answer `200`:
                     {
                       "x": "2015",
                       "y": 5.589686,
-                      "claim": "clm_7a08754bf07b",
+                      "claim": "clm_b20c22d5a4b4",
                       "display": "5.59",
                       "verified": true
                     },
                     {
                       "x": "2016",
                       "y": 5.706375,
-                      "claim": "clm_b864fde97926",
+                      "claim": "clm_9064b5551937",
                       "display": "5.71",
                       "verified": true
                     },
@@ -357,7 +357,7 @@ Answer `200`:
                   ]
                 }
               ],
-              "description": "Line chart of Inflation, consumer prices in Kenya, Uganda from 2015 to 2020."
+              "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
             },
             "insight": null,
             "proposal": null,
@@ -369,8 +369,8 @@ Answer `200`:
       "…"
     ],
     "claims": {
-      "clm_16cd103ada8a": {
-        "id": "clm_16cd103ada8a",
+      "clm_1086d54a9f63": {
+        "id": "clm_1086d54a9f63",
         "value": "6.582154",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -378,8 +378,8 @@ Answer `200`:
         "period": "2015",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_c5ef46e9bcfe": {
-        "id": "clm_c5ef46e9bcfe",
+      "clm_1ed4e7f79469": {
+        "id": "clm_1ed4e7f79469",
         "value": "6.29725",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -387,8 +387,8 @@ Answer `200`:
         "period": "2016",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_1eb1935abc02": {
-        "id": "clm_1eb1935abc02",
+      "clm_e38715df6039": {
+        "id": "clm_e38715df6039",
         "value": "8.00565",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -396,8 +396,8 @@ Answer `200`:
         "period": "2017",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_bbea092b44c2": {
-        "id": "clm_bbea092b44c2",
+      "clm_ed555067d69c": {
+        "id": "clm_ed555067d69c",
         "value": "4.689806",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -405,8 +405,8 @@ Answer `200`:
         "period": "2018",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_4de456f0b718": {
-        "id": "clm_4de456f0b718",
+      "clm_3e68744eb3f0": {
+        "id": "clm_3e68744eb3f0",
         "value": "5.239638",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -414,8 +414,8 @@ Answer `200`:
         "period": "2019",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_371a744df91f": {
-        "id": "clm_371a744df91f",
+      "clm_fcd0db3f2601": {
+        "id": "clm_fcd0db3f2601",
         "value": "5.405162",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -423,8 +423,8 @@ Answer `200`:
         "period": "2020",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_7a08754bf07b": {
-        "id": "clm_7a08754bf07b",
+      "clm_b20c22d5a4b4": {
+        "id": "clm_b20c22d5a4b4",
         "value": "5.589686",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -432,8 +432,8 @@ Answer `200`:
         "period": "2015",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_b864fde97926": {
-        "id": "clm_b864fde97926",
+      "clm_9064b5551937": {
+        "id": "clm_9064b5551937",
         "value": "5.706375",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -441,8 +441,8 @@ Answer `200`:
         "period": "2016",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_cd49a5db7dae": {
-        "id": "clm_cd49a5db7dae",
+      "clm_38b572aab13b": {
+        "id": "clm_38b572aab13b",
         "value": "5.209717",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -450,8 +450,8 @@ Answer `200`:
         "period": "2017",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_3fc6eef87e79": {
-        "id": "clm_3fc6eef87e79",
+      "clm_c1b5ac4f0277": {
+        "id": "clm_c1b5ac4f0277",
         "value": "2.616012",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -459,8 +459,8 @@ Answer `200`:
         "period": "2018",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_bcee25f7c527": {
-        "id": "clm_bcee25f7c527",
+      "clm_6f837f553e4b": {
+        "id": "clm_6f837f553e4b",
         "value": "2.867588",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -468,8 +468,8 @@ Answer `200`:
         "period": "2019",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_14d537a6bfee": {
-        "id": "clm_14d537a6bfee",
+      "clm_6f411ce956af": {
+        "id": "clm_6f411ce956af",
         "value": "3.313323",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -481,7 +481,7 @@ Answer `200`:
   },
   "claims": [
     {
-      "id": "clm_16cd103ada8a",
+      "id": "clm_1086d54a9f63",
       "origin": "platform_from_source",
       "kind": "observed",
       "value": "6.582154",
@@ -512,11 +512,11 @@ Answer `200`:
         "source_row_id": "WB_WDI|WB_WDI_FP_CPI_TOTL_ZG|KEN|2015",
         "mcp_claim_id": "2779a71b"
       },
-      "retrieved_at": "2026-12-21T00:02:54Z",
+      "retrieved_at": "2026-12-21T15:56:07Z",
       "…": "6 more"
     },
     {
-      "id": "clm_c5ef46e9bcfe",
+      "id": "clm_1ed4e7f79469",
       "origin": "platform_from_source",
       "kind": "observed",
       "value": "6.29725",
@@ -547,7 +547,7 @@ Answer `200`:
         "source_row_id": "WB_WDI|WB_WDI_FP_CPI_TOTL_ZG|KEN|2016",
         "mcp_claim_id": "b7340e31"
       },
-      "retrieved_at": "2026-12-21T00:02:54Z",
+      "retrieved_at": "2026-12-21T15:56:07Z",
       "…": "6 more"
     },
     "…"
@@ -634,8 +634,8 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_bedd5b830eb4",
-  "export_id": "exp_38491deb60af"
+  "job_id": "job_897032526b5f",
+  "export_id": "exp_c2b5b25fb261"
 }
 ```
 
@@ -672,12 +672,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_118cb30062e2",
-  "title": "Inflation in Kenya and Uganda",
+  "id": "rep_101d4ad07e79",
+  "title": "Inflation in Kenya",
   "status": "finalised",
-  "row_version": 19,
-  "created_at": "2026-12-21T00:02:54Z",
-  "updated_at": "2026-12-21T00:02:55Z",
+  "row_version": 20,
+  "created_at": "2026-12-21T15:56:07Z",
+  "updated_at": "2026-12-21T15:56:07Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -729,24 +729,24 @@ Answer `200`:
     "m": 30
   },
   "current_version": {
-    "id": "ver_77ff1d97dbde",
+    "id": "ver_7f9686da18ff",
     "number": 2,
     "event": "finalised"
   },
   "pages": [
     {
-      "id": "pg_632c46091246",
+      "id": "pg_863a6c9b1e86",
       "title": "Annex A",
       "columns": 2,
       "widgets": []
     },
     {
-      "id": "pg_ca521c775305",
+      "id": "pg_ebd0e4facef3",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_834ac6bd1ff3",
+          "id": "wid_cc978afa3076",
           "type": "narrative",
           "title": "Summary of the findings",
           "state": "finalised",
@@ -769,7 +769,7 @@ Answer `200`:
                     "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                   },
                   {
-                    "claim": "clm_371a744df91f",
+                    "claim": "clm_fcd0db3f2601",
                     "display": "5.41",
                     "verified": true
                   },
@@ -783,7 +783,7 @@ Answer `200`:
                     "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                   },
                   {
-                    "claim": "clm_14d537a6bfee",
+                    "claim": "clm_6f411ce956af",
                     "display": "3.31",
                     "verified": true
                   },
@@ -797,9 +797,9 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_19a85b9bc112",
+          "id": "wid_eb66ad02eba6",
           "type": "chart",
-          "title": "Inflation, consumer prices, 2015 to 2020",
+          "title": "Inflation, consumer prices growth, 2015 to 2020",
           "state": "finalised",
           "width": "half",
           "row_version": 2,
@@ -848,14 +848,14 @@ Answer `200`:
                   {
                     "x": "2015",
                     "y": 6.582154,
-                    "claim": "clm_16cd103ada8a",
+                    "claim": "clm_1086d54a9f63",
                     "display": "6.58",
                     "verified": true
                   },
                   {
                     "x": "2016",
                     "y": 6.29725,
-                    "claim": "clm_c5ef46e9bcfe",
+                    "claim": "clm_1ed4e7f79469",
                     "display": "6.30",
                     "verified": true
                   },
@@ -869,14 +869,14 @@ Answer `200`:
                   {
                     "x": "2015",
                     "y": 5.589686,
-                    "claim": "clm_7a08754bf07b",
+                    "claim": "clm_b20c22d5a4b4",
                     "display": "5.59",
                     "verified": true
                   },
                   {
                     "x": "2016",
                     "y": 5.706375,
-                    "claim": "clm_b864fde97926",
+                    "claim": "clm_9064b5551937",
                     "display": "5.71",
                     "verified": true
                   },
@@ -884,7 +884,7 @@ Answer `200`:
                 ]
               }
             ],
-            "description": "Line chart of Inflation, consumer prices in Kenya, Uganda from 2015 to 2020."
+            "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
           },
           "insight": null,
           "proposal": null,
@@ -896,8 +896,8 @@ Answer `200`:
     "…"
   ],
   "claims": {
-    "clm_16cd103ada8a": {
-      "id": "clm_16cd103ada8a",
+    "clm_1086d54a9f63": {
+      "id": "clm_1086d54a9f63",
       "value": "6.582154",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -905,8 +905,8 @@ Answer `200`:
       "period": "2015",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_c5ef46e9bcfe": {
-      "id": "clm_c5ef46e9bcfe",
+    "clm_1ed4e7f79469": {
+      "id": "clm_1ed4e7f79469",
       "value": "6.29725",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -914,8 +914,8 @@ Answer `200`:
       "period": "2016",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_1eb1935abc02": {
-      "id": "clm_1eb1935abc02",
+    "clm_e38715df6039": {
+      "id": "clm_e38715df6039",
       "value": "8.00565",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -923,8 +923,8 @@ Answer `200`:
       "period": "2017",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_bbea092b44c2": {
-      "id": "clm_bbea092b44c2",
+    "clm_ed555067d69c": {
+      "id": "clm_ed555067d69c",
       "value": "4.689806",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -932,8 +932,8 @@ Answer `200`:
       "period": "2018",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_4de456f0b718": {
-      "id": "clm_4de456f0b718",
+    "clm_3e68744eb3f0": {
+      "id": "clm_3e68744eb3f0",
       "value": "5.239638",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -941,8 +941,8 @@ Answer `200`:
       "period": "2019",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_371a744df91f": {
-      "id": "clm_371a744df91f",
+    "clm_fcd0db3f2601": {
+      "id": "clm_fcd0db3f2601",
       "value": "5.405162",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -950,8 +950,8 @@ Answer `200`:
       "period": "2020",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_7a08754bf07b": {
-      "id": "clm_7a08754bf07b",
+    "clm_b20c22d5a4b4": {
+      "id": "clm_b20c22d5a4b4",
       "value": "5.589686",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -959,8 +959,8 @@ Answer `200`:
       "period": "2015",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_b864fde97926": {
-      "id": "clm_b864fde97926",
+    "clm_9064b5551937": {
+      "id": "clm_9064b5551937",
       "value": "5.706375",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -968,8 +968,8 @@ Answer `200`:
       "period": "2016",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_cd49a5db7dae": {
-      "id": "clm_cd49a5db7dae",
+    "clm_38b572aab13b": {
+      "id": "clm_38b572aab13b",
       "value": "5.209717",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -977,8 +977,8 @@ Answer `200`:
       "period": "2017",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_3fc6eef87e79": {
-      "id": "clm_3fc6eef87e79",
+    "clm_c1b5ac4f0277": {
+      "id": "clm_c1b5ac4f0277",
       "value": "2.616012",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -986,8 +986,8 @@ Answer `200`:
       "period": "2018",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_bcee25f7c527": {
-      "id": "clm_bcee25f7c527",
+    "clm_6f837f553e4b": {
+      "id": "clm_6f837f553e4b",
       "value": "2.867588",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -995,8 +995,8 @@ Answer `200`:
       "period": "2019",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_14d537a6bfee": {
-      "id": "clm_14d537a6bfee",
+    "clm_6f411ce956af": {
+      "id": "clm_6f411ce956af",
       "value": "3.313323",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1052,15 +1052,15 @@ Answer `200`:
 [
   {
     "version": {
-      "id": "ver_281bfff8479c",
+      "id": "ver_062c8c0f1845",
       "number": 1,
       "event": "generation_complete"
     },
-    "created_at": "2026-12-21T00:02:55Z",
+    "created_at": "2026-12-21T15:56:07Z",
     "widget": {
-      "id": "wid_19a85b9bc112",
+      "id": "wid_eb66ad02eba6",
       "type": "chart",
-      "title": "Inflation, consumer prices, 2015 to 2020",
+      "title": "Inflation, consumer prices growth, 2015 to 2020",
       "state": "draft",
       "width": "half",
       "row_version": 1,
@@ -1109,14 +1109,14 @@ Answer `200`:
               {
                 "x": "2015",
                 "y": 6.582154,
-                "claim": "clm_16cd103ada8a",
+                "claim": "clm_1086d54a9f63",
                 "display": "6.58",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 6.29725,
-                "claim": "clm_c5ef46e9bcfe",
+                "claim": "clm_1ed4e7f79469",
                 "display": "6.30",
                 "verified": true
               },
@@ -1130,14 +1130,14 @@ Answer `200`:
               {
                 "x": "2015",
                 "y": 5.589686,
-                "claim": "clm_7a08754bf07b",
+                "claim": "clm_b20c22d5a4b4",
                 "display": "5.59",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 5.706375,
-                "claim": "clm_b864fde97926",
+                "claim": "clm_9064b5551937",
                 "display": "5.71",
                 "verified": true
               },
@@ -1145,7 +1145,7 @@ Answer `200`:
             ]
           }
         ],
-        "description": "Line chart of Inflation, consumer prices in Kenya, Uganda from 2015 to 2020."
+        "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
       },
       "insight": null,
       "proposal": null,

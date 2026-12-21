@@ -20,9 +20,11 @@ A request with no values at all is answered with 200 and series: [].
 | `indicators[].database_id` | text | yes | max length `60`; pattern `^[A-Za-z0-9_.\-]{2,60}$` |
 | `indicators[].indicator_id` | text | yes | max length `100`; pattern `^[A-Za-z0-9_.\-]{2,100}$` |
 | `economies` | list of text | yes | Economy codes (ISO 3166 alpha-3 such as KEN, or a group code such as LIC). Name each once. |
-| `period` | Period | yes | The first and the last year, both included. |
+| `period` | Period | yes | The first and the last year, both included. from_month and to_month narrow it to months, for the indicators that have monthly values. |
 | `period.from` | integer | yes |  |
 | `period.to` | integer | yes |  |
+| `period.from_month` | integer or null | no |  |
+| `period.to_month` | integer or null | no |  |
 | `filters` | object or null | no | One value of a dimension, for example {"SEX": "_T"}. Left out, the totals. The values: GET /indicators/{database_id}/{indicator_id}/dimensions. |
 | `latest_only` | true or false | no | true gives the last year with a value for each economy, for a key figure. |
 
@@ -41,6 +43,7 @@ A request with no values at all is answered with 200 and series: [].
 | `series[].unit` | text or null | yes |  |
 | `series[].points` | list of DataPoint | yes |  |
 | `series[].points[].year` | integer | yes | The year of the value. |
+| `series[].points[].period` | text | yes | The period as the source has it: 2023, 2023-Q4 or 2023-12. |
 | `series[].points[].value` | number | yes | The value as a number, multiplied by its unit multiplier. |
 | `series[].points[].claim_id` | text | yes | The claim of this value: GET /claims/{id} gives its source, the date it was fetched and the method. |
 | `coverage` | list of EconomyCoverage | yes | The first and the last year with a value inside the period, for each economy that has one. |
@@ -83,13 +86,15 @@ Answer `200`:
       "points": [
         {
           "year": 2015,
+          "period": "2015",
           "value": 6.582154,
-          "claim_id": "clm_30ccaac1c373"
+          "claim_id": "clm_96451244df1e"
         },
         {
           "year": 2016,
+          "period": "2016",
           "value": 6.29725,
-          "claim_id": "clm_eacd5bc421f6"
+          "claim_id": "clm_bf4ff8de1e7c"
         },
         "…"
       ]
@@ -108,13 +113,15 @@ Answer `200`:
       "points": [
         {
           "year": 2015,
+          "period": "2015",
           "value": 5.589686,
-          "claim_id": "clm_f801dd45a992"
+          "claim_id": "clm_02f563c5e4f6"
         },
         {
           "year": 2016,
+          "period": "2016",
           "value": 5.706375,
-          "claim_id": "clm_b1f56b3eb950"
+          "claim_id": "clm_63925efd109c"
         },
         "…"
       ]
@@ -135,8 +142,8 @@ Answer `200`:
   "missing": [],
   "citation": "World Bank, World Development Indicators (2026).",
   "source_url": "https://data360.worldbank.org/en/indicator/WB_WDI_FP_CPI_TOTL_ZG",
-  "retrieved_at": "2026-12-21T00:02:54Z",
-  "query_id": "qry_12637b9a0f94",
+  "retrieved_at": "2026-12-21T15:56:07Z",
+  "query_id": "qry_a0306b8cb976",
   "stale": false
 }
 ```
@@ -152,21 +159,46 @@ Answer `200`:
 
 **Has the AI model correct the spelling of what was typed into the text boxes of a request.**
 
-`available` is false when no model is set up, AI work is stopped, the allowance is used up or the model gave no answer.
+available is false when no model is set up, AI work is stopped, the allowance is used up or the model gave no answer.
 The texts then come back as they were sent, and the author goes on with them.
 
 **Request body** (`application/json`)
 
 | Field | Type | Required | What it is |
 |---|---|---|---|
-| `texts` | object of text | yes | The texts, each under a name of the caller's choice. At most 10, each of at most 2000 characters. |
+| `texts` | Texts | yes |  |
 
 **Answer** `200` Successful Response
 
 | Field | Type | Required | What it is |
 |---|---|---|---|
-| `available` | true or false | yes | false when no AI model read the texts. |
-| `texts` | object of text | yes | The texts under the same names, corrected or as they were. |
+| `available` | true or false | yes |  |
+| `texts` | Texts | yes |  |
+
+**Example**
+
+```sh
+curl -X POST 'http://localhost:8000/api/v1/requests/correct' \
+  -H 'content-type: application/json' \
+  -d '{"texts": {"request": "Compair inflation in Kenya and Uganda", "audience": "Policy peers"}}'
+```
+
+Answer `200`:
+
+```json
+{
+  "available": false,
+  "texts": {
+    "request": "Compair inflation in Kenya and Uganda",
+    "audience": "Policy peers"
+  }
+}
+```
+
+**Errors**
+
+- `422`: The request is not valid. `errors` names each field.
+- `503`: Data360 or the AI model gave no answer.
 
 ---
 
@@ -189,6 +221,8 @@ and never guessed. The words are matched against Data360's own lists, and no AI 
 | `context.period` | Period or null | no |  |
 | `context.period.from` | integer | yes |  |
 | `context.period.to` | integer | yes |  |
+| `context.period.from_month` | integer or null | no |  |
+| `context.period.to_month` | integer or null | no |  |
 
 **Answer** `200` Successful Response
 
@@ -206,6 +240,8 @@ and never guessed. The words are matched against Data360's own lists, and no AI 
 | `fields.period` | Period or null | yes |  |
 | `fields.period.from` | integer | yes |  |
 | `fields.period.to` | integer | yes |  |
+| `fields.period.from_month` | integer or null | no |  |
+| `fields.period.to_month` | integer or null | no |  |
 | `question` | ParseQuestion or null | no | What to ask next while the request is incomplete: economies first, then indicators, then years. |
 | `question.topic` | text | yes | one of `economies`, `indicators`, `period` |
 | `question.suggestions` | list of text | yes |  |
