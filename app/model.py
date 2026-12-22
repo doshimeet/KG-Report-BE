@@ -197,17 +197,37 @@ def reason(error: BaseException) -> str:
     return "the answer was not the JSON object that was asked for."
 
 
+# How often a call is sent again after "too many requests" (429).
+MOST_RETRIES = 2
+
+
+def pause_before(error: urllib.error.HTTPError, attempt: int) -> float:
+    """Seconds to wait before sending a refused call again: what the service asks for, else 5 and then 10."""
+    try:
+        return max(float(error.headers["Retry-After"]), 0.5)
+    except (KeyError, TypeError, ValueError):
+        return 5.0 * attempt
+
+
 def ask(system: str, user: str, patience: float = PATIENCE, ledger: list | None = None) -> dict:
     """The model's reply to one request, which must be a JSON object. patience is the seconds to wait for it. The call is written
-    down in ledger, else in the list of its own for the request (usage.charged), else in used."""
+    down in ledger, else in the list of its own for the request (usage.charged), else in used.
+
+    A service that answers "too many requests" is asked again, as long as the pauses together fit in patience."""
     active = mode()
     calls = ledger if ledger is not None else (used if apart.get() is None else apart.get())
+    send = _ask_apim_claude if active == "apim" else _ask_gateway if active == "gateway" else _ask_key
+    waited, attempt = 0.0, 1
     try:
-        if active == "apim":
-            return _ask_apim_claude(system, user, calls, patience)
-        if active == "gateway":
-            return _ask_gateway(system, user, calls, patience)
-        return _ask_key(system, user, calls, patience)
+        while True:
+            try:
+                return send(system, user, calls, patience)
+            except urllib.error.HTTPError as error:
+                if error.code != 429 or attempt > MOST_RETRIES or waited + (pause := pause_before(error, attempt)) > patience:
+                    raise
+                log.info("the AI model is busy (429): asking again in %.1f s", pause)
+                time.sleep(pause)
+                waited, attempt = waited + pause, attempt + 1
     except (OSError, ValueError, LookupError, TypeError, AttributeError) as error:
         log.warning("the AI model was not used: %s", reason(error))
         raise Failure("model-unavailable", "The AI model gave no usable answer.") from error

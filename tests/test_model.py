@@ -3,6 +3,7 @@ import logging
 import re
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.error import HTTPError
 
 import pytest
 
@@ -292,3 +293,55 @@ def test_cancelling_assist_job_resets_widget_to_draft(client, draft, server):
     assert cancelled["status"] == "cancelled"
     now = client.get(f"/reports/{draft['id']}").json()
     assert now["pages"][0]["widgets"][0]["state"] == "draft"
+
+
+def busy(monkeypatch, times, after="2"):
+    """The service refuses the first calls with "too many requests". Returns the pauses made."""
+    calls, pauses = [], []
+
+    def send(system, user, ledger, patience):
+        calls.append(user)
+        if len(calls) <= times:
+            raise HTTPError("http://x", 429, "busy", {"Retry-After": after} if after else {}, None)
+        return {"text": "Hello"}
+
+    monkeypatch.setattr(model, "_ask_key", send)
+    monkeypatch.setattr(model.time, "sleep", pauses.append)
+    monkeypatch.setattr(settings, "model_url", "http://127.0.0.1:9/v1")
+    return pauses
+
+
+@pytest.mark.parametrize("after, waited", [("2", [2.0, 2.0]), (None, [5.0, 10.0])], ids=["as asked", "no time named"])
+def test_a_busy_model_is_asked_again(monkeypatch, after, waited):
+    pauses = busy(monkeypatch, 2, after)
+    assert model.ask("the rules", "the request") == {"text": "Hello"}
+    assert pauses == waited
+
+
+@pytest.mark.parametrize("times, after, patience", [(3, "2", 30), (1, "40", 30)], ids=["still busy", "too long to wait"])
+def test_a_model_that_stays_busy_is_a_failure(monkeypatch, times, after, patience):
+    pauses = busy(monkeypatch, times, after)
+    with pytest.raises(Failure):
+        model.ask("the rules", "the request", patience)
+    assert sum(pauses) <= patience
+
+
+LONG = {"text": "The value was high " * 12 + "[C5]."}
+
+
+def test_a_caption_that_is_too_long_goes_back_once(answers):
+    answers(LONG, {"text": "The latest value was [C5]."})
+    made = writer.insight("map", KENYA)
+    assert made["origin"] == "model" and len(answers.asked) == 2 and "at most 25 words" in answers.asked[1]
+
+
+def test_a_caption_that_stays_too_long_is_not_used(answers):
+    answers(LONG, LONG)
+    assert writer.insight("chart", KENYA)["origin"] == "template"
+
+
+def test_the_main_text_and_what_the_author_asks_may_be_longer(answers):
+    answers(LONG)
+    assert len(writer.by_model("text", KENYA)[1]) == 1
+    answers(LONG)
+    assert writer.insight("chart", KENYA, instruction="Say more.")["origin"] == "model"
