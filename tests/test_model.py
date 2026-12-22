@@ -108,7 +108,7 @@ def test_the_model_gets_the_facts_with_markers_and_the_reader(answers):
     request = answers.asked[0].split("\n")
     assert request[:6] == ["Facts:"] + [f"[C{n}] GDP per capita (constant 2015 US$), Kenya, {2018 + n}: {shown}" for n, shown
                                         in enumerate(("1,645.71", "1,609.33", "1,698.90", "1,747.53", "1,811.22"), 1)]
-    assert "Audience: Economists and analysts. Tone: Analytical." in request
+    assert "Tone: Analytical." in request and any(line.startswith("Audience: Economists and analysts.") for line in request)
 
 
 def test_a_marker_becomes_a_number_that_names_its_claim(answers):
@@ -180,11 +180,22 @@ def test_the_text_as_it_stands_and_what_the_author_asks_go_to_the_model(answers)
     assert answers.asked[0].endswith("The author asks: Make it shorter.")
 
 
-def test_too_many_facts_are_not_sent(answers, monkeypatch):
+def test_with_too_many_facts_the_telling_ones_are_sent(answers, monkeypatch):
     monkeypatch.setattr(writer, "MOST_FACTS", 4)
-    answers(GOOD)
-    assert text(writer.write(KENYA))[0].startswith("GDP per capita")
-    assert not answers.asked
+    answers({"text": "It was [C3] in 2023."})
+    assert text(writer.write(KENYA)) == ["It was [1,811.22] in 2023."]
+    facts = [line for line in answers.asked[0].split("\n") if line.startswith("[C")]
+    # The first, the lowest and the last, which is the highest as well.
+    assert [line.split(", ")[-1].split(":")[0] for line in facts] == ["2019", "2020", "2023"]
+    assert "first, the lowest, the highest and the last" in answers.asked[0]
+
+
+def test_with_far_too_many_only_the_two_ends_of_the_ranking_are_sent(monkeypatch):
+    monkeypatch.setattr(writer, "MOST_FACTS", 8)
+    made = [claim for number in range(10) for claim in series("1", str(number + 2), economy=(f"E{number}", f"Economy {number}"))]
+    kept, said = writer.telling(made)
+    assert {claim["economy"]["code"] for claim in kept} == {"E0", "E1", "E8", "E9"} and len(kept) == 8
+    assert "more economies" in said
 
 
 def test_a_report_written_by_the_model_is_checked_like_any_other(client, planned, run_jobs, answers):
@@ -197,7 +208,7 @@ def test_a_report_written_by_the_model_is_checked_like_any_other(client, planned
     assert {type: widget["insight"] and widget["insight"]["origin"] for type, widget in widgets.items()} == {
         "kpi": "model", "narrative": None, "chart": "model", "table": "model"}
     assert now["verified"] == {"n": 17, "m": 17}
-    assert "Audience: Economists and analysts. Tone: Analytical." in answers.asked[0]
+    assert "Audience: Economists and analysts." in answers.asked[0] and "Tone: Analytical." in answers.asked[0]
 
 
 def test_model_mode_off_disables_even_with_url(server, monkeypatch):

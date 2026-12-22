@@ -267,7 +267,8 @@ def add_from_chat(id: str, body: FromChat, user: Caller, session: db.Db) -> From
         made = [stored[old] | {"id": remap[old]} for old in claim_ids(widget["content"]) if old in stored]
         row = db.Widget(id=db.new_id("wid"), position=len(page.widgets), type=widget["type"], title=widget["title"],
                         state="draft", width="full" if widget["type"] == "chart" else "half", row_version=1, schema_version=1,
-                        plan=widget["plan"], content=content, source_line=builders.source_line(made) if made else None)
+                        plan=widget["plan"], content=content, source_line=builders.source_line(made) if made else None,
+                        layout=widget.get("layout"))
         page.widgets.append(row)
         added.append(row)
         message.body = {**message.body, "added": {**(message.body.get("added") or {}),

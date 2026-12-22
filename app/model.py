@@ -10,6 +10,7 @@ import re
 import ssl
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from contextvars import ContextVar
@@ -58,6 +59,11 @@ def mode() -> str:
     if chosen in ("key", ""):
         return "key" if settings.model_url else "off"
     return "off"
+
+
+def name() -> str:
+    """The ID of the model that answers now."""
+    return settings.apim_model_id if mode() == "apim" else settings.model_name
 
 
 def on() -> bool:
@@ -177,6 +183,20 @@ def _ask_apim_claude(system: str, user: str, ledger: list | None = None, patienc
     return _extract_json(text)
 
 
+def reason(error: BaseException) -> str:
+    """Why a call failed, for the log and app/model_check.py: the kind of error and what to do, never the reply or a setting."""
+    if isinstance(error, urllib.error.HTTPError):
+        return {401: "the login was refused (401). Check the token, or the client ID, secret and scope.",
+                403: "access was refused (403). The IP address of this computer may not be on the gateway's allowlist, or the model is not allowed for this login.",
+                404: "the address or the model name is not known (404).", 429: "too many requests (429). Try again later."}.get(
+                    error.code, f"the service answered with an error ({error.code}).")
+    if isinstance(error, TimeoutError) or isinstance(getattr(error, "reason", None), TimeoutError):
+        return "no answer in time. A gateway that does not have this computer's IP address on its allowlist can also stay silent."
+    if isinstance(error, OSError):
+        return f"the service cannot be reached ({type(getattr(error, 'reason', None) or error).__name__}). Check the address, the VPN and the IP allowlist."
+    return "the answer was not the JSON object that was asked for."
+
+
 def ask(system: str, user: str, patience: float = PATIENCE, ledger: list | None = None) -> dict:
     """The model's reply to one request, which must be a JSON object. patience is the seconds to wait for it. The call is written
     down in ledger, else in the list of its own for the request (usage.charged), else in used."""
@@ -189,4 +209,5 @@ def ask(system: str, user: str, patience: float = PATIENCE, ledger: list | None 
             return _ask_gateway(system, user, calls, patience)
         return _ask_key(system, user, calls, patience)
     except (OSError, ValueError, LookupError, TypeError, AttributeError) as error:
+        log.warning("the AI model was not used: %s", reason(error))
         raise Failure("model-unavailable", "The AI model gave no usable answer.") from error

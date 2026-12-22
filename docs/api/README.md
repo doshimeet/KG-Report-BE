@@ -54,6 +54,7 @@ The numbers behind every chart, and the reading of a request typed in words.
 | [`POST /data/query`](data-and-requests.md#post-dataquery) | The values of one or more indicators for some economies and years |
 | [`POST /requests/correct`](data-and-requests.md#post-requestscorrect) | Has the AI model correct the spelling of what was typed into the text boxes of a request |
 | [`POST /requests/parse`](data-and-requests.md#post-requestsparse) | Turns the conversation so far into the fields of a request, or says what is still missing |
+| [`POST /requests/widgets`](data-and-requests.md#post-requestswidgets) | Changes the widgets and the scope of a request as the author asks in words |
 
 ## [Lookups and indicators](lookups-and-indicators.md)
 

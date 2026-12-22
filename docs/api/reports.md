@@ -33,10 +33,10 @@ Answer `200`:
 ```json
 [
   {
-    "id": "rep_101d4ad07e79",
+    "id": "rep_2d1295e3da2d",
     "title": "Inflation in Kenya and Uganda",
     "status": "intake",
-    "updated_at": "2026-12-21T15:56:07Z",
+    "updated_at": "2026-12-22T17:12:17Z",
     "verified": null
   }
 ]
@@ -158,12 +158,12 @@ Answer `201`:
 
 ```json
 {
-  "id": "rep_101d4ad07e79",
+  "id": "rep_2d1295e3da2d",
   "title": "Inflation in Kenya and Uganda",
   "status": "intake",
   "row_version": 1,
-  "created_at": "2026-12-21T15:56:07Z",
-  "updated_at": "2026-12-21T15:56:07Z",
+  "created_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T17:12:17Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -344,12 +344,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_101d4ad07e79",
+  "id": "rep_2d1295e3da2d",
   "title": "Inflation in Kenya",
   "status": "intake",
   "row_version": 2,
-  "created_at": "2026-12-21T15:56:07Z",
-  "updated_at": "2026-12-21T15:56:07Z",
+  "created_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T17:12:17Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -506,12 +506,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_101d4ad07e79",
+  "id": "rep_2d1295e3da2d",
   "title": "Inflation in Kenya",
   "status": "intake",
   "row_version": 2,
-  "created_at": "2026-12-21T15:56:07Z",
-  "updated_at": "2026-12-21T15:56:07Z",
+  "created_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T17:12:17Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -612,16 +612,16 @@ Answer `200`:
 
 ```json
 {
-  "id": "ver_7f9686da18ff",
+  "id": "ver_bf910ed6650f",
   "number": 2,
   "event": "finalised",
-  "created_at": "2026-12-21T15:56:07Z",
+  "created_at": "2026-12-22T17:12:17Z",
   "verified": {
     "n": 30,
     "m": 30
   },
   "checks": {
-    "run_id": "chk_6b250e55fed9",
+    "run_id": "chk_fc2a6200335f",
     "decision": "pass",
     "blocking": 0,
     "warn": 0,
@@ -665,7 +665,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_2930232a248d"
+  "job_id": "job_7fc59c6b354c"
 }
 ```
 
@@ -767,19 +767,19 @@ Every page of the report must be named once.
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/reports/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"pages": [{"id": "pg_863a6c9b1e86"}, {"id": "pg_ebd0e4facef3"}, "…"]}'
+  -d '{"pages": [{"id": "pg_688400fd7a6b"}, {"id": "pg_d1ac304dde2b"}, "…"]}'
 ```
 
 Answer `200`:
 
 ```json
 {
-  "id": "rep_101d4ad07e79",
+  "id": "rep_2d1295e3da2d",
   "title": "Inflation in Kenya",
   "status": "draft",
   "row_version": 18,
-  "created_at": "2026-12-21T15:56:07Z",
-  "updated_at": "2026-12-21T15:56:07Z",
+  "created_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T17:12:17Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -831,31 +831,31 @@ Answer `200`:
     "m": 30
   },
   "current_version": {
-    "id": "ver_062c8c0f1845",
+    "id": "ver_a272c1ff95fa",
     "number": 1,
     "event": "generation_complete"
   },
   "pages": [
     {
-      "id": "pg_863a6c9b1e86",
+      "id": "pg_688400fd7a6b",
       "title": "Annex A",
       "columns": 2,
       "widgets": []
     },
     {
-      "id": "pg_ebd0e4facef3",
+      "id": "pg_d1ac304dde2b",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_cc978afa3076",
+          "id": "wid_c445930e18bf",
           "type": "narrative",
           "title": "Summary of the findings",
           "state": "draft",
           "width": "full",
           "row_version": 3,
           "schema_version": 1,
-          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
+          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
           "verified": {
             "n": 6,
             "m": 6
@@ -871,7 +871,7 @@ Answer `200`:
                     "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                   },
                   {
-                    "claim": "clm_fcd0db3f2601",
+                    "claim": "clm_84825b14dba9",
                     "display": "5.41",
                     "verified": true
                   },
@@ -885,7 +885,7 @@ Answer `200`:
                     "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                   },
                   {
-                    "claim": "clm_6f411ce956af",
+                    "claim": "clm_2109f1d7867f",
                     "display": "3.31",
                     "verified": true
                   },
@@ -899,14 +899,14 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_eb66ad02eba6",
+          "id": "wid_687357cb0a03",
           "type": "chart",
           "title": "Inflation, consumer prices growth, 2015 to 2020",
           "state": "draft",
           "width": "half",
           "row_version": 2,
           "schema_version": 1,
-          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
+          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
           "verified": {
             "n": 12,
             "m": 12
@@ -950,14 +950,14 @@ Answer `200`:
                   {
                     "x": "2015",
                     "y": 6.582154,
-                    "claim": "clm_1086d54a9f63",
+                    "claim": "clm_3c2a9d965138",
                     "display": "6.58",
                     "verified": true
                   },
                   {
                     "x": "2016",
                     "y": 6.29725,
-                    "claim": "clm_1ed4e7f79469",
+                    "claim": "clm_9dae075abc59",
                     "display": "6.30",
                     "verified": true
                   },
@@ -971,14 +971,14 @@ Answer `200`:
                   {
                     "x": "2015",
                     "y": 5.589686,
-                    "claim": "clm_b20c22d5a4b4",
+                    "claim": "clm_0f7732a0c771",
                     "display": "5.59",
                     "verified": true
                   },
                   {
                     "x": "2016",
                     "y": 5.706375,
-                    "claim": "clm_9064b5551937",
+                    "claim": "clm_e339f5e3c087",
                     "display": "5.71",
                     "verified": true
                   },
@@ -998,8 +998,8 @@ Answer `200`:
     "…"
   ],
   "claims": {
-    "clm_1086d54a9f63": {
-      "id": "clm_1086d54a9f63",
+    "clm_3c2a9d965138": {
+      "id": "clm_3c2a9d965138",
       "value": "6.582154",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1007,8 +1007,8 @@ Answer `200`:
       "period": "2015",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_1ed4e7f79469": {
-      "id": "clm_1ed4e7f79469",
+    "clm_9dae075abc59": {
+      "id": "clm_9dae075abc59",
       "value": "6.29725",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1016,8 +1016,8 @@ Answer `200`:
       "period": "2016",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_e38715df6039": {
-      "id": "clm_e38715df6039",
+    "clm_c0e7c3bf7c63": {
+      "id": "clm_c0e7c3bf7c63",
       "value": "8.00565",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1025,8 +1025,8 @@ Answer `200`:
       "period": "2017",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_ed555067d69c": {
-      "id": "clm_ed555067d69c",
+    "clm_d89402ff23c8": {
+      "id": "clm_d89402ff23c8",
       "value": "4.689806",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1034,8 +1034,8 @@ Answer `200`:
       "period": "2018",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_3e68744eb3f0": {
-      "id": "clm_3e68744eb3f0",
+    "clm_ee6d1f6bc5dd": {
+      "id": "clm_ee6d1f6bc5dd",
       "value": "5.239638",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1043,8 +1043,8 @@ Answer `200`:
       "period": "2019",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_fcd0db3f2601": {
-      "id": "clm_fcd0db3f2601",
+    "clm_84825b14dba9": {
+      "id": "clm_84825b14dba9",
       "value": "5.405162",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1052,8 +1052,8 @@ Answer `200`:
       "period": "2020",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_b20c22d5a4b4": {
-      "id": "clm_b20c22d5a4b4",
+    "clm_0f7732a0c771": {
+      "id": "clm_0f7732a0c771",
       "value": "5.589686",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1061,8 +1061,8 @@ Answer `200`:
       "period": "2015",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_9064b5551937": {
-      "id": "clm_9064b5551937",
+    "clm_e339f5e3c087": {
+      "id": "clm_e339f5e3c087",
       "value": "5.706375",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1070,8 +1070,8 @@ Answer `200`:
       "period": "2016",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_38b572aab13b": {
-      "id": "clm_38b572aab13b",
+    "clm_2f4372c60e0e": {
+      "id": "clm_2f4372c60e0e",
       "value": "5.209717",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1079,8 +1079,8 @@ Answer `200`:
       "period": "2017",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_c1b5ac4f0277": {
-      "id": "clm_c1b5ac4f0277",
+    "clm_fcc929283bff": {
+      "id": "clm_fcc929283bff",
       "value": "2.616012",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1088,8 +1088,8 @@ Answer `200`:
       "period": "2018",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_6f837f553e4b": {
-      "id": "clm_6f837f553e4b",
+    "clm_cb9ea3729889": {
+      "id": "clm_cb9ea3729889",
       "value": "2.867588",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1097,8 +1097,8 @@ Answer `200`:
       "period": "2019",
       "source": "Data360, public MCP endpoint"
     },
-    "clm_6f411ce956af": {
-      "id": "clm_6f411ce956af",
+    "clm_2109f1d7867f": {
+      "id": "clm_2109f1d7867f",
       "value": "3.313323",
       "unit": "Percentage change per annum",
       "indicator": "Inflation, consumer prices (annual % growth)",
@@ -1145,7 +1145,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_cbf7661042aa"
+  "job_id": "job_a814c8ad86cc"
 }
 ```
 
@@ -1248,19 +1248,19 @@ Answer `202`:
 ```sh
 curl -X PUT 'http://localhost:8000/api/v1/reports/<id>/outline' \
   -H 'content-type: application/json' \
-  -d '{"row_version": 4, "pages": [{"id": "pg_ebd0e4facef3", "widgets": [{"id": "wid_cc978afa3076"}, {"id": "wid_eb66ad02eba6"}]}, {"id": "pg_7aed9504b930", "widgets": [{"id": "wid_4da42bec539b"}]}, "…"]}'
+  -d '{"row_version": 4, "pages": [{"id": "pg_d1ac304dde2b", "widgets": [{"id": "wid_c445930e18bf"}, {"id": "wid_687357cb0a03"}]}, {"id": "pg_d6bf3c696261", "widgets": [{"id": "wid_799e6b076d2e"}]}, "…"]}'
 ```
 
 Answer `200`:
 
 ```json
 {
-  "id": "rep_101d4ad07e79",
+  "id": "rep_2d1295e3da2d",
   "title": "Inflation in Kenya",
   "status": "outline",
   "row_version": 5,
-  "created_at": "2026-12-21T15:56:07Z",
-  "updated_at": "2026-12-21T15:56:07Z",
+  "created_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T17:12:17Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1314,12 +1314,12 @@ Answer `200`:
   "current_version": null,
   "pages": [
     {
-      "id": "pg_ebd0e4facef3",
+      "id": "pg_d1ac304dde2b",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_cc978afa3076",
+          "id": "wid_c445930e18bf",
           "type": "narrative",
           "title": "Text",
           "state": "planned",
@@ -1336,7 +1336,7 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_eb66ad02eba6",
+          "id": "wid_687357cb0a03",
           "type": "chart",
           "title": "Inflation, consumer prices growth, 2015 to 2020",
           "state": "planned",
@@ -1370,12 +1370,12 @@ Answer `200`:
       ]
     },
     {
-      "id": "pg_7aed9504b930",
+      "id": "pg_d6bf3c696261",
       "title": "Data table",
       "columns": 1,
       "widgets": [
         {
-          "id": "wid_4da42bec539b",
+          "id": "wid_799e6b076d2e",
           "type": "table",
           "title": "Inflation, consumer prices growth by year",
           "state": "planned",
@@ -1492,7 +1492,7 @@ Answer `201`:
 
 ```json
 {
-  "id": "pg_863a6c9b1e86",
+  "id": "pg_688400fd7a6b",
   "title": "Annex",
   "columns": 2,
   "widgets": []
@@ -1538,7 +1538,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_d2ec9705db2f"
+  "job_id": "job_dfc46669fdac"
 }
 ```
 
@@ -1722,12 +1722,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_101d4ad07e79",
+  "id": "rep_2d1295e3da2d",
   "title": "Inflation in Kenya",
   "status": "intake",
   "row_version": 3,
-  "created_at": "2026-12-21T15:56:07Z",
-  "updated_at": "2026-12-21T15:56:07Z",
+  "created_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T17:12:17Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1875,12 +1875,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_1a1c2abbf846",
+  "id": "rep_fa13a815656c",
   "title": "Inflation in Kenya and Uganda",
   "status": "outline",
   "row_version": 6,
-  "created_at": "2026-12-21T15:56:07Z",
-  "updated_at": "2026-12-21T15:56:07Z",
+  "created_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T17:12:17Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1934,12 +1934,12 @@ Answer `200`:
   "current_version": null,
   "pages": [
     {
-      "id": "pg_8d899a2c99d6",
+      "id": "pg_2ab2aeabc342",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_545ec29c17c5",
+          "id": "wid_7654c8b275e1",
           "type": "narrative",
           "title": "Text",
           "state": "planned",
@@ -1956,7 +1956,7 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_2927395f3713",
+          "id": "wid_6e7cc09dab94",
           "type": "chart",
           "title": "Inflation, consumer prices growth, 2015 to 2020",
           "state": "planned",
@@ -1990,12 +1990,12 @@ Answer `200`:
       ]
     },
     {
-      "id": "pg_32e80d1eb039",
+      "id": "pg_d2d46a9f29ed",
       "title": "Data table",
       "columns": 1,
       "widgets": [
         {
-          "id": "wid_6bf14d80f306",
+          "id": "wid_fbf048766433",
           "type": "table",
           "title": "Inflation, consumer prices growth by year",
           "state": "planned",
@@ -2120,7 +2120,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "420b1981b23d"
+  "correlation_id": "490abdd6cfa0"
 }
 ```
 
@@ -2140,7 +2140,7 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "420b1981b23d"
+  "correlation_id": "490abdd6cfa0"
 }
 ```
 
@@ -2227,10 +2227,10 @@ Answer `200`:
 ```json
 [
   {
-    "id": "ver_062c8c0f1845",
+    "id": "ver_a272c1ff95fa",
     "number": 1,
     "event": "generation_complete",
-    "created_at": "2026-12-21T15:56:07Z",
+    "created_at": "2026-12-22T17:12:17Z",
     "verified": {
       "n": 30,
       "m": 30

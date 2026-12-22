@@ -8,28 +8,45 @@ import re
 from decimal import Decimal
 from itertools import groupby
 
-from app import claims, model, periods, verifier
+from app import brief, claims, model, periods, verifier
 from app.errors import Failure
 
 log = logging.getLogger(__name__)
 # What the model is told on every call.
-RULES = ("You write short, plain text for a data report. You are given facts, each with a marker such as [C1]. "
+RULES = ("You write the text of a World Bank data report. You are given facts, each with a marker such as [C1]. "
          "Wherever you state a value, write the marker of its fact and nothing else. Never type a value yourself, and "
-         "state no value that is not among the facts. The reader sees the value where the marker stands, so the "
-         'sentence must read well with it there: "fell to [C2] in 2020", not "a dip in 2020 [C2]". Years may be '
-         "typed. Give no cause and no forecast that the facts do not show. No headings, no lists, no markdown. "
+         "state no value that is not among the facts. The reader sees the bare number where the marker stands, so the "
+         'sentence must read well with it there: "fell to [C2] percent in 2020", not "a dip in 2020 [C2]". Years may be '
+         "typed. State no difference, ratio, average or total: none is among the facts. "
+         "Give no cause and no forecast that the facts do not show, and no advice. "
+         "Keep the house style of the World Bank. Open with the main finding. Write formal, neutral and precise prose in "
+         "American English: short sentences, active voice, no first person, no exclamation and no rhetorical question. "
+         'Say "economies" for countries and territories together, and name each as the facts do. Name the indicator and its '
+         'unit where it first appears, and write "percent" in full. Let the evidence speak: no words such as dramatic, '
+         "alarming, impressive or unprecedented. Do not open with a phrase such as \"This chart shows\". "
+         "No headings, no lists, no markdown. "
          "When the author asks for something, such as a length or a tone, that comes before the task as given, "
          "and these rules still hold. "
          'Answer as JSON: {"text": "..."}. Add "title": "..." only when the author asks for a new title.')
 TASKS = {"text": "Write one paragraph of two to four sentences on how the values moved.",
+         "note": "Write one paragraph of two or three sentences on what the values show. It stands in one card with a "
+                 "chart, a table or a figure of the same values, so it explains and does not list them.",
          "kpi": "Write one sentence of at most 25 words on what stands out. It goes under a key figure that shows the "
                 "latest value.",
          "chart": "Write one sentence of at most 25 words on what stands out. It goes under a chart. When the author "
                   'asks for bars or for a line, add "chart_type": "bar" or "line" to the answer.',
          "table": "Write one sentence of at most 25 words on what stands out. It goes under a table of the values.",
          "map": "Write one sentence of at most 25 words on what stands out. It goes under a world map of the values."}
+# The main text of a report, by the length asked for in the form.
+LIMITS = " When the request asks for what the facts cannot show, such as causes, say so in one sentence."
+SUMMARY = {"short": "Write the main text of the report: one paragraph of three or four sentences, at most 90 words, with the main "
+                    "message and the evidence for it." + LIMITS,
+           "medium": "Write the main text of the report: two paragraphs, 120 to 180 words in all. The first gives the main "
+                     "message, the second the evidence for it: levels, direction, and differences between economies." + LIMITS,
+           "long": "Write the main text of the report: three or four paragraphs, 220 to 320 words in all. Begin with the main "
+                   "message, then take the indicators or the economies in turn, and end with what the data leave open." + LIMITS}
 MARKER = re.compile(r"\[C(\d+)\]")
-# With more facts than this the request grows too long, and the template writes.
+# With more facts than this the request grows too long, and only the telling ones are sent (telling).
 MOST_FACTS = 200
 WORDS = ("two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 
@@ -102,6 +119,30 @@ def in_order(made: list[dict]) -> list[dict]:
     return sorted(made, key=lambda claim: (*subject(claim), claim["period"]))
 
 
+def telling(made: list[dict]) -> tuple[list[dict], str | None]:
+    """The claims to send when there are too many: the first, last, lowest and highest value of each series. When these are too
+    many as well, the first and the last of the series with the highest and the lowest latest values. Also says what was left out."""
+    groups: dict[tuple, list[dict]] = {}
+    for claim in in_order(made):
+        groups.setdefault(subject(claim), []).append(claim)
+    value = lambda claim: Decimal(claim["value"])
+    kept = [claim for series in groups.values()
+            for claim in {one["id"]: one for one in (series[0], min(series, key=value), max(series, key=value), series[-1])}.values()]
+    if len(kept) <= MOST_FACTS:
+        return kept, "The facts are the first, the lowest, the highest and the last value of each series."
+    by_indicator: dict[str, list[list[dict]]] = {}
+    for (indicator, _), series in groups.items():
+        by_indicator.setdefault(indicator, []).append(series)
+    # Two facts a series, and as many series from the top as from the bottom.
+    each, kept = max(1, MOST_FACTS // len(by_indicator) // 4), []
+    for lines in by_indicator.values():
+        ranked = sorted(lines, key=lambda series: value(series[-1]))
+        ends = ranked if len(ranked) <= each * 2 else ranked[:each] + ranked[-each:]
+        kept += [claim for series in ends for claim in {one["id"]: one for one in (series[0], series[-1])}.values()]
+    return kept[:MOST_FACTS], ("The facts are the first and the last value of the economies with the highest and the lowest latest "
+                               "values. The report covers more economies, so do not say that these are all.")
+
+
 def as_pieces(text: str, markers: dict) -> list[list[dict]]:
     """The model's text as paragraphs of pieces. A marker becomes a number that names its claim.
 
@@ -136,22 +177,27 @@ def marked(paragraphs: list[list[dict]], markers: dict) -> str:
 
 
 def by_model(task: str, made: list[dict], reader: dict | None = None, instruction: str | None = None,
-             now: list[list[dict]] | None = None) -> tuple[str | None, list[list[dict]], str | None]:
+             now: list[list[dict]] | None = None, order: str | None = None) -> tuple[str | None, list[list[dict]], str | None]:
     """Has the model write from the claims: the title it proposes, paragraphs of pieces, and a kind of chart.
 
-    reader is the intake of the report, for its audience and tone. instruction is what the author asked for.
-    now is the text as it stands. An answer that breaks a rule goes back once with the reason. After the second
+    reader is the intake of the report: the answers of the form (app/brief.py). instruction is what the author asked for.
+    now is the text as it stands. order is what to write, when it is not the usual task. An answer that breaks a rule goes back once with the reason. After the second
     refusal this raises Failure.
     """
+    left_out = None
     if len(made) > MOST_FACTS:
-        raise Failure("model-answer-refused", "There are too many facts for one request.")
+        if now:
+            # A text is changed with every fact it may name at hand, or not at all.
+            raise Failure("model-answer-refused", "There are too many facts for one request.")
+        made, left_out = telling(made)
     markers = {f"C{number}": claim for number, claim in enumerate(in_order(made), 1)}
     lines = ["Facts:"] + [f"[{marker}] {claim['indicator']['name']}, {claim['economy']['name']}, {periods.spoken(claim['period'])}: "
                           f"{claims.display(claim['value'])}" for marker, claim in markers.items()]
-    lines += ["", TASKS[task]]
+    if left_out:
+        lines.append(left_out)
+    lines += ["", order or TASKS[task]]
     if reader:
-        lines.append((f"The author writes as: {reader['role']}. " if reader.get("role") else "") +
-                     f"Audience: {reader['audience']}. Tone: {reader['tone']}.")
+        lines += brief.lines(reader)
     if now:
         lines.append(f"The text now:\n{marked(now, markers)}")
     if instruction:
@@ -172,15 +218,22 @@ def by_model(task: str, made: list[dict], reader: dict | None = None, instructio
     raise refused
 
 
-def write(made: list[dict], reader: dict | None = None, instruction: str | None = None) -> dict:
-    """The content of a text widget, from the claims it may use. The model writes it, or else the template."""
+def write(made: list[dict], reader: dict | None = None, instruction: str | None = None, note: bool = False) -> dict:
+    """The content of a text widget, from the claims it may use. The model writes it, or else the template.
+
+    note: a text that stands with a chart or a figure in one widget. Any other is the main text, as long as the form asks."""
     if model.on():
         try:
             return {"blocks": [{"type": "paragraph", "children": pieces}
-                               for pieces in by_model("text", made, reader, instruction)[1]]}
+                               for pieces in by_model("note" if note else "text", made, reader, instruction,
+                                                      order=SUMMARY[brief.size(reader)] if reader and not note else None)[1]]}
         except Failure as error:
             log.warning("the template writes the text: %s", error.message)
-    # One paragraph for each indicator and economy.
+    return by_template(made)
+
+
+def by_template(made: list[dict]) -> dict:
+    """The content of a text widget with no model: one paragraph for each indicator and economy."""
     return {"blocks": [paragraph(list(series)) for _, series in groupby(in_order(made), key=subject)]}
 
 

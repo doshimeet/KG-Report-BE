@@ -255,6 +255,9 @@ def economies(text: str, expand: bool = True) -> list[dict]:
     found = call("data360_find_codelist_value", {"codelist_type": "REF_AREA", "query": text, "limit": 10})
     matches = [{"code": match["id"], "name": match["name"], "is_group": match["is_group"], "score": match["score"],
                 "members": None} for match in found.get("result") or []]
+    # Data360 lists some economies twice, with the numeric code first (404 and KEN for Kenya). The values are kept under the letters.
+    lettered = {match["name"] for match in matches if not match["code"].isdigit()}
+    matches = [match for match in matches if not (match["code"].isdigit() and match["name"] in lettered)]
     for match in [match for match in matches if match["is_group"]][:3] if expand else []:
         match["members"] = members(match["code"])
     return matches

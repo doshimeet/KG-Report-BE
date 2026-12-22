@@ -66,7 +66,7 @@ def test_the_model_is_not_used_when_it_may_not_receive_what_people_type(client, 
 def test_the_correction_of_the_form_is_not_asked_of_a_model_that_may_not_receive_it(client, scripted, monkeypatch):
     monkeypatch.setattr(settings, "model_url", "https://models.example.com/v1")
     sent = client.post("/requests/correct", json={"texts": {"request": "Compair inflation"}})
-    assert sent.json() == {"available": False, "texts": {"request": "Compair inflation"}} and scripted.calls == []
+    assert sent.json() == {"available": False, "texts": {"request": "Compair inflation"}, "on_topic": None, "report_type": None} and scripted.calls == []
 
 
 def test_the_model_is_not_used_while_the_allowance_is_used_up(client, a_chat, scripted, monkeypatch):

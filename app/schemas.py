@@ -798,11 +798,52 @@ class CorrectReply(Model):
     # False when no AI model read the texts. They then come back unchanged.
     available: bool
     texts: dict[str, str]
+    # False when the text named request asks for something other than a data report. None when that was not judged.
+    on_topic: bool | None = None
+    # The type of report that suits the text named request, as the model reads it.
+    report_type: Literal["country_profile", "comparative_analysis", "thematic_brief"] | None = None
 
 
 class ParseEconomy(Model):
     code: str
     name: str
+
+
+class FormElement(Model):
+    """One element of a widget in the guided form. It names its indicator in words, as the form lists it."""
+    type: Literal["kpi", "narrative", "chart", "table", "map", "image"]
+    chart_type: Literal["line", "bar", "area", "pie", "scatter"] | None = None
+    figures: Literal["one", "all"] | None = None
+    indicator: Annotated[str, StringConstraints(max_length=300)] | None = None
+
+
+class FormWidget(Model):
+    # The form's own ID, which comes back unchanged. null: a new widget.
+    id: Annotated[str, StringConstraints(max_length=1000)] | None = None
+    title: Annotated[str, StringConstraints(max_length=200)] = ""
+    elements: list[FormElement] = Field([], max_length=6)
+
+
+class WidgetsPlan(Model):
+    economies: list[ParseEconomy] = Field(max_length=50)
+    indicators: list[Annotated[str, StringConstraints(max_length=300)]] = Field(max_length=10)
+    period: Period | None = None
+    widgets: list[FormWidget] = Field([], max_length=20)
+
+
+class WidgetsRequest(WidgetsPlan):
+    """The answers of the guided form, and what the author typed in the Widgets step."""
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+    # What the report is about, for the AI model.
+    request: Annotated[str, StringConstraints(max_length=2000)] = ""
+
+
+class WidgetsReply(WidgetsPlan):
+    # True when the AI model read the text.
+    available: bool
+    changed: bool
+    # What was done, or what to type instead when nothing was.
+    text: str
 
 
 class ParseIndicator(Model):

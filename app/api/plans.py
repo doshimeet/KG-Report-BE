@@ -1,11 +1,11 @@
 """The request: read what the author typed, edit the request of a report, and plan the pages."""
 from fastapi import APIRouter, Request
 
-from app import correct, db, parse, usage
+from app import correct, db, form_widgets, parse, usage
 from app.api.reports import not_in_the_catalog, own_report, start_job
 from app.auth import Caller
 from app.errors import Problem, invalid
-from app.schemas import CorrectRequest, CorrectReply, Intake, JobAccepted, ParseReply, ParseRequest, Report, RequestEdit
+from app.schemas import CorrectRequest, CorrectReply, Intake, JobAccepted, ParseReply, ParseRequest, Report, RequestEdit, WidgetsReply, WidgetsRequest
 
 router = APIRouter()
 
@@ -25,14 +25,33 @@ def correct_texts(body: CorrectRequest, user: Caller, session: db.Db) -> Correct
     """Has the AI model correct the spelling of what was typed into the text boxes of a request.
 
     available is false when no model is set up, AI work is stopped, the allowance is used up or the model gave no answer.
-    The texts then come back as they were sent, and the author goes on with them.
+    The texts then come back as they were sent, and the author goes on with them. on_topic is false when the text named request
+    asks for something other than a data report, and null when nothing was judged.
+    report_type is the type that suits the request, or null.
     """
     texts = {key: text for key, text in body.texts.items() if text.strip()}
     made = None
     if texts and usage.ready(session, user.id):
         with usage.charged(user.id, "correct"):
             made = correct.correct(texts)
-    return {"available": made is not None, "texts": {**body.texts, **(made or {})}}
+    corrected, on_topic, report_type = made or ({}, None, None)
+    return {"available": made is not None, "texts": {**body.texts, **corrected}, "on_topic": on_topic, "report_type": report_type}
+
+
+@router.post("/requests/widgets")
+def change_widgets(body: WidgetsRequest, user: Caller, session: db.Db) -> WidgetsReply:
+    """Changes the widgets and the scope of a request as the author asks in words. For the Widgets step of the guided form.
+
+    The answers of the form are sent as they are and come back changed, with what was done in text. Nothing is stored. The AI model
+    reads the words when it can be used (available is true then). Plain code reads the common requests otherwise.
+    """
+    before = body.model_dump(by_alias=True, exclude={"text", "request"})
+    if before["period"]:
+        before["period"] = {key: value for key, value in before["period"].items() if value is not None}
+    for widget in before["widgets"]:
+        widget["elements"] = [{key: value for key, value in element.items() if value is not None or key == "indicator"} for element in widget["elements"]]
+    with usage.charged(user.id, "form"):
+        return form_widgets.change(body.text, body.request, before, usage.ready(session, user.id))
 
 
 @router.patch("/reports/{id}/request")
