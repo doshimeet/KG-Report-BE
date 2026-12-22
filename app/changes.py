@@ -6,7 +6,7 @@ list of changes and to the widgets the report has.
 """
 import re
 
-from app import model, parse, periods, verifier
+from app import elements, model, parse, periods, verifier
 
 CHARTS = {"line": "line", "bar": "bar", "column": "bar", "area": "area", "pie": "pie", "scatter": "scatter"}
 CHART = r"(line|bar|column|area|pie|scatter)s?"
@@ -27,8 +27,10 @@ MODEL_RULES = (
     '{"action": "economies", "names": ["every economy the report should cover afterwards"]}. '
     'When it is a greeting, thanks, or a question about what you can do or how to use you, which needs no figures: '
     '{"reply": "a short plain reply with no number in it"}. '
-    'Otherwise it asks for data: {"request": "..."}, one plain English sentence that names the indicators, the economies and '
-    "the period asked for so far, as in: GDP per capita in Kenya and Uganda, 2015 to 2023. Leave out what was never said. "
+    'Otherwise it asks for data: {"request": "...", "widgets": [...]}. request is one plain English sentence that names the indicators, '
+    "the economies and the period asked for so far, as in: GDP per capita in Kenya and Uganda, 2015 to 2023. Leave out what was never said. "
+    "Beside a report, what is not said is taken from what the report covers. "
+    "widgets are one to four widgets that show it, each " + elements.SHAPE + ". " + elements.CHOOSE +
     "Never invent a value, an economy or a year.")
 
 
@@ -164,11 +166,16 @@ def request_change(changed: dict, report) -> dict:
 
 
 def by_model(history: list[dict], report) -> dict:
-    """What the model reads in the conversation: {"changes": [...]}, {"text": "a reply that needs no data"}, {"request": "..."}, or {}
+    """What the model reads in the conversation: {"changes": [...]}, {"text": "a reply that needs no data"},
+    {"request": "...", "widgets": [...]}, or {}
     when it is of no use."""
     widgets = listed(report) if report else []
     lines = [f"{number}. {one['title']} ({one['type']})" for number, one in enumerate(widgets, 1)] or ["(no report beside this chat)"]
     said = "\n".join(f"{line['role']}: {line['text'][:1500]}" for line in history[-12:])
+    if report:
+        shown = dict.fromkeys(widget.plan["indicator"]["name"] for page in report.pages for widget in page.widgets if widget.plan)
+        lines.append(f"The report covers: {', '.join(shown) or 'no indicator'}; {', '.join(report.intake['economies'])}; "
+                     f"{periods.span(report.intake['period'])}")
     answer = model.ask(MODEL_RULES, "Widgets:\n" + "\n".join(lines) + f"\n\nConversation:\n{said}", 45)
     if report and isinstance(answer.get("changes"), list):
         made = [change for one in answer["changes"][:20] if isinstance(one, dict) for change in checked(one, widgets, report)]
@@ -179,7 +186,10 @@ def by_model(history: list[dict], report) -> dict:
     if isinstance(reply, str) and 0 < len(reply.strip()) <= 600 and not verifier.typed(reply):
         return {"text": reply.strip()}
     request = answer.get("request")
-    return {"request": request.strip()[:1000]} if isinstance(request, str) and request.strip() else {}
+    if not isinstance(request, str) or not request.strip():
+        return {}
+    asked = answer["widgets"][:4] if isinstance(answer.get("widgets"), list) else []
+    return {"request": request.strip()[:1000], "widgets": [made for one in asked if (made := elements.checked(one))]}
 
 
 def checked(one: dict, widgets: list[dict], report) -> list[dict]:

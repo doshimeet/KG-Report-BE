@@ -58,10 +58,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_cbf7661042aa",
+  "id": "job_a814c8ad86cc",
   "kind": "plan",
   "status": "queued",
-  "report_id": "rep_1a1c2abbf846",
+  "report_id": "rep_fa13a815656c",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -71,8 +71,8 @@ Answer `200`:
   "widgets": [],
   "error": null,
   "steps": [],
-  "created_at": "2026-12-21T15:56:07Z",
-  "updated_at": "2026-12-21T15:56:07Z"
+  "created_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T17:12:17Z"
 }
 ```
 
@@ -142,10 +142,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_cbf7661042aa",
+  "id": "job_a814c8ad86cc",
   "kind": "plan",
   "status": "cancelled",
-  "report_id": "rep_1a1c2abbf846",
+  "report_id": "rep_fa13a815656c",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -155,8 +155,8 @@ Answer `200`:
   "widgets": [],
   "error": null,
   "steps": [],
-  "created_at": "2026-12-21T15:56:07Z",
-  "updated_at": "2026-12-21T15:56:07Z"
+  "created_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T17:12:17Z"
 }
 ```
 
@@ -191,7 +191,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: job\ndata: {\"id\":\"job_5a0f74449df6\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_1a1c2abbf846\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_545ec29c17c5\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_2927395f3713\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_6bf14d80f306\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_323f5271450d\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"steps\":[{\"id\":1,\"kind\":\"plan\",\"status\":\"done\",\"tool\":null,\"subject\":null,\"by\":null,\"source\":null,\"count\":4,\"at\":\"2026-12-21T15:56:07Z\",\"ms\":1},{\"id\":2,\"kind\":\"source\",\"status\":\"done\",\"tool\":\"data360_get_metadata\",\"subject\":\"Inflation, consumer pr"
+  "_event_stream": "event: job\ndata: {\"id\":\"job_e0c56f8337cc\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_fa13a815656c\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_7654c8b275e1\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_6e7cc09dab94\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_fbf048766433\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_b48b648e73d0\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"steps\":[{\"id\":1,\"kind\":\"plan\",\"status\":\"done\",\"tool\":null,\"subject\":null,\"by\":null,\"source\":null,\"count\":4,\"at\":\"2026-12-22T17:12:17Z\",\"ms\":1},{\"id\":2,\"kind\":\"source\",\"status\":\"done\",\"tool\":\"data360_get_metadata\",\"subject\":\"Inflation, consumer pr"
 }
 ```
 

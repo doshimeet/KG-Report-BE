@@ -88,13 +88,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 6.582154,
-          "claim_id": "clm_96451244df1e"
+          "claim_id": "clm_08f91cac81cb"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 6.29725,
-          "claim_id": "clm_bf4ff8de1e7c"
+          "claim_id": "clm_1be409871f18"
         },
         "…"
       ]
@@ -115,13 +115,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 5.589686,
-          "claim_id": "clm_02f563c5e4f6"
+          "claim_id": "clm_5e67c26ac408"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 5.706375,
-          "claim_id": "clm_63925efd109c"
+          "claim_id": "clm_a0262522c3c2"
         },
         "…"
       ]
@@ -142,8 +142,8 @@ Answer `200`:
   "missing": [],
   "citation": "World Bank, World Development Indicators (2026).",
   "source_url": "https://data360.worldbank.org/en/indicator/WB_WDI_FP_CPI_TOTL_ZG",
-  "retrieved_at": "2026-12-21T15:56:07Z",
-  "query_id": "qry_a0306b8cb976",
+  "retrieved_at": "2026-12-22T17:12:17Z",
+  "query_id": "qry_678c0ba73cb8",
   "stale": false
 }
 ```
@@ -160,7 +160,9 @@ Answer `200`:
 **Has the AI model correct the spelling of what was typed into the text boxes of a request.**
 
 available is false when no model is set up, AI work is stopped, the allowance is used up or the model gave no answer.
-The texts then come back as they were sent, and the author goes on with them.
+The texts then come back as they were sent, and the author goes on with them. on_topic is false when the text named request
+asks for something other than a data report, and null when nothing was judged.
+report_type is the type that suits the request, or null.
 
 **Request body** (`application/json`)
 
@@ -174,6 +176,8 @@ The texts then come back as they were sent, and the author goes on with them.
 |---|---|---|---|
 | `available` | true or false | yes |  |
 | `texts` | Texts | yes |  |
+| `on_topic` | true or false or null | no |  |
+| `report_type` | text or null | no |  |
 
 **Example**
 
@@ -191,7 +195,9 @@ Answer `200`:
   "texts": {
     "request": "Compair inflation in Kenya and Uganda",
     "audience": "Policy peers"
-  }
+  },
+  "on_topic": null,
+  "report_type": null
 }
 ```
 
@@ -299,6 +305,132 @@ Answer `200`:
   "from_report": [],
   "limited": false,
   "unresolved": []
+}
+```
+
+**Errors**
+
+- `422`: The request is not valid. `errors` names each field.
+- `503`: Data360 or the AI model gave no answer.
+
+---
+
+### `POST /requests/widgets`
+
+**Changes the widgets and the scope of a request as the author asks in words.**
+
+For the Widgets step of the guided form.
+
+The answers of the form are sent as they are and come back changed, with what was done in text. Nothing is stored. The AI model
+reads the words when it can be used (available is true then). Plain code reads the common requests otherwise.
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `economies` | list of ParseEconomy | yes |  |
+| `economies[].code` | text | yes |  |
+| `economies[].name` | text | yes |  |
+| `indicators` | list of text | yes |  |
+| `period` | Period or null | no |  |
+| `period.from` | integer | yes |  |
+| `period.to` | integer | yes |  |
+| `period.from_month` | integer or null | no |  |
+| `period.to_month` | integer or null | no |  |
+| `widgets` | list of FormWidget | no |  |
+| `widgets[].id` | text or null | no |  |
+| `widgets[].title` | text | no | max length `200` |
+| `widgets[].elements` | list of FormElement | no |  |
+| `widgets[].elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `widgets[].elements[].chart_type` | text or null | no |  |
+| `widgets[].elements[].figures` | text or null | no |  |
+| `widgets[].elements[].indicator` | text or null | no |  |
+| `text` | text | yes | min length `1`; max length `1000` |
+| `request` | text | no | max length `2000` |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `economies` | list of ParseEconomy | yes |  |
+| `economies[].code` | text | yes |  |
+| `economies[].name` | text | yes |  |
+| `indicators` | list of text | yes |  |
+| `period` | Period or null | no |  |
+| `period.from` | integer | yes |  |
+| `period.to` | integer | yes |  |
+| `period.from_month` | integer or null | no |  |
+| `period.to_month` | integer or null | no |  |
+| `widgets` | list of FormWidget | no |  |
+| `widgets[].id` | text or null | no |  |
+| `widgets[].title` | text | no | max length `200` |
+| `widgets[].elements` | list of FormElement | no |  |
+| `widgets[].elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `widgets[].elements[].chart_type` | text or null | no |  |
+| `widgets[].elements[].figures` | text or null | no |  |
+| `widgets[].elements[].indicator` | text or null | no |  |
+| `available` | true or false | yes |  |
+| `changed` | true or false | yes |  |
+| `text` | text | yes |  |
+
+**Example**
+
+```sh
+curl -X POST 'http://localhost:8000/api/v1/requests/widgets' \
+  -H 'content-type: application/json' \
+  -d '{"text": "Add a map of inflation", "request": "Inflation in Kenya and Uganda", "economies": [{"code": "KEN", "name": "Kenya"}, {"code": "UGA", "name": "Uganda"}], "indicators": ["Inflation"], "period": {"from": 2015, "to": 2020}, "widgets": [{"id": "a", "title": "", "elements": [{"type": "chart", "chart_type": "line", "indicator": "Inflation"}]}]}'
+```
+
+Answer `200`:
+
+```json
+{
+  "economies": [
+    {
+      "code": "KEN",
+      "name": "Kenya"
+    },
+    {
+      "code": "UGA",
+      "name": "Uganda"
+    }
+  ],
+  "indicators": [
+    "Inflation"
+  ],
+  "period": {
+    "from": 2015,
+    "to": 2020
+  },
+  "widgets": [
+    {
+      "id": "a",
+      "title": "",
+      "elements": [
+        {
+          "type": "chart",
+          "chart_type": "line",
+          "figures": null,
+          "indicator": "Inflation"
+        }
+      ]
+    },
+    {
+      "id": null,
+      "title": "",
+      "elements": [
+        {
+          "type": "map",
+          "chart_type": null,
+          "figures": null,
+          "indicator": "Inflation"
+        }
+      ]
+    }
+  ],
+  "available": false,
+  "changed": true,
+  "text": "Added a widget with a map of Inflation."
 }
 ```
 

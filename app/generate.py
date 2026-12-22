@@ -54,7 +54,7 @@ def content_of(widget: db.Widget, indicator: dict, made: list[dict], others: dic
         elif element["type"] == "image":
             content = old or {"image_id": None, "alt": "", "fit": "contain"}
         elif element["type"] == "narrative":
-            content = writer.write(rows, intake, instruction)
+            content = writer.write(rows, intake, instruction, note=len(elements) > 1)
         else:
             chosen = {key: old[key] for key in ("chart_type", "figures") if key in old}
             content = styled(BUILDERS[element["type"]](about, rows), {"figures": "all"} | element | chosen)

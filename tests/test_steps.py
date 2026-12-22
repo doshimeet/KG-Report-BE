@@ -116,13 +116,30 @@ TYPED = {"request": "Compair inflaton in Kenia since 2015", "audience": "Policy 
 
 
 def test_with_no_model_the_texts_come_back_as_typed(client):
-    assert client.post("/requests/correct", json={"texts": TYPED}).json() == {"available": False, "texts": TYPED}
+    assert client.post("/requests/correct", json={"texts": TYPED}).json() == {"available": False, "texts": TYPED, "on_topic": None, "report_type": None}
 
 
 def test_the_model_corrects_the_texts(client, answers):
     answers({"texts": {"request": "Compare inflation in Kenya since 2015", "audience": "Policy peers"}})
     made = client.post("/requests/correct", json={"texts": TYPED}).json()
-    assert made == {"available": True, "texts": {"request": "Compare inflation in Kenya since 2015", "audience": "Policy peers"}}
+    assert made == {"available": True, "texts": {"request": "Compare inflation in Kenya since 2015", "audience": "Policy peers"}, "on_topic": None, "report_type": None}
+
+
+@pytest.mark.parametrize("judged, told", [(True, True), (False, False), ("no", None)])
+def test_the_model_says_whether_a_request_is_one_for_data(client, answers, judged, told):
+    answers({"texts": {"request": "Write a poem"}, "on_topic": judged})
+    assert client.post("/requests/correct", json={"texts": {"request": "Write a poem"}}).json()["on_topic"] is told
+
+
+@pytest.mark.parametrize("said, told", [("comparative_analysis", "comparative_analysis"), ("novel", None), (3, None)])
+def test_the_model_names_the_type_of_report(client, answers, said, told):
+    answers({"texts": {"request": TYPED["request"]}, "report_type": said})
+    assert client.post("/requests/correct", json={"texts": {"request": TYPED["request"]}}).json()["report_type"] == told
+
+
+def test_only_the_request_is_judged(client, answers):
+    answers({"texts": {"role": "Poet"}, "on_topic": False})
+    assert client.post("/requests/correct", json={"texts": {"role": "Poet"}}).json()["on_topic"] is None
 
 
 @pytest.mark.parametrize("said", ["Compare inflation in Kenya since 2010", "Kenya", "", None, "Compare inflation in Kenya since 2015. " * 4])
@@ -133,7 +150,7 @@ def test_an_answer_that_is_more_than_a_correction_is_not_used(client, answers, s
 
 def test_a_model_that_fails_leaves_the_texts(client, answers):
     answers(Failure("model-unavailable", "No answer."))
-    assert client.post("/requests/correct", json={"texts": TYPED}).json() == {"available": False, "texts": TYPED}
+    assert client.post("/requests/correct", json={"texts": TYPED}).json() == {"available": False, "texts": TYPED, "on_topic": None, "report_type": None}
 
 
 def test_the_model_is_left_alone_once_the_allowance_is_used_up(client, answers, monkeypatch):

@@ -5,13 +5,13 @@ With an AI model set up, the model reads what is asked and writes the text. With
 template writes. Either way the values are Data360's, fetched for the reply, and each figure names the row it came from.
 """
 import logging
+import re
 import threading
 
 from sqlalchemy import select
 
-from app import builders, changes, chat_model, data360, data_query, db, documents, model, parse, periods, steps, usage, verifier, writer
+from app import builders, changes, chat_model, data360, data_query, db, documents, elements, generate, model, parse, periods, plan, steps, usage, verifier, writer
 from app.errors import Failure
-from app.settings import settings
 
 log = logging.getLogger(__name__)
 # Tests set it, so that the reply is made in the request and not in a thread.
@@ -24,7 +24,7 @@ QUESTIONS = {
 TITLES = {"chart": "{short}: bar chart", "kpi": "{short}: key figures", "table": "{short}: table"}
 
 
-def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict,
+def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict | None,
                source_line: str = "", verified: dict | None = None) -> dict:
     return {"id": db.new_id("cw"), "type": kind, "title": title, "state": "draft",
             "width": "full" if kind == "chart" else "half", "row_version": 1,
@@ -32,11 +32,93 @@ def new_widget(kind: str, title: str, content: dict, query_id: str, shown: dict,
             "failure": None, "insight": None, "query_id": query_id, "plan": shown}
 
 
-def widgets_for(answer: dict, fields: dict) -> list[dict]:
-    """A chart, the key figures and a table for each indicator of the request, made from the claims of the query."""
+def claims_of(answer: dict) -> list[dict]:
     with db.open_session() as session:
         rows = session.scalars(select(db.QueryClaim).where(db.QueryClaim.query_id == answer["query_id"])).all()
-    claims = sorted((row.data for row in rows), key=lambda claim: (claim["economy"]["code"], claim["period"]))
+    return sorted((row.data for row in rows), key=lambda claim: (claim["economy"]["code"], claim["period"]))
+
+
+# The most widgets in one reply.
+MOST_WIDGETS = 12
+
+
+def asked_widgets(history: list[dict]) -> list[dict]:
+    """The widgets the words ask for, with no model: one widget with the elements that the last message to name any names. "Separate"
+    makes one of each. Empty when no element is named."""
+    for line in reversed(history):
+        if line.get("answered"):
+            break
+        if line["role"] == "user" and (named := elements.named(line["text"])):
+            named = [element | {"about": None} for element in named]
+            apart = re.search(r"\b(?:separate(?:ly)?|individual|own widget)\b", line["text"], re.I)
+            return [{"title": None, "elements": [element]} for element in named] if apart else [{"title": None, "elements": named}]
+    return []
+
+
+def built_widgets(answer: dict, fields: dict, asked: list[dict], said: str, with_model: bool) -> list[dict]:
+    """The widgets that were asked for, each with its elements filled from the claims of the query. An element that names no indicator
+    of its own is made for each indicator of the request."""
+    every, shown_by = claims_of(answer), {}
+    for one in fields["indicators"]:
+        if made := [claim for claim in every if claim["indicator"]["id"] == one["id"]]:
+            target = {"source": "data360", "database": one["database_id"], "id": one["id"], "name": one["name"]}
+            shown_by[one["id"]] = target, data360.metadata(one["database_id"], one["id"])["indicator_metadata"], made
+    if not shown_by:
+        return []
+    ids, names = list(shown_by), [target["name"] for target, _, _ in shown_by.values()]
+    first = fields["economies"][0]["code"]
+
+    def meant(words: str | None) -> str | None:
+        """The indicator an element of the model is about."""
+        if words is None or len(ids) == 1:
+            return ids[0]
+        place = elements.same(words, names)
+        if place is not None:
+            return ids[place]
+        match = parse.find_indicator(words, first, fields["period"])
+        return match["id"] if match and match["id"] in shown_by else None
+
+    wanted = []
+    for widget in asked:
+        if all(element["about"] is None for element in widget["elements"]):
+            wanted += [(widget["title"] if len(ids) == 1 else None, [(id, element) for element in widget["elements"]]) for id in ids]
+        elif parts := [(id, element) for element in widget["elements"] if (id := meant(element["about"]))]:
+            wanted.append((widget["title"], parts))
+    known, out = {claim["id"]: claim for claim in every}, []
+    for title, parts in wanted[:MOST_WIDGETS]:
+        own, used, planned, filled = parts[0][0], [], [], []
+        for id, element in parts:
+            target, about, made = shown_by[id]
+            element = elements.styled({key: value for key, value in element.items() if key != "about"}, len({claim["period"] for claim in made}) == 1)
+            used += [claim for claim in made if claim not in used]
+            planned.append(element | ({"indicator": target} if id != own else {}))
+            filled.append({"type": element["type"], "content": told_in(made, said, len(parts) > 1, with_model) if element["type"] == "narrative" else
+                           generate.styled(generate.BUILDERS[element["type"]](about, made), element)})
+        kind = "combined" if len(filled) > 1 else filled[0]["type"]
+        content, count = verifier.check({"elements": filled} if kind == "combined" else filled[0]["content"], known)
+        shown = {"indicator": shown_by[own][0], "economies": [economy["code"] for economy in fields["economies"]], "period": fields["period"]}
+        widget = new_widget(kind, title or plan.title(kind, shown, planned), content, answer["query_id"],
+                            None if kind == "narrative" else shown | {"elements": planned}, builders.source_line(used), count)
+        if kind == "combined":
+            widget["layout"] = {"height_px": elements.height(planned)}
+        out.append(widget)
+    return out
+
+
+def told_in(made: list[dict], said: str, note: bool, with_model: bool) -> dict:
+    """The content of a text in a widget of a reply."""
+    if with_model:
+        try:
+            return {"blocks": [{"type": "paragraph", "children": pieces}
+                               for pieces in writer.by_model("note" if note else "text", made, None, said[:500])[1]]}
+        except Failure as error:
+            log.warning("the template writes the text: %s", error.message)
+    return writer.by_template(made)
+
+
+def widgets_for(answer: dict, fields: dict) -> list[dict]:
+    """A chart, the key figures and a table for each indicator of the request, made from the claims of the query."""
+    claims = claims_of(answer)
     out = []
     for one in fields["indicators"]:
         made = [claim for claim in claims if claim["indicator"]["id"] == one["id"]]
@@ -56,11 +138,16 @@ def widgets_for(answer: dict, fields: dict) -> list[dict]:
     return out
 
 
-def sentence(fields: dict, answer: dict, count: int, limited: bool, unresolved: list[dict]) -> str:
+def sentence(fields: dict, answer: dict, widgets: list[dict], limited: bool, unresolved: list[dict]) -> str:
     names = ", ".join(one["name"] for one in fields["indicators"])
     where = " and ".join(economy["name"] for economy in fields["economies"])
     first, last = periods.ends(fields["period"])
-    text = f"Here is the data you asked for: {names} in {where}, {first} to {last}, shown in {count} widgets."
+    text = f"Here is the data you asked for: {names} in {where}, {first} to {last}, shown in "
+    if len(widgets) == 1:
+        parts = (widgets[0]["plan"] or {}).get("elements") or [{"type": widgets[0]["type"]}]
+        text += f"a widget with {elements.in_words(parts)}."
+    else:
+        text += f"{len(widgets)} widgets."
     if limited:
         text += f" Data are available only for {first} to {last}, so the period was adjusted."
     if periods.months(fields["period"]) and answer["series"] and not any("-" in point["period"] for one in answer["series"] for point in one["points"]):
@@ -115,13 +202,14 @@ def asked_for(history: list[dict], beside_report: bool) -> list[dict]:
 def answer(history: list[dict], context: dict | None, report: db.Report | None, document, owner: str, with_model: bool) -> tuple[str, dict, str, bool]:
     """The reply to the last message: its text, its parts, who answers, and whether the model had a hand in it."""
     said, by_model = history[-1]["text"], False
-    proposal, request = None, None
+    proposal, request, asked = None, None, []
     if with_model:
         try:
             with steps.step("understand", by="model"):
                 read = changes.by_model(history, report)
             by_model = bool(read)
             proposal, request = read if read.get("changes") or read.get("text") else None, read.get("request")
+            asked = read.get("widgets") or []
         except Failure as error:
             log.warning("plain code reads the message: %s", error.message)
     if report and not by_model:
@@ -131,7 +219,14 @@ def answer(history: list[dict], context: dict | None, report: db.Report | None, 
         made = proposal.get("changes") or []
         return (proposal.get("text") or changes.sentence(made), {"changes": made, "suggestions": proposal.get("suggestions") or [], "handled": True},
                 "report-assistant" if made else "assistant", by_model)
-    result = parse.parse([{"role": "user", "text": request}] if request else asked_for(history, report is not None), context)
+    lines = asked_for(history, report is not None)
+    # Without the model, the words say which elements. They name no data, so they are taken out before the data is looked up.
+    asked = asked or asked_widgets(lines)
+    lines = [{"role": "user", "text": request}] if request else [{**line, "text": elements.without(line["text"])} if line["role"] == "user" else line for line in lines]
+    result = parse.parse(lines, context)
+    if report and asked and not result["complete"] and result["question"]["topic"] == "indicators":
+        # "Add a map" beside a report means a map of what the report shows.
+        result = of_the_report(report, result)
     body = {"request": result["fields"]}
     quotes = documents.search([document], said, 2) if document and document.status == "ready" else []
     body["quotes"], agent = quotes, "document-synthesis" if quotes else "data-assistant"
@@ -154,14 +249,27 @@ def answer(history: list[dict], context: dict | None, report: db.Report | None, 
         "indicators": [{"database_id": one["database_id"], "indicator_id": one["id"]} for one in fields["indicators"]],
         "economies": [economy["code"] for economy in fields["economies"]], "period": fields["period"]})
     with steps.step("build", by="rules") as step:
-        widgets = widgets_for(found, fields)
+        widgets = built_widgets(found, fields, asked, said, with_model) if asked else widgets_for(found, fields)
         step["count"] = len(widgets)
     if not widgets:
         return ("There is no existing data for " + ", ".join(one["name"] for one in fields["indicators"]) +
                 f" in {' and '.join(e['name'] for e in fields['economies'])}, {periods.span(fields['period'])}."), body, agent, by_model
-    told, wrote = findings(found, said, with_model)
-    text = sentence(fields, found, len(widgets), result["limited"], result["unresolved"])
+    # A widget with a text of its own says it already.
+    has_text = any(widget["type"] == "narrative" or any(part["type"] == "narrative" for part in widget["content"].get("elements", [])) for widget in widgets)
+    told, wrote = ("", False) if has_text else findings(found, said, with_model)
+    text = sentence(fields, found, widgets, result["limited"], result["unresolved"])
     return "\n\n".join(filter(None, [text, told])), body | {"widgets": widgets}, agent, by_model or wrote
+
+
+def of_the_report(report: db.Report, result: dict) -> dict:
+    """The request of a message that names no indicator, for the first indicators of the report beside the chat."""
+    chosen = [plan.target(report.intake, one)["indicator"] for one in report.intake["indicators"][:3]]
+    if not chosen:
+        return result
+    names = {claim.data["economy"]["code"]: claim.data["economy"]["name"] for claim in report.claim_rows}
+    fields = {**result["fields"], "indicators": [{"database_id": one["database"], "id": one["id"], "name": one["name"]} for one in chosen]}
+    fields["economies"] = [{"code": one["code"], "name": names.get(one["code"], one["name"])} for one in fields["economies"]]
+    return {"complete": True, "fields": fields, "limited": False, "unresolved": []} if fields["economies"] and fields["period"] else result
 
 
 def keep_steps(message_id: str, rows: list[dict]) -> None:
@@ -185,7 +293,7 @@ def make(chat_id: str, message_id: str) -> None:
             owner, with_model = chat.owner_id, usage.ready(session, chat.owner_id)
             with usage.charged(owner, "chat", chat.report_id), steps.watch(lambda rows: keep_steps(message_id, rows)):
                 text, body, agent, by_model = answer(history, context, report, document, owner, with_model)
-        finish(chat_id, message_id, "done", text, body, agent, settings.model_name if by_model else "rules")
+        finish(chat_id, message_id, "done", text, body, agent, model.name() if by_model else "rules")
     except Failure as error:
         log.warning("chat %s: %s", chat_id, error.message)
         finish(chat_id, message_id, "failed", "The data source gave no answer. Try again.", {"error": {"code": "data_source_unavailable"}})

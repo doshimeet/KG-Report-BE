@@ -11,7 +11,7 @@ from azure.servicebus import ServiceBusClient
 from azure.servicebus.exceptions import ServiceBusError
 from sqlalchemy import select, update
 
-from app import assist, db, export, generate, model, plan, queue, steps, suggest, usage, versions
+from app import assist, brief, db, export, generate, model, plan, queue, steps, suggest, usage, versions
 from app.errors import Failure
 from app.settings import settings
 
@@ -24,6 +24,7 @@ SWEEP_EVERY = 15
 def run_plan(session, report: db.Report, job: db.Job) -> None:
     with steps.step("plan") as step:
         plan.apply(report)
+        brief.name(report)
         step["count"] = sum(len(page.widgets) for page in report.pages)
     job.done = job.total
     # A report with nothing to fill in is a draft at once. Its author adds the widgets.

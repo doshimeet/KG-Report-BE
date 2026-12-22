@@ -42,9 +42,9 @@ Answer `200`:
 {
   "items": [
     {
-      "id": "cht_28588a6970fd",
+      "id": "cht_5b52cd1f3ac0",
       "title": "Compare inflation in Kenya and Uganda",
-      "updated_at": "2026-12-21T15:56:08Z",
+      "updated_at": "2026-12-22T17:12:17Z",
       "archived": false,
       "report_id": null,
       "document_id": null
@@ -98,9 +98,9 @@ Answer `201`:
 
 ```json
 {
-  "id": "cht_28588a6970fd",
+  "id": "cht_5b52cd1f3ac0",
   "title": "",
-  "updated_at": "2026-12-21T15:56:08Z",
+  "updated_at": "2026-12-22T17:12:17Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -190,9 +190,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_28588a6970fd",
+  "id": "cht_5b52cd1f3ac0",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-21T15:56:08Z",
+  "updated_at": "2026-12-22T17:12:17Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -338,9 +338,9 @@ Answer `200`:
 ```json
 [
   {
-    "id": "msg_6a943a6a6a21",
+    "id": "msg_a0030df46052",
     "role": "user",
-    "at": "2026-12-21T15:56:08Z",
+    "at": "2026-12-22T17:12:17Z",
     "text": "Compare inflation in Kenya and Uganda",
     "status": null,
     "agent": null,
@@ -355,9 +355,9 @@ Answer `200`:
     "…": "2 more"
   },
   {
-    "id": "msg_82de9539688a",
+    "id": "msg_236aafd8681a",
     "role": "assistant",
-    "at": "2026-12-21T15:56:08Z",
+    "at": "2026-12-22T17:12:17Z",
     "text": "Which years should the data cover?",
     "status": "done",
     "agent": "data-assistant",
@@ -403,8 +403,8 @@ Answer `200`:
         "subject": "Kenya",
         "by": null,
         "source": "kept",
-        "count": 5,
-        "at": "2026-12-21T15:56:08Z",
+        "count": 6,
+        "at": "2026-12-22T17:12:17Z",
         "ms": 0
       },
       {
@@ -415,8 +415,8 @@ Answer `200`:
         "subject": "Uganda",
         "by": null,
         "source": "kept",
-        "count": 3,
-        "at": "2026-12-21T15:56:08Z",
+        "count": 4,
+        "at": "2026-12-22T17:12:17Z",
         "ms": 0
       },
       "…"
@@ -473,7 +473,7 @@ Answer `202`:
 
 ```json
 {
-  "message_id": "msg_82de9539688a"
+  "message_id": "msg_236aafd8681a"
 }
 ```
 
@@ -509,7 +509,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: steps\ndata: [{\"id\": 1, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-21T15:56:08Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Kenya\", \"by\": null, \"source\": \"kept\", \"count\": 5, \"ms\": 0}, {\"id\": 2, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-21T15:56:08Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Uganda\", \"by\": null, \"source\": \"kept\", \"count\": 3, \"ms\": 0}]\n\nevent: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: question\ndata: {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}\n\nevent: done\ndata: {\"id\": \"msg_82de9539688a\", \"role\": \"assistant\", \"at\": \"2026-"
+  "_event_stream": "event: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: question\ndata: {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}\n\nevent: done\ndata: {\"id\": \"msg_236aafd8681a\", \"role\": \"assistant\", \"at\": \"2026-12-22T17:12:17Z\", \"text\": \"Which years should the data cover?\", \"status\": \"done\", \"agent\": \"data-assistant\", \"model\": \"rules\", \"quotes\": [], \"question\": {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}, \"request\": {\"economies\": [{\"code\": \"KEN\", \"name\": \"Kenya\"}, {\"code\": \"UGA\", \"name\": \"Uganda\"}], \"indicators\": [{\"database_id\": \"WB_WDI\", \"i"
 }
 ```
 
@@ -580,9 +580,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "msg_2dc35a936779",
+  "id": "msg_04724ddd6909",
   "role": "assistant",
-  "at": "2026-12-21T15:56:08Z",
+  "at": "2026-12-22T17:12:18Z",
   "text": "",
   "status": "stopped",
   "agent": null,
@@ -601,8 +601,8 @@ Answer `200`:
       "subject": "Kenya",
       "by": null,
       "source": "kept",
-      "count": 5,
-      "at": "2026-12-21T15:56:08Z",
+      "count": 6,
+      "at": "2026-12-22T17:12:18Z",
       "ms": 0
     },
     {
@@ -613,8 +613,8 @@ Answer `200`:
       "subject": "Uganda",
       "by": null,
       "source": "kept",
-      "count": 3,
-      "at": "2026-12-21T15:56:08Z",
+      "count": 4,
+      "at": "2026-12-22T17:12:18Z",
       "ms": 0
     },
     "…"
@@ -664,9 +664,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_28588a6970fd",
+  "id": "cht_5b52cd1f3ac0",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-21T15:56:08Z",
+  "updated_at": "2026-12-22T17:12:18Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -717,24 +717,24 @@ Nothing is fetched again: the claims of the numbers go with the widgets.
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/reports/<id>/widgets/from-chat' \
   -H 'content-type: application/json' \
-  -d '{"chat_id": "cht_28588a6970fd", "message_id": "msg_dd048cd60767", "widget_ids": ["cw_ab3fd74b5f70", "cw_9fa22b5393d1", "…"]}'
+  -d '{"chat_id": "cht_5b52cd1f3ac0", "message_id": "msg_cb138dbba721", "widget_ids": ["cw_7e588268210f", "cw_a0657d5a5a26", "…"]}'
 ```
 
 Answer `201`:
 
 ```json
 {
-  "report_id": "rep_0e5bb5732b1b",
+  "report_id": "rep_af13d72dbf73",
   "widgets": [
     {
-      "id": "wid_3f68faf85b56",
+      "id": "wid_a5a2a9163be6",
       "type": "chart",
       "title": "Inflation, consumer prices growth: bar chart",
       "state": "draft",
       "width": "full",
       "row_version": 1,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
       "verified": {
         "n": 12,
         "m": 12
@@ -778,14 +778,14 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 6.582154,
-                "claim": "clm_b56416ea76e8",
+                "claim": "clm_51fc6f65d8c6",
                 "display": "6.58",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 6.29725,
-                "claim": "clm_2dac487e469e",
+                "claim": "clm_c14d6d755649",
                 "display": "6.30",
                 "verified": true
               },
@@ -799,14 +799,14 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 5.589686,
-                "claim": "clm_9af7f4b84451",
+                "claim": "clm_7978ccae8c84",
                 "display": "5.59",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 5.706375,
-                "claim": "clm_7fe75dc34ae4",
+                "claim": "clm_730152db03dd",
                 "display": "5.71",
                 "verified": true
               },
@@ -821,14 +821,14 @@ Answer `201`:
       "…": "1 more"
     },
     {
-      "id": "wid_d82fd5baf678",
+      "id": "wid_1a5e28fbddd4",
       "type": "kpi",
       "title": "Inflation, consumer prices growth: key figures",
       "state": "draft",
       "width": "half",
       "row_version": 1,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 21, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
       "verified": {
         "n": 2,
         "m": 2
@@ -855,7 +855,7 @@ Answer `201`:
           {
             "label": "Kenya, 2020",
             "value": {
-              "claim": "clm_8200a9e1be09",
+              "claim": "clm_486983406fc1",
               "display": "5.41",
               "verified": true
             },
@@ -865,7 +865,7 @@ Answer `201`:
           {
             "label": "Uganda, 2020",
             "value": {
-              "claim": "clm_b136881c14ad",
+              "claim": "clm_9782095f56d6",
               "display": "3.31",
               "verified": true
             },

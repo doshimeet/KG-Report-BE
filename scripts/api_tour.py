@@ -43,6 +43,10 @@ def tour(call, wait_job) -> None:
 
     # The request, and the data
     call("POST", "/requests/correct", json={"texts": {"request": "Compair inflation in Kenya and Uganda", "audience": "Policy peers"}})
+    call("POST", "/requests/widgets", json={"text": "Add a map of inflation", "request": "Inflation in Kenya and Uganda",
+                                            "economies": [{"code": "KEN", "name": "Kenya"}, {"code": "UGA", "name": "Uganda"}],
+                                            "indicators": ["Inflation"], "period": {"from": 2015, "to": 2020},
+                                            "widgets": [{"id": "a", "title": "", "elements": [{"type": "chart", "chart_type": "line", "indicator": "Inflation"}]}]})
     call("POST", "/requests/parse", json={"messages": [{"role": "user", "text": "Compare inflation in Kenya and Uganda"}]})
     call("POST", "/requests/parse", json={"messages": [{"role": "user", "text": "Compare inflation in Kenya and Uganda"},
                                                       {"role": "user", "text": "2015 to 2020"}]})
