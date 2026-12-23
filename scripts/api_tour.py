@@ -47,6 +47,9 @@ def tour(call, wait_job) -> None:
                                             "economies": [{"code": "KEN", "name": "Kenya"}, {"code": "UGA", "name": "Uganda"}],
                                             "indicators": ["Inflation"], "period": {"from": 2015, "to": 2020},
                                             "widgets": [{"id": "a", "title": "", "elements": [{"type": "chart", "chart_type": "line", "indicator": "Inflation"}]}]})
+    call("POST", "/requests/suggestions", json={"request": "Inflation in Kenya and Uganda", "audience": "Policy peers", "economies": ["Kenya", "Uganda"],
+                                                "period": {"from": 2015, "to": 2020},
+                                                "data": [{"indicator": "Inflation", "values": 12, "economies": 2, "years": 6}]})
     call("POST", "/requests/parse", json={"messages": [{"role": "user", "text": "Compare inflation in Kenya and Uganda"}]})
     call("POST", "/requests/parse", json={"messages": [{"role": "user", "text": "Compare inflation in Kenya and Uganda"},
                                                       {"role": "user", "text": "2015 to 2020"}]})

@@ -2,7 +2,7 @@
 import html
 from io import BytesIO
 
-from app import builders, catalog, db, periods, structure
+from app import builders, catalog, db, looks, periods, structure
 
 COVER = "#0067B1"
 CONTENT_TYPES = {"pdf": "application/pdf", "html": "text/html; charset=utf-8",
@@ -22,9 +22,27 @@ def on_show(page: dict) -> list[dict]:
     return [widget for widget in page["widgets"] if widget["content"] is not None and widget["state"] != "hidden"]
 
 
-def said(widget: dict) -> list[str]:
-    """The words of a section, a paragraph each."""
-    return [text for block in widget["content"]["blocks"] if (text := text_of(block["children"]))]
+def lines_of(content: dict) -> list[str]:
+    """The words of a text, a paragraph each, and each line of a list with its mark."""
+    return [f"{mark} {text}" if mark else text for block, mark in looks.marked(content["blocks"]) if (text := text_of(block["children"]))]
+
+
+def html_text(content: dict) -> str:
+    """A text as HTML: its headings, paragraphs and lists, in the format its author chose."""
+    look, body, open_list = looks.css(content), [], None
+    for block in content["blocks"]:
+        text = text_of(block["children"])
+        if not text:
+            continue
+        kind = {"bullet": "ul", "number": "ol"}.get(block["type"])
+        if open_list and kind != open_list:
+            body.append(f"</{open_list}>")
+        if kind and kind != open_list:
+            body.append(f"<{kind}{look}>")
+        open_list = kind
+        tag = "li" if kind else "h4" if block["type"] == "heading" else "p"
+        body.append(f"<{tag}{'' if kind else look}>{html.escape(text)}</{tag}>")
+    return "".join(body) + (f"</{open_list}>" if open_list else "")
 
 
 def facts(report: dict, version: db.Version) -> list[tuple[str, str]]:
@@ -111,7 +129,7 @@ def render_html(version: db.Version) -> bytes:
         for widget in on_show(page):
             if widget.get("section"):
                 body.append(f'<section class="part" id="{widget["id"]}"><h2>{esc(widget["title"])}</h2>' +
-                            (f"<nav>{entries}</nav>" if widget["section"]["id"] == "contents" else "".join(f"<p>{esc(text)}</p>" for text in said(widget))) +
+                            (f"<nav>{entries}</nav>" if widget["section"]["id"] == "contents" else html_text(widget["content"])) +
                             (f'<p class="cap">{esc(builders.foot(widget))}</p>' if builders.foot(widget) else "") + "</section>")
                 continue
             body.append(f'<article class="{widget["width"]}">')
@@ -124,8 +142,7 @@ def render_html(version: db.Version) -> bytes:
                     body.append("<div>")
                     content = part["content"]
                     if part["type"] == "narrative":
-                        body += [f"<{'h4' if b['type'] == 'heading' else 'p'}>{esc(text_of(b['children']))}</"
-                                 f"{'h4' if b['type'] == 'heading' else 'p'}>" for b in content["blocks"]]
+                        body.append(html_text(content))
                     elif part["type"] == "kpi":
                         body += [f'<p class="big">{esc(shown(i["value"]))}</p><p class="cap">{esc(i["label"])}, {esc(i["unit"])}</p>'
                                  for i in content["items"]]
@@ -197,6 +214,33 @@ def render_docx(version: db.Version) -> bytes:
         for title, _ in structure.contents(report):
             doc.add_paragraph(title, style="List Number")
 
+    def put_text(content):
+        """A text with its headings and lists, in the format its author chose."""
+        look = looks.of(content)
+        for block, mark in looks.marked(content["blocks"]):
+            text = text_of(block["children"])
+            if not text:
+                continue
+            if block["type"] == "heading":
+                line = doc.add_heading(text, 3)
+            elif block["type"] == "bullet":
+                line = doc.add_paragraph(text, style="List Bullet")
+            else:
+                line = doc.add_paragraph(f"{mark}\t{text}" if mark else text)
+                if mark:
+                    # Word would count on from the list before this one, so the number is written out.
+                    line.paragraph_format.left_indent, line.paragraph_format.first_line_indent = Inches(0.25), Inches(-0.25)
+            if not looks.chosen(content):
+                continue
+            line.alignment = {"start": WD_ALIGN_PARAGRAPH.LEFT, "center": WD_ALIGN_PARAGRAPH.CENTER,
+                              "end": WD_ALIGN_PARAGRAPH.RIGHT, "justify": WD_ALIGN_PARAGRAPH.JUSTIFY}[look["align"]]
+            for run in line.runs:
+                run.font.size, run.italic = Pt(look["size"] * 0.75), look["italic"]
+                run.bold = look["bold"] or block["type"] == "heading"
+                run.font.color.rgb = RGBColor.from_string(looks.color(look).lstrip("#").upper())
+                if look["family"] in looks.FAMILIES:
+                    run.font.name = looks.FAMILIES[look["family"]]
+
     if not builders.sectioned(report):
         doc.add_heading("Contents", 1)
         list_parts()
@@ -211,8 +255,7 @@ def render_docx(version: db.Version) -> bytes:
                 doc.add_heading(widget["title"], 1)
                 if widget["section"]["id"] == "contents":
                     list_parts()
-                for text in said(widget):
-                    doc.add_paragraph(text)
+                put_text(widget["content"])
                 if line := builders.foot(widget):
                     doc.add_paragraph(line).runs[0].font.size = Pt(9)
                 continue
@@ -221,11 +264,7 @@ def render_docx(version: db.Version) -> bytes:
             for part in builders.parts(widget):
                 content = part["content"]
                 if part["type"] == "narrative":
-                    for block in content["blocks"]:
-                        if block["type"] == "heading":
-                            doc.add_heading(text_of(block["children"]), 3)
-                        else:
-                            doc.add_paragraph(text_of(block["children"]))
+                    put_text(content)
                 elif part["type"] == "kpi":
                     for item in content["items"]:
                         doc.add_paragraph().add_run(shown(item["value"])).font.size = Pt(22)
@@ -313,7 +352,7 @@ def render_pptx(version: db.Version) -> bytes:
         slide = deck.slides.add_slide(blank)
         frame(slide, number, page["title"])
         if builders.names_itself(page):
-            textbox(slide, Inches(0.6), Inches(1.4), W - Inches(1.2), H - Inches(2.2), "\n\n".join(said(page["widgets"][0])), 14)
+            textbox(slide, Inches(0.6), Inches(1.4), W - Inches(1.2), H - Inches(2.2), "\n\n".join(lines_of(page["widgets"][0]["content"])), 14)
             continue
         widgets, columns = on_show(page), max(1, min(page["columns"], 3))
         cell_w, cell_h = (W - Inches(0.6)) // columns, Inches(2.6)
@@ -369,9 +408,18 @@ def render_pptx(version: db.Version) -> bytes:
                         slide.shapes.add_picture(BytesIO(data), *area[:2], width=area[2])
                 else:
                     # The words fit the box: what runs past it is left out.
-                    text = " ".join(text_of(b["children"]) for b in content["blocks"])
+                    listed = any(mark for _, mark in looks.marked(content["blocks"]))
+                    text = ("\n" if listed else " ").join(lines_of(content))
                     limit = max(120, int(Emu(area[2]).inches * Emu(area[3]).inches * 38))
-                    textbox(slide, *area, text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0], 11)
+                    box = textbox(slide, *area, text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0], 11)
+                    if looks.chosen(content):
+                        look, run = looks.of(content), box.text_frame.paragraphs[0].runs[0]
+                        # The box stays as it is, so a larger text is only a little larger here.
+                        run.font.size = Pt(max(8, min(18, round(11 * look["size"] / looks.PLAIN["size"]))))
+                        run.font.bold, run.font.italic = look["bold"], look["italic"]
+                        run.font.color.rgb = RGBColor.from_string(looks.color(look).lstrip("#").upper())
+                        if look["family"] in looks.FAMILIES:
+                            run.font.name = looks.FAMILIES[look["family"]]
             notes.append(widget["title"] + (": " + text_of(widget["insight"]["children"]) if widget["insight"] else ""))
         slide.notes_slide.notes_text_frame.text = "\n".join(notes)
     out = BytesIO()

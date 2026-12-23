@@ -45,6 +45,11 @@ SUMMARY = {"short": "Write the main text of the report: one paragraph of three o
                      "message, the second the evidence for it: levels, direction, and differences between economies." + LIMITS,
            "long": "Write the main text of the report: three or four paragraphs, 220 to 320 words in all. Begin with the main "
                    "message, then take the indicators or the economies in turn, and end with what the data leave open." + LIMITS}
+# One text of several in a widget: each has a subject of its own.
+SHORT = " Write one paragraph of two to four sentences, at most 70 words. Other texts stand beside it, so keep to this alone."
+TOPICS = {"findings": "Say what stands out in the facts: the level reached and what is unusual about it." + SHORT,
+          "trend": "Say how the values moved over the period: the direction, when it turned, and how far it went." + SHORT,
+          "comparison": "Say how the economies differ: which are highest and lowest, and whether the gap grew or shrank." + SHORT}
 # The one sentence under a figure has little room. The model is asked for 25 words: a few more are let through, and
 # more still when the author asks for something of their own.
 CAPTIONS = ("kpi", "chart", "table", "map")
@@ -225,17 +230,22 @@ def by_model(task: str, made: list[dict], reader: dict | None = None, instructio
     raise refused
 
 
-def write(made: list[dict], reader: dict | None = None, instruction: str | None = None, note: bool = False) -> dict:
+def write(made: list[dict], reader: dict | None = None, instruction: str | None = None, note: bool = False,
+          topic: str | None = None) -> dict:
     """The content of a text widget, from the claims it may use. The model writes it, or else the template.
 
-    note: a text that stands with a chart or a figure in one widget. Any other is the main text, as long as the form asks."""
+    note: a text that stands with a chart or a figure in one widget. Any other is the main text, as long as the form asks.
+    topic: what one text of several in a widget is about, so that they do not say the same."""
     if model.on():
         try:
             return {"blocks": [{"type": "paragraph", "children": pieces}
                                for pieces in by_model("note" if note else "text", made, reader, instruction,
-                                                      order=SUMMARY[brief.size(reader)] if reader and not note else None)[1]]}
+                                                      order=TOPICS[topic] if topic else SUMMARY[brief.size(reader)] if reader and not note else None)[1]]}
         except Failure as error:
             log.warning("the template writes the text: %s", error.message)
+    if topic:
+        from app import structure
+        return {"blocks": {"findings": structure.overview, "trend": structure.conclusion, "comparison": structure.comparison}[topic](None, made)}
     return by_template(made)
 
 

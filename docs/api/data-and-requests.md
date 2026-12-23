@@ -88,13 +88,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 6.582154,
-          "claim_id": "clm_7cd2965e9321"
+          "claim_id": "clm_6b6f42ab0154"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 6.29725,
-          "claim_id": "clm_2a36b597c762"
+          "claim_id": "clm_dec49215d452"
         },
         "…"
       ]
@@ -115,13 +115,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 5.589686,
-          "claim_id": "clm_5faa9937e2f8"
+          "claim_id": "clm_d78b0e3be6c9"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 5.706375,
-          "claim_id": "clm_b8e8d94ded68"
+          "claim_id": "clm_64ba072bbad5"
         },
         "…"
       ]
@@ -142,8 +142,8 @@ Answer `200`:
   "missing": [],
   "citation": "World Bank, World Development Indicators (2026).",
   "source_url": "https://data360.worldbank.org/en/indicator/WB_WDI_FP_CPI_TOTL_ZG",
-  "retrieved_at": "2026-12-22T23:50:43Z",
-  "query_id": "qry_e14d274ce10a",
+  "retrieved_at": "2026-12-23T20:34:26Z",
+  "query_id": "qry_6a836902216f",
   "stale": false
 }
 ```
@@ -315,6 +315,72 @@ Answer `200`:
 
 ---
 
+### `POST /requests/suggestions`
+
+**Suggests widgets for a request from what it asks and how much data each indicator has.**
+
+For the Widgets step of the guided form.
+
+Each is of one theme: figures with tables, several texts, or a map with its values. available is false when the AI model cannot be
+used or gave no usable answer. Nothing is stored.
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `request` | text | no | max length `2000` |
+| `audience` | text | no | max length `300` |
+| `economies` | list of text | yes |  |
+| `period` | Period or null | no |  |
+| `period.from` | integer | yes |  |
+| `period.to` | integer | yes |  |
+| `period.from_month` | integer or null | no |  |
+| `period.to_month` | integer or null | no |  |
+| `data` | list of DataHeld | yes |  |
+| `data[].indicator` | text | yes | min length `1`; max length `300` |
+| `data[].values` | integer | yes | min `0.0` |
+| `data[].economies` | integer | yes | min `0.0` |
+| `data[].years` | integer | yes | min `0.0` |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `available` | true or false | yes |  |
+| `widgets` | list of FormSuggestion | yes |  |
+| `widgets[].theme` | text | yes | one of `figures`, `text`, `map` |
+| `widgets[].title` | text | yes |  |
+| `widgets[].elements` | list of FormElement | yes |  |
+| `widgets[].elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `widgets[].elements[].chart_type` | text or null | no |  |
+| `widgets[].elements[].figures` | text or null | no |  |
+| `widgets[].elements[].topic` | text or null | no |  |
+| `widgets[].elements[].indicator` | text or null | no |  |
+
+**Example**
+
+```sh
+curl -X POST 'http://localhost:8000/api/v1/requests/suggestions' \
+  -H 'content-type: application/json' \
+  -d '{"request": "Inflation in Kenya and Uganda", "audience": "Policy peers", "economies": ["Kenya", "Uganda"], "period": {"from": 2015, "to": 2020}, "data": [{"indicator": "Inflation", "values": 12, "economies": 2, "years": 6}]}'
+```
+
+Answer `200`:
+
+```json
+{
+  "available": false,
+  "widgets": []
+}
+```
+
+**Errors**
+
+- `422`: The request is not valid. `errors` names each field.
+- `503`: Data360 or the AI model gave no answer.
+
+---
+
 ### `POST /requests/widgets`
 
 **Changes the widgets and the scope of a request as the author asks in words.**
@@ -344,6 +410,7 @@ reads the words when it can be used (available is true then). Plain code reads t
 | `widgets[].elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `widgets[].elements[].chart_type` | text or null | no |  |
 | `widgets[].elements[].figures` | text or null | no |  |
+| `widgets[].elements[].topic` | text or null | no |  |
 | `widgets[].elements[].indicator` | text or null | no |  |
 | `text` | text | yes | min length `1`; max length `1000` |
 | `request` | text | no | max length `2000` |
@@ -368,6 +435,7 @@ reads the words when it can be used (available is true then). Plain code reads t
 | `widgets[].elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `widgets[].elements[].chart_type` | text or null | no |  |
 | `widgets[].elements[].figures` | text or null | no |  |
+| `widgets[].elements[].topic` | text or null | no |  |
 | `widgets[].elements[].indicator` | text or null | no |  |
 | `available` | true or false | yes |  |
 | `changed` | true or false | yes |  |
@@ -411,6 +479,7 @@ Answer `200`:
           "type": "chart",
           "chart_type": "line",
           "figures": null,
+          "topic": null,
           "indicator": "Inflation"
         }
       ]
@@ -423,6 +492,7 @@ Answer `200`:
           "type": "map",
           "chart_type": null,
           "figures": null,
+          "topic": null,
           "indicator": "Inflation"
         }
       ]

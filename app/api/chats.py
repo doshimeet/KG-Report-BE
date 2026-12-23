@@ -274,6 +274,9 @@ def add_from_chat(id: str, body: FromChat, request: Request, user: Caller, sessi
         message.body = {**message.body, "added": {**(message.body.get("added") or {}),
                                                   widget["id"]: [*(message.body.get("added") or {}).get(widget["id"], []),
                                                                  {"report_id": report.id, "widget_id": row.id}]}}
+    # A chat with no report yet belongs to this one from now on, so opening the chat opens the report.
+    talk = own_chat(session, user, body.chat_id)
+    talk.report_id = talk.report_id or report.id
     session.flush()
     session.expire(report)
     verifier.run(report)

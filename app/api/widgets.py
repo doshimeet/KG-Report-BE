@@ -33,7 +33,9 @@ def parsed(model, value, field: str):
 def changed(type: str, now: dict, content: dict, field: str, session, user) -> dict:
     """The content of a widget, or of one element, with what the author changed in it."""
     if type == "narrative":
-        return parsed(TextContent, content, field).model_dump()
+        text = parsed(TextContent, content, field)
+        look = text.style.model_dump(exclude_none=True) if text.style else None
+        return {"blocks": text.model_dump()["blocks"]} | ({"style": look} if look else {})
     if type == "chart":
         chosen, offered = parsed(ChartEdit, content, field).chart_type, now["allowed_chart_types"]
         if chosen not in offered:
@@ -244,7 +246,9 @@ def accept(id: str, user: Caller, session: db.Db) -> Widget:
     if proposal.based_on != widget.row_version:
         raise Problem(409, "stale-write", "The widget changed since the proposal was made",
                       "Reject the proposal and ask again.", current_row_version=widget.row_version)
-    change(widget, proposal.title, proposal.content)
+    # New words in a text keep the format the author chose for it.
+    look = widget.type == "narrative" and (widget.content or {}).get("style")
+    change(widget, proposal.title, proposal.content | {"style": look} if look and proposal.content else proposal.content)
     if proposal.insight:
         widget.insight = proposal.insight
     widget.row_version += 1

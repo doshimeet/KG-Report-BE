@@ -347,7 +347,8 @@ def introduce(chat: db.Chat, report: db.Report, done: list[dict]) -> None:
     about = list(dict.fromkeys(builders.short(claim["indicator"]) for claim in claims_))
     count = lambda n, word: f"{n} {word}{'' if n == 1 else 's'}"
     made = f"{count(len(ready), 'widget')}{' and ' + count(len(sections), 'section') if sections else ''}"
-    text = f"Your report is ready: {made} on {count(len(report.pages), 'page')}, built from {count(len(claims_), 'value')} of Data360."
+    # The canvas fills its pages with whatever part comes next, so how many there are is not known here.
+    text = f"Your report is ready: {made}, built from {count(len(claims_), 'value')} of Data360."
     if about:
         places = [names.get(code, code) for code in report.intake["economies"]]
         where = ", ".join(places[:6]) + (f" and {len(places) - 6} more" if len(places) > 6 else "")

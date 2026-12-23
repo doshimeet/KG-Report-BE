@@ -80,7 +80,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "pg_e49b90c70348",
+  "id": "pg_fbb2669e5d84",
   "title": "Annex A",
   "columns": 2,
   "widgets": []
@@ -175,7 +175,7 @@ widgets is the whole page in its new order. A widget of another page of the repo
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/pages/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_b15e829c294d", "width": "full"}]}'
+  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_994bb272fe96", "width": "full"}]}'
 ```
 
 Answer `422`:
@@ -187,11 +187,11 @@ Answer `422`:
   "status": 422,
   "code": "validation",
   "detail": "One field needs a change.",
-  "correlation_id": "bcf73bd01bfe",
+  "correlation_id": "d23a67401e17",
   "errors": [
     {
       "field": "widgets",
-      "message": "The page also holds wid_9b2b71138f5f, wid_d3c1cd71e007, wid_1bfac785e459, wid_7f0fe2bcc3b2. Send every widget of the page."
+      "message": "The page also holds wid_3d932d925ab3, wid_bb0d6115f0e3, wid_ca655c8e955d, wid_f1e97631c7d1. Send every widget of the page."
     }
   ]
 }
@@ -213,11 +213,11 @@ Example of `422`:
   "status": 422,
   "code": "validation",
   "detail": "One field needs a change.",
-  "correlation_id": "bcf73bd01bfe",
+  "correlation_id": "d23a67401e17",
   "errors": [
     {
       "field": "widgets",
-      "message": "The page also holds wid_9b2b71138f5f, wid_d3c1cd71e007, wid_1bfac785e459, wid_7f0fe2bcc3b2. Send every widget of the page."
+      "message": "The page also holds wid_3d932d925ab3, wid_bb0d6115f0e3, wid_ca655c8e955d, wid_f1e97631c7d1. Send every widget of the page."
     }
   ]
 }
@@ -304,6 +304,7 @@ null
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `plan.elements[].chart_type` | text or null | no |  |
 | `plan.elements[].figures` | text or null | no |  |
+| `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
@@ -339,7 +340,7 @@ Answer `201`:
 
 ```json
 {
-  "id": "wid_1bfac785e459",
+  "id": "wid_ca655c8e955d",
   "type": "combined",
   "title": "Notes",
   "state": "draft",
@@ -427,6 +428,7 @@ Answer `201`:
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `plan.elements[].chart_type` | text or null | no |  |
 | `plan.elements[].figures` | text or null | no |  |
+| `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
@@ -467,7 +469,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "4a6e0f532478"
+  "correlation_id": "a255d91680c6"
 }
 ```
 
@@ -487,7 +489,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "4a6e0f532478"
+  "correlation_id": "a255d91680c6"
 }
 ```
 
@@ -537,7 +539,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "51b463622c93"
+  "correlation_id": "3f4deeefee4d"
 }
 ```
 
@@ -557,7 +559,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "51b463622c93"
+  "correlation_id": "3f4deeefee4d"
 }
 ```
 
@@ -577,6 +579,7 @@ Example of `404`:
 | `elements.type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `elements.chart_type` | text or null | no | The style of a chart: line, bar, area, pie or scatter. |
 | `elements.figures` | text or null | no | one shows the first key figure, all one for each economy. |
+| `elements.topic` | text or null | no |  |
 | `elements.beside` | true or false or null | no |  |
 | `elements.indicator` | IndicatorRef or null | no | What this element shows, when it is not the indicator of the widget. One of the request; a widget can mix several. |
 | `elements.indicator.source` | text | no |  |
@@ -647,7 +650,7 @@ Example of `404`:
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/widgets' \
   -H 'content-type: application/json' \
-  -d '{"page_id": "pg_23850f7327af", "type": "narrative", "by_hand": true, "title": "Notes"}'
+  -d '{"page_id": "pg_4df91e655861", "type": "narrative", "by_hand": true, "title": "Notes"}'
 ```
 
 Answer `201`:
@@ -655,7 +658,7 @@ Answer `201`:
 ```json
 {
   "widget": {
-    "id": "wid_1bfac785e459",
+    "id": "wid_ca655c8e955d",
     "type": "narrative",
     "title": "Notes",
     "state": "draft",
@@ -744,6 +747,7 @@ The content stays, so no new version of the widget is made.
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `plan.elements[].chart_type` | text or null | no |  |
 | `plan.elements[].figures` | text or null | no |  |
+| `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
@@ -781,14 +785,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_d3c1cd71e007",
+  "id": "wid_bb0d6115f0e3",
   "type": "chart",
   "title": "Inflation, consumer prices growth, 2015 to 2020",
   "state": "draft",
   "width": "half",
   "row_version": 1,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
   "verified": {
     "n": 12,
     "m": 12
@@ -832,14 +836,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 6.582154,
-            "claim": "clm_6af2df5a8196",
+            "claim": "clm_c1fa8a38e54e",
             "display": "6.58",
             "verified": true
           },
           {
             "x": "2016",
             "y": 6.29725,
-            "claim": "clm_22ee14c16f85",
+            "claim": "clm_e5f9766a0546",
             "display": "6.30",
             "verified": true
           },
@@ -853,14 +857,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 5.589686,
-            "claim": "clm_0e0b5951dab5",
+            "claim": "clm_fd6b6fb37236",
             "display": "5.59",
             "verified": true
           },
           {
             "x": "2016",
             "y": 5.706375,
-            "claim": "clm_5c50a3472e09",
+            "claim": "clm_7f47295ed89b",
             "display": "5.71",
             "verified": true
           },
@@ -926,7 +930,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "75d2e93b70bc"
+  "correlation_id": "c01300948d48"
 }
 ```
 
@@ -946,7 +950,7 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "75d2e93b70bc"
+  "correlation_id": "c01300948d48"
 }
 ```
 
@@ -994,6 +998,7 @@ Example of `503`:
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `plan.elements[].chart_type` | text or null | no |  |
 | `plan.elements[].figures` | text or null | no |  |
+| `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
@@ -1029,14 +1034,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_9b2b71138f5f",
+  "id": "wid_3d932d925ab3",
   "type": "narrative",
   "title": "Text",
   "state": "draft",
   "width": "full",
   "row_version": 1,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1052,7 +1057,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_c4a119b0a1b7",
+            "claim": "clm_f9ee62971171",
             "display": "5.41",
             "verified": true
           },
@@ -1066,7 +1071,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_1a1fbf27f3f3",
+            "claim": "clm_da0e788b4b88",
             "display": "3.31",
             "verified": true
           },
@@ -1142,6 +1147,7 @@ Answer `200`:
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `plan.elements[].chart_type` | text or null | no |  |
 | `plan.elements[].figures` | text or null | no |  |
+| `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
@@ -1179,14 +1185,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_9b2b71138f5f",
+  "id": "wid_3d932d925ab3",
   "type": "narrative",
   "title": "Summary",
   "state": "draft",
   "width": "full",
   "row_version": 2,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1202,7 +1208,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_c4a119b0a1b7",
+            "claim": "clm_f9ee62971171",
             "display": "5.41",
             "verified": true
           },
@@ -1216,7 +1222,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_1a1fbf27f3f3",
+            "claim": "clm_da0e788b4b88",
             "display": "3.31",
             "verified": true
           },
@@ -1293,6 +1299,7 @@ Answer `200`:
 | `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `plan.elements[].chart_type` | text or null | no |  |
 | `plan.elements[].figures` | text or null | no |  |
+| `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
@@ -1330,14 +1337,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_9b2b71138f5f",
+  "id": "wid_3d932d925ab3",
   "type": "narrative",
   "title": "Summary of the findings",
   "state": "draft",
   "width": "full",
   "row_version": 3,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1353,7 +1360,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_c4a119b0a1b7",
+            "claim": "clm_f9ee62971171",
             "display": "5.41",
             "verified": true
           },
@@ -1367,7 +1374,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_1a1fbf27f3f3",
+            "claim": "clm_da0e788b4b88",
             "display": "3.31",
             "verified": true
           },
@@ -1413,6 +1420,7 @@ empty to write in, and a new element with data is filled by a job from the indic
 | `elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
 | `elements[].chart_type` | text or null | no |  |
 | `elements[].figures` | text or null | no |  |
+| `elements[].topic` | text or null | no |  |
 | `elements[].beside` | true or false or null | no |  |
 | `elements[].indicator` | IndicatorRef or null | no |  |
 | `elements[].indicator.source` | text | no |  |
@@ -1477,7 +1485,7 @@ Answer `200`:
 ```json
 {
   "widget": {
-    "id": "wid_1bfac785e459",
+    "id": "wid_ca655c8e955d",
     "type": "combined",
     "title": "Notes",
     "state": "draft",
@@ -1600,7 +1608,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_7646eefbdff6"
+  "job_id": "job_1b815e46a2c6"
 }
 ```
 

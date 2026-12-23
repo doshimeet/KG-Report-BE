@@ -196,4 +196,4 @@ def test_the_chat_of_the_report_counts_its_sections_apart_from_its_widgets(clien
     report = made(client, run_jobs, intake_request, [{"id": "introduction"}, {"id": "findings"}, {"id": "conclusion"}])
     chat = client.post("/chats", json={"report_id": report["id"], "introduce": True}).json()
     said = client.get(f"/chats/{chat['id']}/messages").json()[1]["text"]
-    assert said.startswith("Your report is ready: 2 widgets and 2 sections on 4 pages")
+    assert said.startswith("Your report is ready: 2 widgets and 2 sections, built from")
