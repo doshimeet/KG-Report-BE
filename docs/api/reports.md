@@ -33,10 +33,10 @@ Answer `200`:
 ```json
 [
   {
-    "id": "rep_2d1295e3da2d",
+    "id": "rep_e9c66d9b2aa1",
     "title": "Inflation in Kenya and Uganda",
     "status": "intake",
-    "updated_at": "2026-12-22T17:12:17Z",
+    "updated_at": "2026-12-22T23:50:43Z",
     "verified": null
   }
 ]
@@ -80,6 +80,10 @@ Answer `200`:
 | `intake.sources` | list of text | no | The source chips chosen (GET /config/sources). |
 | `intake.external_publishing` | true or false | no | true when the report is meant to leave the organisation. An internal source cannot then be chosen. |
 | `intake.pages` | list of PageChoice or PageOfWidgets or null | no | The pages of the guided form: each a template (GET /config/page-templates) or the widgets the author built. null: the plan follows the report type. |
+| `intake.sections` | list of SectionChoice or null | no | The sections written around the widgets, in order (GET /config/report-sections), with findings for the place of the widgets. Left out: the report is its widgets alone. |
+| `intake.sections.id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `intake.sections.title` | text or null | no |  |
+| `intake.sections.about` | text or null | no | What the section should cover, in the author's words. |
 
 **Answer** `201` Successful Response
 
@@ -117,6 +121,10 @@ Answer `200`:
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
 | `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
+| `intake.sections` | list of SectionChoice or null | no |  |
+| `intake.sections.id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `intake.sections.title` | text or null | no |  |
+| `intake.sections.about` | text or null | no | What the section should cover, in the author's words. |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -144,6 +152,7 @@ Answer `200`:
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
 
 **Example**
@@ -158,12 +167,12 @@ Answer `201`:
 
 ```json
 {
-  "id": "rep_2d1295e3da2d",
+  "id": "rep_e9c66d9b2aa1",
   "title": "Inflation in Kenya and Uganda",
   "status": "intake",
   "row_version": 1,
-  "created_at": "2026-12-22T17:12:17Z",
-  "updated_at": "2026-12-22T17:12:17Z",
+  "created_at": "2026-12-22T23:50:43Z",
+  "updated_at": "2026-12-22T23:50:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -305,6 +314,10 @@ null
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
 | `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
+| `intake.sections` | list of SectionChoice or null | no |  |
+| `intake.sections.id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `intake.sections.title` | text or null | no |  |
+| `intake.sections.about` | text or null | no | What the section should cover, in the author's words. |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -332,6 +345,7 @@ null
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
 
 **Example**
@@ -344,12 +358,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_2d1295e3da2d",
+  "id": "rep_e9c66d9b2aa1",
   "title": "Inflation in Kenya",
   "status": "intake",
   "row_version": 2,
-  "created_at": "2026-12-22T17:12:17Z",
-  "updated_at": "2026-12-22T17:12:17Z",
+  "created_at": "2026-12-22T23:50:43Z",
+  "updated_at": "2026-12-22T23:50:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -465,6 +479,10 @@ A finalised report keeps the one it was finalised with.
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
 | `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
+| `intake.sections` | list of SectionChoice or null | no |  |
+| `intake.sections.id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `intake.sections.title` | text or null | no |  |
+| `intake.sections.about` | text or null | no | What the section should cover, in the author's words. |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -492,6 +510,7 @@ A finalised report keeps the one it was finalised with.
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
 
 **Example**
@@ -506,12 +525,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_2d1295e3da2d",
+  "id": "rep_e9c66d9b2aa1",
   "title": "Inflation in Kenya",
   "status": "intake",
   "row_version": 2,
-  "created_at": "2026-12-22T17:12:17Z",
-  "updated_at": "2026-12-22T17:12:17Z",
+  "created_at": "2026-12-22T23:50:43Z",
+  "updated_at": "2026-12-22T23:50:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -612,16 +631,16 @@ Answer `200`:
 
 ```json
 {
-  "id": "ver_bf910ed6650f",
+  "id": "ver_2317ea32fe47",
   "number": 2,
   "event": "finalised",
-  "created_at": "2026-12-22T17:12:17Z",
+  "created_at": "2026-12-22T23:50:43Z",
   "verified": {
     "n": 30,
     "m": 30
   },
   "checks": {
-    "run_id": "chk_fc2a6200335f",
+    "run_id": "chk_a6273fe34887",
     "decision": "pass",
     "blocking": 0,
     "warn": 0,
@@ -665,7 +684,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_7fc59c6b354c"
+  "job_id": "job_542a6878befc"
 }
 ```
 
@@ -733,6 +752,10 @@ Every page of the report must be named once.
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
 | `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
+| `intake.sections` | list of SectionChoice or null | no |  |
+| `intake.sections.id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `intake.sections.title` | text or null | no |  |
+| `intake.sections.about` | text or null | no | What the section should cover, in the author's words. |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -760,6 +783,7 @@ Every page of the report must be named once.
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
 
 **Example**
@@ -767,346 +791,25 @@ Every page of the report must be named once.
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/reports/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"pages": [{"id": "pg_688400fd7a6b"}, {"id": "pg_d1ac304dde2b"}, "…"]}'
+  -d '{"pages": [{"id": "pg_e49b90c70348"}, {"id": "pg_23850f7327af"}, "…"]}'
 ```
 
-Answer `200`:
+Answer `422`:
 
 ```json
 {
-  "id": "rep_2d1295e3da2d",
-  "title": "Inflation in Kenya",
-  "status": "draft",
-  "row_version": 18,
-  "created_at": "2026-12-22T17:12:17Z",
-  "updated_at": "2026-12-22T17:12:17Z",
-  "owner": {
-    "id": "usr_dev",
-    "name": "Dev Author"
-  },
-  "intake": {
-    "request": "Compare inflation in Kenya and Uganda",
-    "report_type": "comparative_analysis",
-    "persona": {
-      "id": "researcher",
-      "version": 1
-    },
-    "audience": "Economists and analysts",
-    "tone": "Neutral",
-    "length": "Medium",
-    "economies": [
-      "KEN",
-      "UGA"
-    ],
-    "indicators": [
-      {
-        "source": "data360",
-        "database": "WB_WDI",
-        "id": "WB_WDI_FP_CPI_TOTL_ZG"
-      }
-    ],
-    "period": {
-      "from": 2015,
-      "to": 2020
-    },
-    "sources": [
-      "data360",
-      "wdi"
-    ],
-    "external_publishing": false,
-    "pages": [
-      {
-        "template": "header-charts",
-        "layout": "two-columns"
-      },
-      {
-        "template": "data-table",
-        "layout": "one-column"
-      },
-      "…"
-    ]
-  },
-  "verified": {
-    "n": 30,
-    "m": 30
-  },
-  "current_version": {
-    "id": "ver_a272c1ff95fa",
-    "number": 1,
-    "event": "generation_complete"
-  },
-  "pages": [
+  "type": "https://atlas.example/problems/validation",
+  "title": "The request is not valid",
+  "status": 422,
+  "code": "validation",
+  "detail": "One field needs a change.",
+  "correlation_id": "1c4d22c8cc8e",
+  "errors": [
     {
-      "id": "pg_688400fd7a6b",
-      "title": "Annex A",
-      "columns": 2,
-      "widgets": []
-    },
-    {
-      "id": "pg_d1ac304dde2b",
-      "title": "Header and charts",
-      "columns": 2,
-      "widgets": [
-        {
-          "id": "wid_c445930e18bf",
-          "type": "narrative",
-          "title": "Summary of the findings",
-          "state": "draft",
-          "width": "full",
-          "row_version": 3,
-          "schema_version": 1,
-          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
-          "verified": {
-            "n": 6,
-            "m": 6
-          },
-          "failure": null,
-          "plan": null,
-          "content": {
-            "blocks": [
-              {
-                "type": "paragraph",
-                "children": [
-                  {
-                    "text": "Inflation, consumer prices (annual % growth) in Kenya was "
-                  },
-                  {
-                    "claim": "clm_84825b14dba9",
-                    "display": "5.41",
-                    "verified": true
-                  },
-                  "…"
-                ]
-              },
-              {
-                "type": "paragraph",
-                "children": [
-                  {
-                    "text": "Inflation, consumer prices (annual % growth) in Uganda was "
-                  },
-                  {
-                    "claim": "clm_2109f1d7867f",
-                    "display": "3.31",
-                    "verified": true
-                  },
-                  "…"
-                ]
-              }
-            ]
-          },
-          "insight": null,
-          "proposal": null,
-          "…": "1 more"
-        },
-        {
-          "id": "wid_687357cb0a03",
-          "type": "chart",
-          "title": "Inflation, consumer prices growth, 2015 to 2020",
-          "state": "draft",
-          "width": "half",
-          "row_version": 2,
-          "schema_version": 1,
-          "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
-          "verified": {
-            "n": 12,
-            "m": 12
-          },
-          "failure": null,
-          "plan": {
-            "indicator": {
-              "source": "data360",
-              "database": "WB_WDI",
-              "id": "WB_WDI_FP_CPI_TOTL_ZG",
-              "name": "Inflation, consumer prices (annual % growth)"
-            },
-            "economies": [
-              "KEN",
-              "UGA"
-            ],
-            "period": {
-              "from": 2015,
-              "to": 2020
-            }
-          },
-          "content": {
-            "chart_type": "line",
-            "allowed_chart_types": [
-              "line",
-              "bar",
-              "…"
-            ],
-            "x": {
-              "title": "Year"
-            },
-            "y": {
-              "title": "Inflation, consumer prices (annual % growth)",
-              "unit": "%"
-            },
-            "series": [
-              {
-                "name": "Kenya",
-                "economy": "KEN",
-                "points": [
-                  {
-                    "x": "2015",
-                    "y": 6.582154,
-                    "claim": "clm_3c2a9d965138",
-                    "display": "6.58",
-                    "verified": true
-                  },
-                  {
-                    "x": "2016",
-                    "y": 6.29725,
-                    "claim": "clm_9dae075abc59",
-                    "display": "6.30",
-                    "verified": true
-                  },
-                  "…"
-                ]
-              },
-              {
-                "name": "Uganda",
-                "economy": "UGA",
-                "points": [
-                  {
-                    "x": "2015",
-                    "y": 5.589686,
-                    "claim": "clm_0f7732a0c771",
-                    "display": "5.59",
-                    "verified": true
-                  },
-                  {
-                    "x": "2016",
-                    "y": 5.706375,
-                    "claim": "clm_e339f5e3c087",
-                    "display": "5.71",
-                    "verified": true
-                  },
-                  "…"
-                ]
-              }
-            ],
-            "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
-          },
-          "insight": null,
-          "proposal": null,
-          "…": "1 more"
-        },
-        "…"
-      ]
-    },
-    "…"
-  ],
-  "claims": {
-    "clm_3c2a9d965138": {
-      "id": "clm_3c2a9d965138",
-      "value": "6.582154",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Kenya",
-      "period": "2015",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_9dae075abc59": {
-      "id": "clm_9dae075abc59",
-      "value": "6.29725",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Kenya",
-      "period": "2016",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_c0e7c3bf7c63": {
-      "id": "clm_c0e7c3bf7c63",
-      "value": "8.00565",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Kenya",
-      "period": "2017",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_d89402ff23c8": {
-      "id": "clm_d89402ff23c8",
-      "value": "4.689806",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Kenya",
-      "period": "2018",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_ee6d1f6bc5dd": {
-      "id": "clm_ee6d1f6bc5dd",
-      "value": "5.239638",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Kenya",
-      "period": "2019",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_84825b14dba9": {
-      "id": "clm_84825b14dba9",
-      "value": "5.405162",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Kenya",
-      "period": "2020",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_0f7732a0c771": {
-      "id": "clm_0f7732a0c771",
-      "value": "5.589686",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Uganda",
-      "period": "2015",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_e339f5e3c087": {
-      "id": "clm_e339f5e3c087",
-      "value": "5.706375",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Uganda",
-      "period": "2016",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_2f4372c60e0e": {
-      "id": "clm_2f4372c60e0e",
-      "value": "5.209717",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Uganda",
-      "period": "2017",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_fcc929283bff": {
-      "id": "clm_fcc929283bff",
-      "value": "2.616012",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Uganda",
-      "period": "2018",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_cb9ea3729889": {
-      "id": "clm_cb9ea3729889",
-      "value": "2.867588",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Uganda",
-      "period": "2019",
-      "source": "Data360, public MCP endpoint"
-    },
-    "clm_2109f1d7867f": {
-      "id": "clm_2109f1d7867f",
-      "value": "3.313323",
-      "unit": "Percentage change per annum",
-      "indicator": "Inflation, consumer prices (annual % growth)",
-      "economy": "Uganda",
-      "period": "2020",
-      "source": "Data360, public MCP endpoint"
+      "field": "pages",
+      "message": "Send every page of the report once, in the order you want."
     }
-  }
+  ]
 }
 ```
 
@@ -1116,6 +819,25 @@ Answer `200`:
 - `422`: The request is not valid. `errors` names each field.
 - `409`: The state does not allow it, or the row version is stale.
 - `503`: Data360 or the AI model gave no answer.
+
+Example of `422`:
+
+```json
+{
+  "type": "https://atlas.example/problems/validation",
+  "title": "The request is not valid",
+  "status": 422,
+  "code": "validation",
+  "detail": "One field needs a change.",
+  "correlation_id": "1c4d22c8cc8e",
+  "errors": [
+    {
+      "field": "pages",
+      "message": "Send every page of the report once, in the order you want."
+    }
+  ]
+}
+```
 
 ---
 
@@ -1145,7 +867,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_a814c8ad86cc"
+  "job_id": "job_e329ff3b1d78"
 }
 ```
 
@@ -1214,6 +936,10 @@ Answer `202`:
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
 | `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
+| `intake.sections` | list of SectionChoice or null | no |  |
+| `intake.sections.id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `intake.sections.title` | text or null | no |  |
+| `intake.sections.about` | text or null | no | What the section should cover, in the author's words. |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -1241,6 +967,7 @@ Answer `202`:
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
 
 **Example**
@@ -1248,19 +975,19 @@ Answer `202`:
 ```sh
 curl -X PUT 'http://localhost:8000/api/v1/reports/<id>/outline' \
   -H 'content-type: application/json' \
-  -d '{"row_version": 4, "pages": [{"id": "pg_d1ac304dde2b", "widgets": [{"id": "wid_c445930e18bf"}, {"id": "wid_687357cb0a03"}]}, {"id": "pg_d6bf3c696261", "widgets": [{"id": "wid_799e6b076d2e"}]}, "…"]}'
+  -d '{"row_version": 4, "pages": [{"id": "pg_23850f7327af", "widgets": [{"id": "wid_9b2b71138f5f"}, {"id": "wid_d3c1cd71e007"}]}, {"id": "pg_b085464b5ea1", "widgets": [{"id": "wid_0f369a960e0d"}]}, "…"]}'
 ```
 
 Answer `200`:
 
 ```json
 {
-  "id": "rep_2d1295e3da2d",
+  "id": "rep_e9c66d9b2aa1",
   "title": "Inflation in Kenya",
   "status": "outline",
   "row_version": 5,
-  "created_at": "2026-12-22T17:12:17Z",
-  "updated_at": "2026-12-22T17:12:17Z",
+  "created_at": "2026-12-22T23:50:43Z",
+  "updated_at": "2026-12-22T23:50:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1314,12 +1041,12 @@ Answer `200`:
   "current_version": null,
   "pages": [
     {
-      "id": "pg_d1ac304dde2b",
+      "id": "pg_23850f7327af",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_c445930e18bf",
+          "id": "wid_9b2b71138f5f",
           "type": "narrative",
           "title": "Text",
           "state": "planned",
@@ -1336,7 +1063,7 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_687357cb0a03",
+          "id": "wid_d3c1cd71e007",
           "type": "chart",
           "title": "Inflation, consumer prices growth, 2015 to 2020",
           "state": "planned",
@@ -1370,12 +1097,12 @@ Answer `200`:
       ]
     },
     {
-      "id": "pg_d6bf3c696261",
+      "id": "pg_b085464b5ea1",
       "title": "Data table",
       "columns": 1,
       "widgets": [
         {
-          "id": "wid_799e6b076d2e",
+          "id": "wid_0f369a960e0d",
           "type": "table",
           "title": "Inflation, consumer prices growth by year",
           "state": "planned",
@@ -1425,7 +1152,7 @@ Answer `200`:
 
 ### `POST /reports/{id}/pages`
 
-**Adds an empty page after the last one.**
+**Adds an empty page before the page named in before, or after the last one.**
 
 **Parameters**
 
@@ -1439,6 +1166,7 @@ Answer `200`:
 |---|---|---|---|
 | `title` | text | no | min length `1`; max length `200` |
 | `columns` | integer | no | min `1.0`; max `3.0` |
+| `before` | text or null | no | The ID of the page it goes before. Without it, the page goes after the last one. |
 
 **Answer** `201` Successful Response
 
@@ -1479,6 +1207,12 @@ Answer `200`:
 | `widgets[].proposal.created_at` | text | yes |  |
 | `widgets[].proposal.decided_at` | text or null | yes |  |
 | `widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `widgets[].section.id` | text | yes |  |
+| `widgets[].section.title` | text | yes |  |
+| `widgets[].section.about` | text or null | no |  |
+| `widgets[].section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `widgets[].section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 
 **Example**
 
@@ -1492,7 +1226,7 @@ Answer `201`:
 
 ```json
 {
-  "id": "pg_688400fd7a6b",
+  "id": "pg_e49b90c70348",
   "title": "Annex",
   "columns": 2,
   "widgets": []
@@ -1538,7 +1272,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_dfc46669fdac"
+  "job_id": "job_53b94893e2d6"
 }
 ```
 
@@ -1642,6 +1376,10 @@ The widgets stay as they are.
 | `pages` | list of PageChoice or null | no |  |
 | `pages.template` | text | yes |  |
 | `pages.layout` | text | no |  |
+| `sections` | list of SectionChoice or null | no |  |
+| `sections.id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `sections.title` | text or null | no |  |
+| `sections.about` | text or null | no | What the section should cover, in the author's words. |
 | `row_version` | integer or null | no | The version of the report the edit is based on. |
 | `clear` | true or false | no | true puts the defaults back. The widgets stay. |
 
@@ -1681,6 +1419,10 @@ The widgets stay as they are.
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
 | `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
+| `intake.sections` | list of SectionChoice or null | no |  |
+| `intake.sections.id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `intake.sections.title` | text or null | no |  |
+| `intake.sections.about` | text or null | no | What the section should cover, in the author's words. |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -1708,6 +1450,7 @@ The widgets stay as they are.
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
 
 **Example**
@@ -1722,12 +1465,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_2d1295e3da2d",
+  "id": "rep_e9c66d9b2aa1",
   "title": "Inflation in Kenya",
   "status": "intake",
   "row_version": 3,
-  "created_at": "2026-12-22T17:12:17Z",
-  "updated_at": "2026-12-22T17:12:17Z",
+  "created_at": "2026-12-22T23:50:43Z",
+  "updated_at": "2026-12-22T23:50:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1836,6 +1579,10 @@ Answer `200`:
 | `intake.sources` | list of text | no |  |
 | `intake.external_publishing` | true or false | no |  |
 | `intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
+| `intake.sections` | list of SectionChoice or null | no |  |
+| `intake.sections.id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `intake.sections.title` | text or null | no |  |
+| `intake.sections.about` | text or null | no | What the section should cover, in the author's words. |
 | `verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
 | `verified.n` | integer | yes |  |
 | `verified.m` | integer | yes |  |
@@ -1863,6 +1610,7 @@ Answer `200`:
 | `pages[].widgets[].insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
 
 **Example**
@@ -1875,12 +1623,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_fa13a815656c",
+  "id": "rep_fa0ecded16af",
   "title": "Inflation in Kenya and Uganda",
   "status": "outline",
   "row_version": 6,
-  "created_at": "2026-12-22T17:12:17Z",
-  "updated_at": "2026-12-22T17:12:17Z",
+  "created_at": "2026-12-22T23:50:44Z",
+  "updated_at": "2026-12-22T23:50:44Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1934,12 +1682,12 @@ Answer `200`:
   "current_version": null,
   "pages": [
     {
-      "id": "pg_2ab2aeabc342",
+      "id": "pg_c486ca246ed8",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_7654c8b275e1",
+          "id": "wid_e3fed8beefef",
           "type": "narrative",
           "title": "Text",
           "state": "planned",
@@ -1956,7 +1704,7 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_6e7cc09dab94",
+          "id": "wid_5e14a1e73dc2",
           "type": "chart",
           "title": "Inflation, consumer prices growth, 2015 to 2020",
           "state": "planned",
@@ -1990,12 +1738,12 @@ Answer `200`:
       ]
     },
     {
-      "id": "pg_d2d46a9f29ed",
+      "id": "pg_d630c4b4331f",
       "title": "Data table",
       "columns": 1,
       "widgets": [
         {
-          "id": "wid_fbf048766433",
+          "id": "wid_f91e62069ded",
           "type": "table",
           "title": "Inflation, consumer prices growth by year",
           "state": "planned",
@@ -2031,6 +1779,463 @@ Answer `200`:
     "…"
   ],
   "claims": {}
+}
+```
+
+**Errors**
+
+- `404`: The ID names nothing, or it belongs to another author.
+- `422`: The request is not valid. `errors` names each field.
+- `409`: The state does not allow it, or the row version is stale.
+- `503`: Data360 or the AI model gave no answer.
+
+---
+
+### `PUT /reports/{id}/sections`
+
+**Makes a draft an organized report: puts the sections around its widgets, in the order sent, and starts a job that writes them.**
+
+Send all the sections the report is to have. findings marks the place of the widgets. One the report has keeps its text, unless rewrite is
+true. One that is left out is removed with its text. The widgets are not changed.
+
+**Parameters**
+
+| Name | Type (where) | Required | What it is |
+|---|---|---|---|
+| `id` | text (path) | yes |  |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `sections` | list of SectionChoice | yes | All the sections the report is to have, in order. One that is left out is removed. |
+| `sections[].id` | text | yes | An ID of GET /config/report-sections, findings, or own- and an ID you make for a section of the author's own.; pattern `^[a-z0-9-]{1,40}$` |
+| `sections[].title` | text or null | no |  |
+| `sections[].about` | text or null | no | What the section should cover, in the author's words. |
+| `rewrite` | true or false | no | true writes the sections the report has again, as after widgets were added. |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `report` | Report | yes |  |
+| `report.id` | text | yes |  |
+| `report.title` | text | yes |  |
+| `report.status` | text | yes | intake, planning, outline, generating, draft or finalised.; one of `intake`, `planning`, `outline`, `generating`, `draft`, `finalised` |
+| `report.row_version` | integer | yes | Send it back with an edit. A stale one answers 409. |
+| `report.created_at` | text | yes |  |
+| `report.updated_at` | text | yes |  |
+| `report.owner` | Owner | yes |  |
+| `report.owner.id` | text | yes |  |
+| `report.owner.name` | text | yes |  |
+| `report.intake` | IntakeBase | yes | The request of a report as it is stored and read. A cleared request has no economy, so nothing is required of it here. |
+| `report.intake.request` | text | yes | min length `1`; max length `2000` |
+| `report.intake.report_type` | text | yes |  |
+| `report.intake.persona` | PersonaRef | yes |  |
+| `report.intake.role` | text or null | no |  |
+| `report.intake.audience` | text | yes |  |
+| `report.intake.tone` | text | yes |  |
+| `report.intake.length` | text | yes |  |
+| `report.intake.economies` | list of text | yes |  |
+| `report.intake.indicators` | list of IndicatorRef | yes |  |
+| `report.intake.period` | Period | yes |  |
+| `report.intake.sources` | list of text | no |  |
+| `report.intake.external_publishing` | true or false | no |  |
+| `report.intake.pages` | list of PageChoice or PageOfWidgets or null | no |  |
+| `report.intake.sections` | list of SectionChoice or null | no |  |
+| `report.verified` | Verified or null | no | n numbers match their claim, of m numbers on show. null before anything is filled in. |
+| `report.verified.n` | integer | yes |  |
+| `report.verified.m` | integer | yes |  |
+| `report.current_version` | VersionRef or null | no |  |
+| `report.current_version.id` | text | yes |  |
+| `report.current_version.number` | integer | yes |  |
+| `report.current_version.event` | text | yes |  |
+| `report.pages` | list of Page | no |  |
+| `report.pages[].id` | text | yes |  |
+| `report.pages[].title` | text | yes |  |
+| `report.pages[].columns` | integer | yes |  |
+| `report.pages[].widgets` | list of Widget | yes |  |
+| `report.claims` | Claims | no | Each claim in short, enough to label a number without another call. |
+| `job_id` | text or null | yes |  |
+
+**Example**
+
+```sh
+curl -X PUT 'http://localhost:8000/api/v1/reports/<id>/sections' \
+  -H 'content-type: application/json' \
+  -d '{"sections": [{"id": "introduction"}, {"id": "findings"}, "…"]}'
+```
+
+Answer `200`:
+
+```json
+{
+  "report": {
+    "id": "rep_e9c66d9b2aa1",
+    "title": "Inflation in Kenya",
+    "status": "draft",
+    "row_version": 11,
+    "created_at": "2026-12-22T23:50:43Z",
+    "updated_at": "2026-12-22T23:50:43Z",
+    "owner": {
+      "id": "usr_dev",
+      "name": "Dev Author"
+    },
+    "intake": {
+      "request": "Compare inflation in Kenya and Uganda",
+      "report_type": "comparative_analysis",
+      "persona": {
+        "id": "researcher",
+        "version": 1
+      },
+      "audience": "Economists and analysts",
+      "tone": "Neutral",
+      "length": "Medium",
+      "economies": [
+        "KEN",
+        "UGA"
+      ],
+      "indicators": [
+        {
+          "source": "data360",
+          "database": "WB_WDI",
+          "id": "WB_WDI_FP_CPI_TOTL_ZG"
+        }
+      ],
+      "period": {
+        "from": 2015,
+        "to": 2020
+      },
+      "sources": [
+        "data360",
+        "wdi"
+      ],
+      "external_publishing": false,
+      "pages": [
+        {
+          "template": "header-charts",
+          "layout": "two-columns"
+        },
+        {
+          "template": "data-table",
+          "layout": "one-column"
+        },
+        "…"
+      ],
+      "sections": [
+        {
+          "id": "introduction",
+          "title": null,
+          "about": null
+        },
+        {
+          "id": "findings",
+          "title": null,
+          "about": null
+        },
+        "…"
+      ]
+    },
+    "verified": {
+      "n": 30,
+      "m": 30
+    },
+    "current_version": {
+      "id": "ver_bef0017484b1",
+      "number": 1,
+      "event": "generation_complete"
+    },
+    "pages": [
+      {
+        "id": "pg_00e5d78a7fb2",
+        "title": "Opening",
+        "columns": 1,
+        "widgets": [
+          {
+            "id": "wid_b15e829c294d",
+            "type": "narrative",
+            "title": "Introduction",
+            "state": "generating",
+            "width": "full",
+            "row_version": 1,
+            "schema_version": 1,
+            "source_line": null,
+            "verified": null,
+            "failure": null,
+            "plan": null,
+            "content": null,
+            "insight": null,
+            "proposal": null,
+            "…": "2 more"
+          }
+        ]
+      },
+      {
+        "id": "pg_23850f7327af",
+        "title": "Header and charts",
+        "columns": 2,
+        "widgets": [
+          {
+            "id": "wid_9b2b71138f5f",
+            "type": "narrative",
+            "title": "Summary of the findings",
+            "state": "draft",
+            "width": "full",
+            "row_version": 3,
+            "schema_version": 1,
+            "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
+            "verified": {
+              "n": 6,
+              "m": 6
+            },
+            "failure": null,
+            "plan": null,
+            "content": {
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "text": "Inflation, consumer prices (annual % growth) in Kenya was "
+                    },
+                    {
+                      "claim": "clm_c4a119b0a1b7",
+                      "display": "5.41",
+                      "verified": true
+                    },
+                    "…"
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "children": [
+                    {
+                      "text": "Inflation, consumer prices (annual % growth) in Uganda was "
+                    },
+                    {
+                      "claim": "clm_1a1fbf27f3f3",
+                      "display": "3.31",
+                      "verified": true
+                    },
+                    "…"
+                  ]
+                }
+              ]
+            },
+            "insight": null,
+            "proposal": null,
+            "…": "1 more"
+          },
+          {
+            "id": "wid_d3c1cd71e007",
+            "type": "chart",
+            "title": "Inflation, consumer prices growth, 2015 to 2020",
+            "state": "draft",
+            "width": "half",
+            "row_version": 1,
+            "schema_version": 1,
+            "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
+            "verified": {
+              "n": 12,
+              "m": 12
+            },
+            "failure": null,
+            "plan": {
+              "indicator": {
+                "source": "data360",
+                "database": "WB_WDI",
+                "id": "WB_WDI_FP_CPI_TOTL_ZG",
+                "name": "Inflation, consumer prices (annual % growth)"
+              },
+              "economies": [
+                "KEN",
+                "UGA"
+              ],
+              "period": {
+                "from": 2015,
+                "to": 2020
+              }
+            },
+            "content": {
+              "chart_type": "line",
+              "allowed_chart_types": [
+                "line",
+                "bar",
+                "…"
+              ],
+              "x": {
+                "title": "Year"
+              },
+              "y": {
+                "title": "Inflation, consumer prices (annual % growth)",
+                "unit": "%"
+              },
+              "series": [
+                {
+                  "name": "Kenya",
+                  "economy": "KEN",
+                  "points": [
+                    {
+                      "x": "2015",
+                      "y": 6.582154,
+                      "claim": "clm_6af2df5a8196",
+                      "display": "6.58",
+                      "verified": true
+                    },
+                    {
+                      "x": "2016",
+                      "y": 6.29725,
+                      "claim": "clm_22ee14c16f85",
+                      "display": "6.30",
+                      "verified": true
+                    },
+                    "…"
+                  ]
+                },
+                {
+                  "name": "Uganda",
+                  "economy": "UGA",
+                  "points": [
+                    {
+                      "x": "2015",
+                      "y": 5.589686,
+                      "claim": "clm_0e0b5951dab5",
+                      "display": "5.59",
+                      "verified": true
+                    },
+                    {
+                      "x": "2016",
+                      "y": 5.706375,
+                      "claim": "clm_5c50a3472e09",
+                      "display": "5.71",
+                      "verified": true
+                    },
+                    "…"
+                  ]
+                }
+              ],
+              "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
+            },
+            "insight": null,
+            "proposal": null,
+            "…": "1 more"
+          }
+        ]
+      },
+      "…"
+    ],
+    "claims": {
+      "clm_6af2df5a8196": {
+        "id": "clm_6af2df5a8196",
+        "value": "6.582154",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Kenya",
+        "period": "2015",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_22ee14c16f85": {
+        "id": "clm_22ee14c16f85",
+        "value": "6.29725",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Kenya",
+        "period": "2016",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_f6f283969cd1": {
+        "id": "clm_f6f283969cd1",
+        "value": "8.00565",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Kenya",
+        "period": "2017",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_fb603208cadb": {
+        "id": "clm_fb603208cadb",
+        "value": "4.689806",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Kenya",
+        "period": "2018",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_fa7bb411b675": {
+        "id": "clm_fa7bb411b675",
+        "value": "5.239638",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Kenya",
+        "period": "2019",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_c4a119b0a1b7": {
+        "id": "clm_c4a119b0a1b7",
+        "value": "5.405162",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Kenya",
+        "period": "2020",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_0e0b5951dab5": {
+        "id": "clm_0e0b5951dab5",
+        "value": "5.589686",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Uganda",
+        "period": "2015",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_5c50a3472e09": {
+        "id": "clm_5c50a3472e09",
+        "value": "5.706375",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Uganda",
+        "period": "2016",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_ba4673ca833a": {
+        "id": "clm_ba4673ca833a",
+        "value": "5.209717",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Uganda",
+        "period": "2017",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_7da0ff48c06b": {
+        "id": "clm_7da0ff48c06b",
+        "value": "2.616012",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Uganda",
+        "period": "2018",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_34570483677c": {
+        "id": "clm_34570483677c",
+        "value": "2.867588",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Uganda",
+        "period": "2019",
+        "source": "Data360, public MCP endpoint"
+      },
+      "clm_1a1fbf27f3f3": {
+        "id": "clm_1a1fbf27f3f3",
+        "value": "3.313323",
+        "unit": "Percentage change per annum",
+        "indicator": "Inflation, consumer prices (annual % growth)",
+        "economy": "Uganda",
+        "period": "2020",
+        "source": "Data360, public MCP endpoint"
+      }
+    }
+  },
+  "job_id": "job_c3f57833a2a0"
 }
 ```
 
@@ -2120,7 +2325,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "490abdd6cfa0"
+  "correlation_id": "12e17ce51552"
 }
 ```
 
@@ -2140,7 +2345,7 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "490abdd6cfa0"
+  "correlation_id": "12e17ce51552"
 }
 ```
 
@@ -2227,10 +2432,10 @@ Answer `200`:
 ```json
 [
   {
-    "id": "ver_a272c1ff95fa",
+    "id": "ver_bef0017484b1",
     "number": 1,
     "event": "generation_complete",
-    "created_at": "2026-12-22T17:12:17Z",
+    "created_at": "2026-12-22T23:50:43Z",
     "verified": {
       "n": 30,
       "m": 30

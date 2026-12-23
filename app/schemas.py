@@ -54,6 +54,17 @@ class Source(Model):
     enabled: bool
 
 
+class ReportSection(Model):
+    """A section offered for a report: a part of the document that is written around the widgets."""
+    id: str
+    title: str
+    about: str
+    # Before the widgets or after them, when the author does not say.
+    place: Literal["front", "back"]
+    # Chosen already in a form nobody has changed.
+    suggested: bool
+
+
 class Persona(Model):
     id: str
     version: int
@@ -166,6 +177,29 @@ class PageChoice(Model):
     layout: str = "one-column"
 
 
+class SectionChoice(Model):
+    """A section of the report: one of GET /config/report-sections, or one of the author's own, whose ID starts with own-.
+    findings marks the place of the widgets."""
+    id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]{1,40}$")]
+    # Left out, the title of the configuration. A section of the author's own names one.
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120, pattern=r"^[^\n]*$")] | None = None
+    # What the section should cover, in the author's words.
+    about: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] | None = None
+
+
+def sections_fit(sections: list[SectionChoice] | None) -> list[SectionChoice] | None:
+    named = [section.id for section in sections or []]
+    if len(set(named)) < len(named):
+        raise PydanticCustomError("section_twice", "Name each section once.")
+    for section in sections or []:
+        if section.id.startswith("own-") and not section.title:
+            raise PydanticCustomError("section_title", "Give a section of your own a title.")
+    return sections
+
+
+Sections = Annotated[list[SectionChoice], Field(max_length=16), AfterValidator(sections_fit)]
+
+
 class IntakeBase(Model):
     """The request of a report as it is stored and read. A cleared request has no economy, so nothing is required of it here."""
     request: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
@@ -185,10 +219,12 @@ class IntakeBase(Model):
     external_publishing: bool = False
     # The pages picked in the guided form. null: the plan follows the report type.
     pages: list[PageChoice | PageOfWidgets] | None = Field(None, max_length=30)
+    # The sections written around the widgets, in order. Left out: the report is its widgets alone.
+    sections: Sections | None = None
 
     @model_serializer(mode="wrap")
-    def without_role(self, make):
-        return {key: value for key, value in make(self).items() if key != "role" or value is not None}
+    def without_empty(self, make):
+        return {key: value for key, value in make(self).items() if key not in ("role", "sections") or value is not None}
 
     @field_validator("report_type")
     @classmethod
@@ -331,6 +367,16 @@ class BuiltPlan(WidgetPlan):
     elements: list[PlannedElement]
 
 
+class SectionOfReport(Model):
+    id: str
+    title: str
+    about: str | None = None
+    # What the editor of the report asked its writer to cover.
+    covers: str | None = None
+    # The widgets on show when it was written. Others on show now: the text is older than the report. null: not written yet.
+    from_: list[str] | None = Field(None, alias="from")
+
+
 class Widget(Model):
     id: str
     # combined: several elements in one widget. Its content is {"elements": [{"type", "content"}]}.
@@ -349,6 +395,12 @@ class Widget(Model):
     proposal: Proposal | None = None
     # Layout only: width_px, height_px, page_break_before, row_break_before, sections. It makes no new version.
     layout: dict | None = None
+    # Which section of the report this text is. Left out for any other widget.
+    section: SectionOfReport | None = None
+
+    @model_serializer(mode="wrap")
+    def without_section(self, make):
+        return {key: value for key, value in make(self).items() if key != "section" or value is not None}
 
 
 class Page(Model):
@@ -485,6 +537,7 @@ class ReportLayout(Sent):
 class NewPage(Sent):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] = "New page"
     columns: int = Field(2, ge=1, le=3)
+    before: str | None = Field(None, description="The ID of the page it goes before. Without it, the page goes after the last one.")
 
 
 class Placed(Sent):
@@ -624,8 +677,20 @@ class Created(Model):
     job_id: str | None
 
 
+class SectionsEdit(Model):
+    """The sections a draft is to have, all of them, in order. rewrite: true writes the ones it has again as well."""
+    sections: Sections
+    rewrite: bool = False
+
+
 class JobAccepted(Model):
     job_id: str
+
+
+class SectionsAccepted(Model):
+    report: Report
+    # null when nothing is to be written.
+    job_id: str | None
 
 
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
@@ -756,7 +821,7 @@ class Step(Model):
 
 class Job(Model):
     id: str
-    kind: Literal["plan", "generate", "assist", "suggest", "export"]
+    kind: Literal["plan", "generate", "sections", "assist", "suggest", "export"]
     status: Literal["queued", "running", "succeeded", "failed", "cancelled"]
     report_id: str
     widget_id: str | None = None
@@ -898,6 +963,7 @@ class IntakePatch(Model):
     sources: list[str] | None = None
     external_publishing: bool | None = None
     pages: list[PageChoice] | None = None
+    sections: Sections | None = None
 
 
 class RequestEdit(IntakePatch):

@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import JSON, ForeignKey, LargeBinary, String, Text, create_engine, inspect, text, update
+from sqlalchemy import JSON, ForeignKey, LargeBinary, String, Text, create_engine, inspect, select, text, update
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 from app.settings import settings
@@ -61,6 +61,11 @@ def touch(session, report: "Report", **changed) -> None:
     does not make the author's next save stale.
     """
     session.execute(update(Report).where(Report.id == report.id).values(updated_at=now(), **changed))
+
+
+def cancelled(session, job: "Job") -> bool:
+    """True once the author has stopped the job."""
+    return session.scalar(select(Job.status).where(Job.id == job.id)) == "cancelled"
 
 
 class Report(Base):
@@ -145,6 +150,8 @@ class Widget(Base):
     # Layout only, and never a new version of the widget: {"width_px", "height_px", "page_break_before",
     # "row_break_before", "sections"}.
     layout: Mapped[dict | None] = mapped_column(JSON)
+    # Which section of the report a text is (app/structure.py): {"id", "title", "about", "covers", "from"}. None for any other widget.
+    section: Mapped[dict | None] = mapped_column(JSON)
     proposals: Mapped[list["Proposal"]] = relationship(order_by="Proposal.created_at", cascade="all, delete-orphan")
 
     @property

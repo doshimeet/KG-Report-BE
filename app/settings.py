@@ -50,7 +50,8 @@ class Settings(BaseSettings):
     apim_provider: Literal["claude"] = "claude"
     apim_model_id: str = ""
     apim_anthropic_version: str = "bedrock-2023-05-31"
-    apim_max_tokens: int = 1024
+    # Room for the longest answers: the widgets of a chat reply, or every economy of a changed report. An answer cut short is no JSON.
+    apim_max_tokens: int = 4096
     apim_ssl_verify: bool = True
     # The one setting that has a default: a laptop in dev mode needs none. AUTH_MODE=token needs one of at least 24 characters.
     api_token: str = ""

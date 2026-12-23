@@ -283,6 +283,7 @@ def keep_steps(message_id: str, rows: list[dict]) -> None:
 
 def make(chat_id: str, message_id: str) -> None:
     """Writes the reply of one assistant message. Runs in a thread, so it opens its own session."""
+    token = None
     try:
         with db.open_session() as session:
             chat = session.get(db.Chat, chat_id)
@@ -290,16 +291,23 @@ def make(chat_id: str, message_id: str) -> None:
             document = session.get(db.Document, chat.document_id) if chat.document_id else None
             report = session.get(db.Report, chat.report_id) if chat.report_id else None
             context = report and {"economies": report.intake["economies"], "period": report.intake["period"]}
-            owner, with_model = chat.owner_id, usage.ready(session, chat.owner_id)
+            owner, why = chat.owner_id, usage.why_not(session, chat.owner_id)
+            trouble: list[str] = []
+            token = model.trouble.set(trouble)
             with usage.charged(owner, "chat", chat.report_id), steps.watch(lambda rows: keep_steps(message_id, rows)):
-                text, body, agent, by_model = answer(history, context, report, document, owner, with_model)
-        finish(chat_id, message_id, "done", text, body, agent, model.name() if by_model else "rules")
+                text, body, agent, by_model = answer(history, context, report, document, owner, why is None)
+        # The person is told why no model answered. One that answered with nothing the checks let through counts as "answer".
+        note = None if by_model else why or (trouble[-1] if trouble else "answer")
+        finish(chat_id, message_id, "done", text, body | {"model_note": note}, agent, model.name() if by_model else "rules")
     except Failure as error:
         log.warning("chat %s: %s", chat_id, error.message)
         finish(chat_id, message_id, "failed", "The data source gave no answer. Try again.", {"error": {"code": "data_source_unavailable"}})
     except Exception:
         log.exception("chat %s: the reply failed", chat_id)
         finish(chat_id, message_id, "failed", "The reply failed. Try again.", {"error": {"code": "internal"}})
+    finally:
+        if token is not None:
+            model.trouble.reset(token)
 
 
 def lines_of(chat: db.Chat, but: str) -> list[dict]:
@@ -328,26 +336,30 @@ def finish(chat_id: str, message_id: str, status: str, text: str, body: dict, ag
 
 
 def introduce(chat: db.Chat, report: db.Report, done: list[dict]) -> None:
-    """Starts the chat of a new report with what is known of it: the request, and what was made from it."""
+    """Starts the chat of a new report with what is known of it: the request, and what was made from it. No model is named, because
+    the message is no reply: "rules" here would say that the chat has no AI model."""
     now, shown = db.now(), [widget for page in report.pages for widget in page.widgets if widget.state != "hidden"]
-    ready, failed = [w for w in shown if w.state == "draft"], [w for w in shown if w.state == "failed"]
+    # The sections of the report, such as the introduction, are no widgets to the author.
+    ready, failed = [w for w in shown if w.state == "draft" and not w.section], [w for w in shown if w.state == "failed"]
+    sections = [w for w in shown if w.state == "draft" and w.section]
     claims_ = [row.data for row in report.claim_rows]
     names = {claim["economy"]["code"]: claim["economy"]["name"] for claim in claims_}
     about = list(dict.fromkeys(builders.short(claim["indicator"]) for claim in claims_))
     count = lambda n, word: f"{n} {word}{'' if n == 1 else 's'}"
-    text = f"Your report is ready: {count(len(ready), 'widget')} on {count(len(report.pages), 'page')}, built from {count(len(claims_), 'value')} of Data360."
+    made = f"{count(len(ready), 'widget')}{' and ' + count(len(sections), 'section') if sections else ''}"
+    text = f"Your report is ready: {made} on {count(len(report.pages), 'page')}, built from {count(len(claims_), 'value')} of Data360."
     if about:
         places = [names.get(code, code) for code in report.intake["economies"]]
         where = ", ".join(places[:6]) + (f" and {len(places) - 6} more" if len(places) > 6 else "")
         text += f"\n\nIt covers **{', '.join(about)}** in **{where}**, {periods.span(report.intake['period'])}."
     if failed:
-        text += f"\n\n{count(len(failed), 'widget')} could not be filled: " + ", ".join(w.title for w in failed) + "."
+        text += f"\n\n{count(len(failed), 'part' if any(w.section for w in failed) else 'widget')} could not be filled: " + ", ".join(w.title for w in failed) + "."
     text += "\n\nDescribe what to change, or name another indicator to add."
     chat.title = report.title[:200]
     chat.messages = [
         db.Message(id=db.new_id("msg"), number=1, role="user", at=now, text=report.intake["request"], status=None, body={"handled": True}),
         db.Message(id=db.new_id("msg"), number=2, role="assistant", at=now, text=text, status="done", body={
-            "handled": True, "agent": "report-assistant", "model": "rules", "steps": done, "suggestions": changes.suggestions(report)})]
+            "handled": True, "agent": "report-assistant", "model": None, "steps": done, "suggestions": changes.suggestions(report)})]
 
 
 def start(chat_id: str, message_id: str) -> None:

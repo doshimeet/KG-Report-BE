@@ -88,13 +88,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 6.582154,
-          "claim_id": "clm_08f91cac81cb"
+          "claim_id": "clm_7cd2965e9321"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 6.29725,
-          "claim_id": "clm_1be409871f18"
+          "claim_id": "clm_2a36b597c762"
         },
         "…"
       ]
@@ -115,13 +115,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 5.589686,
-          "claim_id": "clm_5e67c26ac408"
+          "claim_id": "clm_5faa9937e2f8"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 5.706375,
-          "claim_id": "clm_a0262522c3c2"
+          "claim_id": "clm_b8e8d94ded68"
         },
         "…"
       ]
@@ -142,8 +142,8 @@ Answer `200`:
   "missing": [],
   "citation": "World Bank, World Development Indicators (2026).",
   "source_url": "https://data360.worldbank.org/en/indicator/WB_WDI_FP_CPI_TOTL_ZG",
-  "retrieved_at": "2026-12-22T17:12:17Z",
-  "query_id": "qry_678c0ba73cb8",
+  "retrieved_at": "2026-12-22T23:50:43Z",
+  "query_id": "qry_e14d274ce10a",
   "stale": false
 }
 ```

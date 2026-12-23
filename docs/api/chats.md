@@ -42,9 +42,9 @@ Answer `200`:
 {
   "items": [
     {
-      "id": "cht_5b52cd1f3ac0",
+      "id": "cht_088d5cc28cee",
       "title": "Compare inflation in Kenya and Uganda",
-      "updated_at": "2026-12-22T17:12:17Z",
+      "updated_at": "2026-12-22T23:50:44Z",
       "archived": false,
       "report_id": null,
       "document_id": null
@@ -98,9 +98,9 @@ Answer `201`:
 
 ```json
 {
-  "id": "cht_5b52cd1f3ac0",
+  "id": "cht_088d5cc28cee",
   "title": "",
-  "updated_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T23:50:44Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -190,9 +190,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_5b52cd1f3ac0",
+  "id": "cht_088d5cc28cee",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-22T17:12:17Z",
+  "updated_at": "2026-12-22T23:50:44Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -302,6 +302,7 @@ A list of:
 | `status` | text or null | no | streaming while the reply is made, then done, stopped or failed. |
 | `agent` | text or null | no |  |
 | `model` | text or null | no |  |
+| `model_note` | text or null | no |  |
 | `quotes` | list of Quote | no | Sentences of the document, word for word. |
 | `quotes[].document_id` | text | yes |  |
 | `quotes[].source` | text | yes |  |
@@ -338,30 +339,31 @@ Answer `200`:
 ```json
 [
   {
-    "id": "msg_a0030df46052",
+    "id": "msg_e605f49bd8c4",
     "role": "user",
-    "at": "2026-12-22T17:12:17Z",
+    "at": "2026-12-22T23:50:44Z",
     "text": "Compare inflation in Kenya and Uganda",
     "status": null,
     "agent": null,
     "model": null,
+    "model_note": null,
     "quotes": [],
     "question": null,
     "request": null,
     "widgets": [],
     "added": {},
     "steps": [],
-    "changes": [],
-    "…": "2 more"
+    "…": "3 more"
   },
   {
-    "id": "msg_236aafd8681a",
+    "id": "msg_1367042a7bb4",
     "role": "assistant",
-    "at": "2026-12-22T17:12:17Z",
+    "at": "2026-12-22T23:50:44Z",
     "text": "Which years should the data cover?",
     "status": "done",
     "agent": "data-assistant",
     "model": "rules",
+    "model_note": "not_set_up",
     "quotes": [],
     "question": {
       "topic": "period",
@@ -404,7 +406,7 @@ Answer `200`:
         "by": null,
         "source": "kept",
         "count": 6,
-        "at": "2026-12-22T17:12:17Z",
+        "at": "2026-12-22T23:50:44Z",
         "ms": 0
       },
       {
@@ -416,13 +418,12 @@ Answer `200`:
         "by": null,
         "source": "kept",
         "count": 4,
-        "at": "2026-12-22T17:12:17Z",
+        "at": "2026-12-22T23:50:44Z",
         "ms": 0
       },
       "…"
     ],
-    "changes": [],
-    "…": "2 more"
+    "…": "3 more"
   },
   "…"
 ]
@@ -473,7 +474,7 @@ Answer `202`:
 
 ```json
 {
-  "message_id": "msg_236aafd8681a"
+  "message_id": "msg_1367042a7bb4"
 }
 ```
 
@@ -509,7 +510,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: question\ndata: {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}\n\nevent: done\ndata: {\"id\": \"msg_236aafd8681a\", \"role\": \"assistant\", \"at\": \"2026-12-22T17:12:17Z\", \"text\": \"Which years should the data cover?\", \"status\": \"done\", \"agent\": \"data-assistant\", \"model\": \"rules\", \"quotes\": [], \"question\": {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}, \"request\": {\"economies\": [{\"code\": \"KEN\", \"name\": \"Kenya\"}, {\"code\": \"UGA\", \"name\": \"Uganda\"}], \"indicators\": [{\"database_id\": \"WB_WDI\", \"i"
+  "_event_stream": "event: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: question\ndata: {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}\n\nevent: done\ndata: {\"id\": \"msg_1367042a7bb4\", \"role\": \"assistant\", \"at\": \"2026-12-22T23:50:44Z\", \"text\": \"Which years should the data cover?\", \"status\": \"done\", \"agent\": \"data-assistant\", \"model\": \"rules\", \"model_note\": \"not_set_up\", \"quotes\": [], \"question\": {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}, \"request\": {\"economies\": [{\"code\": \"KEN\", \"name\": \"Kenya\"}, {\"code\": \"UGA\", \"name\": \"Uganda\"}], \"indicators\": ["
 }
 ```
 
@@ -545,6 +546,7 @@ The message is kept as it is, with status stopped.
 | `status` | text or null | no | streaming while the reply is made, then done, stopped or failed. |
 | `agent` | text or null | no |  |
 | `model` | text or null | no |  |
+| `model_note` | text or null | no |  |
 | `quotes` | list of Quote | no | Sentences of the document, word for word. |
 | `quotes[].document_id` | text | yes |  |
 | `quotes[].source` | text | yes |  |
@@ -580,13 +582,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "msg_04724ddd6909",
+  "id": "msg_4a4a1b1c60b1",
   "role": "assistant",
-  "at": "2026-12-22T17:12:18Z",
+  "at": "2026-12-22T23:50:44Z",
   "text": "",
   "status": "stopped",
   "agent": null,
   "model": null,
+  "model_note": null,
   "quotes": [],
   "question": null,
   "request": null,
@@ -602,7 +605,7 @@ Answer `200`:
       "by": null,
       "source": "kept",
       "count": 6,
-      "at": "2026-12-22T17:12:18Z",
+      "at": "2026-12-22T23:50:44Z",
       "ms": 0
     },
     {
@@ -614,13 +617,12 @@ Answer `200`:
       "by": null,
       "source": "kept",
       "count": 4,
-      "at": "2026-12-22T17:12:18Z",
+      "at": "2026-12-22T23:50:44Z",
       "ms": 0
     },
     "…"
   ],
-  "changes": [],
-  "…": "2 more"
+  "…": "3 more"
 }
 ```
 
@@ -664,9 +666,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_5b52cd1f3ac0",
+  "id": "cht_088d5cc28cee",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-22T17:12:18Z",
+  "updated_at": "2026-12-22T23:50:44Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -704,12 +706,14 @@ Nothing is fetched again: the claims of the numbers go with the widgets.
 | `message_id` | text | yes |  |
 | `widget_ids` | list of text | yes | The widgets of the message to add. Their claims go with them and nothing is fetched again. |
 | `page_id` | text or null | no |  |
+| `organize` | true or false | no |  |
 
 **Answer** `201` Successful Response
 
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `report_id` | text | yes |  |
+| `job_id` | text or null | no |  |
 | `widgets` | list of object | yes |  |
 
 **Example**
@@ -717,17 +721,18 @@ Nothing is fetched again: the claims of the numbers go with the widgets.
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/reports/<id>/widgets/from-chat' \
   -H 'content-type: application/json' \
-  -d '{"chat_id": "cht_5b52cd1f3ac0", "message_id": "msg_cb138dbba721", "widget_ids": ["cw_7e588268210f", "cw_a0657d5a5a26", "…"]}'
+  -d '{"chat_id": "cht_088d5cc28cee", "message_id": "msg_e1087be29c50", "widget_ids": ["cw_9e5edc6a9fdf", "cw_95a231eafabe", "…"]}'
 ```
 
 Answer `201`:
 
 ```json
 {
-  "report_id": "rep_af13d72dbf73",
+  "report_id": "rep_0cb70572e88a",
+  "job_id": null,
   "widgets": [
     {
-      "id": "wid_a5a2a9163be6",
+      "id": "wid_b0bfbbfb9429",
       "type": "chart",
       "title": "Inflation, consumer prices growth: bar chart",
       "state": "draft",
@@ -778,14 +783,14 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 6.582154,
-                "claim": "clm_51fc6f65d8c6",
+                "claim": "clm_1e7ffb2c47fb",
                 "display": "6.58",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 6.29725,
-                "claim": "clm_c14d6d755649",
+                "claim": "clm_f512e328d241",
                 "display": "6.30",
                 "verified": true
               },
@@ -799,14 +804,14 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 5.589686,
-                "claim": "clm_7978ccae8c84",
+                "claim": "clm_72a3c29e8152",
                 "display": "5.59",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 5.706375,
-                "claim": "clm_730152db03dd",
+                "claim": "clm_28385040267c",
                 "display": "5.71",
                 "verified": true
               },
@@ -821,7 +826,7 @@ Answer `201`:
       "…": "1 more"
     },
     {
-      "id": "wid_1a5e28fbddd4",
+      "id": "wid_7399dd71eb70",
       "type": "kpi",
       "title": "Inflation, consumer prices growth: key figures",
       "state": "draft",
@@ -855,7 +860,7 @@ Answer `201`:
           {
             "label": "Kenya, 2020",
             "value": {
-              "claim": "clm_486983406fc1",
+              "claim": "clm_2918e837b746",
               "display": "5.41",
               "verified": true
             },
@@ -865,7 +870,7 @@ Answer `201`:
           {
             "label": "Uganda, 2020",
             "value": {
-              "claim": "clm_9782095f56d6",
+              "claim": "clm_69f34354dfb7",
               "display": "3.31",
               "verified": true
             },

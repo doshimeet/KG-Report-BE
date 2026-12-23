@@ -120,3 +120,13 @@ def test_a_page_with_no_widgets_is_left_out_of_the_pdf(client, draft, run_jobs, 
     run_jobs()
     text = client.get(f"/exports/{made['export_id']}/download").content.decode("latin-1")
     assert "Overview" in text and "An empty annex" not in text
+
+
+def test_a_page_can_be_added_before_another(client, draft):
+    url = f"/reports/{draft['id']}/pages"
+    last = client.post(url, json={"title": "Closing"}).json()
+    added = client.post(url, json={"title": "More", "before": last["id"]})
+    assert added.status_code == 201
+    assert [page["title"] for page in client.get(f"/reports/{draft['id']}").json()["pages"]][-2:] == ["More", "Closing"]
+    refused = client.post(url, json={"title": "More", "before": "pg_other"})
+    assert refused.status_code == 422 and refused.json()["errors"][0]["field"] == "before"

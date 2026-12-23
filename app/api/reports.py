@@ -6,12 +6,12 @@ from urllib.parse import quote
 from fastapi import APIRouter, Request, Response
 from sqlalchemy import select
 
-from app import catalog, checks, db, files, model, queue, suggest, usage, versions
+from app import catalog, checks, db, files, model, queue, structure, suggest, usage, verifier, versions
 from app.auth import Caller
 from app.errors import Problem, invalid
 from app.export_formats import CONTENT_TYPES
 from app.schemas import (CreateReport, ExportAccepted, ExportOut, ExportRequest, Intake, JobAccepted, OutlineEdit, PageOfWidgets, Report, ReportSummary, ReportTitle,
-                         Suggestion, Version)
+                         SectionsAccepted, SectionsEdit, Suggestion, Version)
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -48,7 +48,12 @@ def not_in_the_catalog(intake: Intake) -> list[dict]:
             errors.append({"field": f"intake.pages.{position}.template", "message": "This page template does not exist."})
         elif choice.layout not in templates[choice.template].layouts:
             errors.append({"field": f"intake.pages.{position}.layout", "message": "This template does not offer this layout."})
-    return errors
+    return errors + unknown_sections(intake.sections, "intake.sections")
+
+
+def unknown_sections(sections, field: str) -> list[dict]:
+    return [{"field": f"{field}.{position}.id", "message": "This section does not exist."} for position, section in enumerate(sections or [])
+            if section.id != structure.FINDINGS and not section.id.startswith(structure.OWN) and structure.known(section.id) is None]
 
 
 def own_report(session, user, id: str, deleted: bool = False) -> db.Report:
@@ -231,6 +236,45 @@ def start_generate_job(id: str, request: Request, user: Caller, session: db.Db) 
                       f"The report is in status {report.status}. Generating starts from outline.")
     total = sum(len(page.widgets) for page in report.pages)
     return start_job(session, request, report, "generate", total, "generating")
+
+
+def lay_out(session, request: Request, report: db.Report, sections: list[dict], rewrite: bool = False) -> str | None:
+    """Puts the sections around the widgets of a draft and starts the job that writes the new ones. Gives the job, or None when nothing is to be written."""
+    report.intake = {**report.intake, "sections": sections or None}
+    added = {widget.id for widget in structure.place(report, sections)}
+    waiting = [widget for page in report.pages for widget in page.widgets
+               if widget.section and (rewrite or widget.id in added or widget.content is None)]
+    for widget in waiting:
+        widget.state, widget.stage = "generating", "write"
+        if widget.content is not None:
+            widget.row_version += 1
+    report.updated_at = db.now()
+    if waiting:
+        return start_job(session, request, report, "sections", len(waiting), "draft")["job_id"]
+    verifier.run(report)
+    session.commit()
+    return None
+
+
+@router.put("/reports/{id}/sections")
+def save_sections(id: str, body: SectionsEdit, request: Request, user: Caller, session: db.Db) -> SectionsAccepted:
+    """Makes a draft an organized report: puts the sections around its widgets, in the order sent, and starts a job that writes them.
+
+    Send all the sections the report is to have. findings marks the place of the widgets. One the report has keeps its text, unless rewrite is
+    true. One that is left out is removed with its text. The widgets are not changed.
+    """
+    report = own_report(session, user, id)
+    widgets = [widget for page in report.pages for widget in page.widgets]
+    if report.status != "draft" or any(widget.state == "generating" or widget.section and widget.proposal for widget in widgets):
+        raise Problem(409, "wrong-state", "The sections cannot be changed now",
+                      f"The report is in status {report.status}. The sections of a draft are changed when no job runs on it and no "
+                      "section has a proposal that waits for an answer.")
+    if errors := unknown_sections(body.sections, "sections"):
+        raise invalid(errors)
+    if body.sections and not structure.shown(report):
+        raise Problem(409, "wrong-state", "There is nothing to write about", "Add a widget to the report first.")
+    job_id = lay_out(session, request, report, [section.model_dump(exclude_none=True) for section in body.sections], body.rewrite)
+    return {"report": report, "job_id": job_id}
 
 
 @router.post("/reports/{id}/suggestions", status_code=202)

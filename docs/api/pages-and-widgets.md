@@ -61,6 +61,12 @@ The canvas: pages, widgets, their layout, edits by hand and the proposals of the
 | `widgets[].proposal.created_at` | text | yes |  |
 | `widgets[].proposal.decided_at` | text or null | yes |  |
 | `widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `widgets[].section.id` | text | yes |  |
+| `widgets[].section.title` | text | yes |  |
+| `widgets[].section.about` | text or null | no |  |
+| `widgets[].section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `widgets[].section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 
 **Example**
 
@@ -74,7 +80,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "pg_688400fd7a6b",
+  "id": "pg_e49b90c70348",
   "title": "Annex A",
   "columns": 2,
   "widgets": []
@@ -157,169 +163,36 @@ widgets is the whole page in its new order. A widget of another page of the repo
 | `widgets[].proposal.created_at` | text | yes |  |
 | `widgets[].proposal.decided_at` | text or null | yes |  |
 | `widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `widgets[].section.id` | text | yes |  |
+| `widgets[].section.title` | text | yes |  |
+| `widgets[].section.about` | text or null | no |  |
+| `widgets[].section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `widgets[].section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 
 **Example**
 
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/pages/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_c445930e18bf", "width": "full"}, {"id": "wid_687357cb0a03", "width": "half"}, "…"]}'
+  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_b15e829c294d", "width": "full"}]}'
 ```
 
-Answer `200`:
+Answer `422`:
 
 ```json
 {
-  "id": "pg_d1ac304dde2b",
-  "title": "Header and charts",
-  "columns": 2,
-  "widgets": [
+  "type": "https://atlas.example/problems/validation",
+  "title": "The request is not valid",
+  "status": 422,
+  "code": "validation",
+  "detail": "One field needs a change.",
+  "correlation_id": "bcf73bd01bfe",
+  "errors": [
     {
-      "id": "wid_c445930e18bf",
-      "type": "narrative",
-      "title": "Summary of the findings",
-      "state": "draft",
-      "width": "full",
-      "row_version": 3,
-      "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
-      "verified": {
-        "n": 6,
-        "m": 6
-      },
-      "failure": null,
-      "plan": null,
-      "content": {
-        "blocks": [
-          {
-            "type": "paragraph",
-            "children": [
-              {
-                "text": "Inflation, consumer prices (annual % growth) in Kenya was "
-              },
-              {
-                "claim": "clm_84825b14dba9",
-                "display": "5.41",
-                "verified": true
-              },
-              "…"
-            ]
-          },
-          {
-            "type": "paragraph",
-            "children": [
-              {
-                "text": "Inflation, consumer prices (annual % growth) in Uganda was "
-              },
-              {
-                "claim": "clm_2109f1d7867f",
-                "display": "3.31",
-                "verified": true
-              },
-              "…"
-            ]
-          }
-        ]
-      },
-      "insight": null,
-      "proposal": null,
-      "…": "1 more"
-    },
-    {
-      "id": "wid_687357cb0a03",
-      "type": "chart",
-      "title": "Inflation, consumer prices growth, 2015 to 2020",
-      "state": "draft",
-      "width": "half",
-      "row_version": 2,
-      "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 22, 2026.",
-      "verified": {
-        "n": 12,
-        "m": 12
-      },
-      "failure": null,
-      "plan": {
-        "indicator": {
-          "source": "data360",
-          "database": "WB_WDI",
-          "id": "WB_WDI_FP_CPI_TOTL_ZG",
-          "name": "Inflation, consumer prices (annual % growth)"
-        },
-        "economies": [
-          "KEN",
-          "UGA"
-        ],
-        "period": {
-          "from": 2015,
-          "to": 2020
-        }
-      },
-      "content": {
-        "chart_type": "line",
-        "allowed_chart_types": [
-          "line",
-          "bar",
-          "…"
-        ],
-        "x": {
-          "title": "Year"
-        },
-        "y": {
-          "title": "Inflation, consumer prices (annual % growth)",
-          "unit": "%"
-        },
-        "series": [
-          {
-            "name": "Kenya",
-            "economy": "KEN",
-            "points": [
-              {
-                "x": "2015",
-                "y": 6.582154,
-                "claim": "clm_3c2a9d965138",
-                "display": "6.58",
-                "verified": true
-              },
-              {
-                "x": "2016",
-                "y": 6.29725,
-                "claim": "clm_9dae075abc59",
-                "display": "6.30",
-                "verified": true
-              },
-              "…"
-            ]
-          },
-          {
-            "name": "Uganda",
-            "economy": "UGA",
-            "points": [
-              {
-                "x": "2015",
-                "y": 5.589686,
-                "claim": "clm_0f7732a0c771",
-                "display": "5.59",
-                "verified": true
-              },
-              {
-                "x": "2016",
-                "y": 5.706375,
-                "claim": "clm_e339f5e3c087",
-                "display": "5.71",
-                "verified": true
-              },
-              "…"
-            ]
-          }
-        ],
-        "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
-      },
-      "insight": null,
-      "proposal": null,
-      "…": "1 more"
-    },
-    "…"
+      "field": "widgets",
+      "message": "The page also holds wid_9b2b71138f5f, wid_d3c1cd71e007, wid_1bfac785e459, wid_7f0fe2bcc3b2. Send every widget of the page."
+    }
   ]
 }
 ```
@@ -330,6 +203,25 @@ Answer `200`:
 - `422`: The request is not valid. `errors` names each field.
 - `409`: The state does not allow it, or the row version is stale.
 - `503`: Data360 or the AI model gave no answer.
+
+Example of `422`:
+
+```json
+{
+  "type": "https://atlas.example/problems/validation",
+  "title": "The request is not valid",
+  "status": 422,
+  "code": "validation",
+  "detail": "One field needs a change.",
+  "correlation_id": "bcf73bd01bfe",
+  "errors": [
+    {
+      "field": "widgets",
+      "message": "The page also holds wid_9b2b71138f5f, wid_d3c1cd71e007, wid_1bfac785e459, wid_7f0fe2bcc3b2. Send every widget of the page."
+    }
+  ]
+}
+```
 
 ---
 
@@ -430,6 +322,12 @@ null
 | `proposal.created_at` | text | yes |  |
 | `proposal.decided_at` | text or null | yes |  |
 | `layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `section.id` | text | yes |  |
+| `section.title` | text | yes |  |
+| `section.about` | text or null | no |  |
+| `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 
 **Example**
 
@@ -441,7 +339,7 @@ Answer `201`:
 
 ```json
 {
-  "id": "wid_61862281fa87",
+  "id": "wid_1bfac785e459",
   "type": "combined",
   "title": "Notes",
   "state": "draft",
@@ -547,6 +445,12 @@ Answer `201`:
 | `proposal.created_at` | text | yes |  |
 | `proposal.decided_at` | text or null | yes |  |
 | `layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `section.id` | text | yes |  |
+| `section.title` | text | yes |  |
+| `section.about` | text or null | no |  |
+| `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 
 **Example**
 
@@ -563,7 +467,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "e0e68b44bdc9"
+  "correlation_id": "4a6e0f532478"
 }
 ```
 
@@ -583,7 +487,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "e0e68b44bdc9"
+  "correlation_id": "4a6e0f532478"
 }
 ```
 
@@ -633,7 +537,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "ca0b0cb56fce"
+  "correlation_id": "51b463622c93"
 }
 ```
 
@@ -653,7 +557,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "ca0b0cb56fce"
+  "correlation_id": "51b463622c93"
 }
 ```
 
@@ -730,6 +634,12 @@ Example of `404`:
 | `widget.proposal.created_at` | text | yes |  |
 | `widget.proposal.decided_at` | text or null | yes |  |
 | `widget.layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `widget.section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `widget.section.id` | text | yes |  |
+| `widget.section.title` | text | yes |  |
+| `widget.section.about` | text or null | no |  |
+| `widget.section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `widget.section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 | `job_id` | text or null | yes |  |
 
 **Example**
@@ -737,7 +647,7 @@ Example of `404`:
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/widgets' \
   -H 'content-type: application/json' \
-  -d '{"page_id": "pg_d1ac304dde2b", "type": "narrative", "by_hand": true, "title": "Notes"}'
+  -d '{"page_id": "pg_23850f7327af", "type": "narrative", "by_hand": true, "title": "Notes"}'
 ```
 
 Answer `201`:
@@ -745,7 +655,7 @@ Answer `201`:
 ```json
 {
   "widget": {
-    "id": "wid_61862281fa87",
+    "id": "wid_1bfac785e459",
     "type": "narrative",
     "title": "Notes",
     "state": "draft",
@@ -852,6 +762,12 @@ The content stays, so no new version of the widget is made.
 | `proposal.created_at` | text | yes |  |
 | `proposal.decided_at` | text or null | yes |  |
 | `layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `section.id` | text | yes |  |
+| `section.title` | text | yes |  |
+| `section.about` | text or null | no |  |
+| `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 
 **Example**
 
@@ -865,7 +781,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_687357cb0a03",
+  "id": "wid_d3c1cd71e007",
   "type": "chart",
   "title": "Inflation, consumer prices growth, 2015 to 2020",
   "state": "draft",
@@ -916,14 +832,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 6.582154,
-            "claim": "clm_3c2a9d965138",
+            "claim": "clm_6af2df5a8196",
             "display": "6.58",
             "verified": true
           },
           {
             "x": "2016",
             "y": 6.29725,
-            "claim": "clm_9dae075abc59",
+            "claim": "clm_22ee14c16f85",
             "display": "6.30",
             "verified": true
           },
@@ -937,14 +853,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 5.589686,
-            "claim": "clm_0f7732a0c771",
+            "claim": "clm_0e0b5951dab5",
             "display": "5.59",
             "verified": true
           },
           {
             "x": "2016",
             "y": 5.706375,
-            "claim": "clm_e339f5e3c087",
+            "claim": "clm_5c50a3472e09",
             "display": "5.71",
             "verified": true
           },
@@ -1010,7 +926,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "83cf4dd9de46"
+  "correlation_id": "75d2e93b70bc"
 }
 ```
 
@@ -1030,7 +946,7 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "83cf4dd9de46"
+  "correlation_id": "75d2e93b70bc"
 }
 ```
 
@@ -1096,6 +1012,12 @@ Example of `503`:
 | `proposal.created_at` | text | yes |  |
 | `proposal.decided_at` | text or null | yes |  |
 | `layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `section.id` | text | yes |  |
+| `section.title` | text | yes |  |
+| `section.about` | text or null | no |  |
+| `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 
 **Example**
 
@@ -1107,7 +1029,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_c445930e18bf",
+  "id": "wid_9b2b71138f5f",
   "type": "narrative",
   "title": "Text",
   "state": "draft",
@@ -1130,7 +1052,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_84825b14dba9",
+            "claim": "clm_c4a119b0a1b7",
             "display": "5.41",
             "verified": true
           },
@@ -1144,7 +1066,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_2109f1d7867f",
+            "claim": "clm_1a1fbf27f3f3",
             "display": "3.31",
             "verified": true
           },
@@ -1238,6 +1160,12 @@ Answer `200`:
 | `proposal.created_at` | text | yes |  |
 | `proposal.decided_at` | text or null | yes |  |
 | `layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `section.id` | text | yes |  |
+| `section.title` | text | yes |  |
+| `section.about` | text or null | no |  |
+| `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 
 **Example**
 
@@ -1251,7 +1179,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_c445930e18bf",
+  "id": "wid_9b2b71138f5f",
   "type": "narrative",
   "title": "Summary",
   "state": "draft",
@@ -1274,7 +1202,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_84825b14dba9",
+            "claim": "clm_c4a119b0a1b7",
             "display": "5.41",
             "verified": true
           },
@@ -1288,7 +1216,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_2109f1d7867f",
+            "claim": "clm_1a1fbf27f3f3",
             "display": "3.31",
             "verified": true
           },
@@ -1383,6 +1311,12 @@ Answer `200`:
 | `proposal.created_at` | text | yes |  |
 | `proposal.decided_at` | text or null | yes |  |
 | `layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `section.id` | text | yes |  |
+| `section.title` | text | yes |  |
+| `section.about` | text or null | no |  |
+| `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 
 **Example**
 
@@ -1396,7 +1330,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_c445930e18bf",
+  "id": "wid_9b2b71138f5f",
   "type": "narrative",
   "title": "Summary of the findings",
   "state": "draft",
@@ -1419,7 +1353,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_84825b14dba9",
+            "claim": "clm_c4a119b0a1b7",
             "display": "5.41",
             "verified": true
           },
@@ -1433,7 +1367,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_2109f1d7867f",
+            "claim": "clm_1a1fbf27f3f3",
             "display": "3.31",
             "verified": true
           },
@@ -1522,6 +1456,12 @@ empty to write in, and a new element with data is filled by a job from the indic
 | `widget.proposal.created_at` | text | yes |  |
 | `widget.proposal.decided_at` | text or null | yes |  |
 | `widget.layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `widget.section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `widget.section.id` | text | yes |  |
+| `widget.section.title` | text | yes |  |
+| `widget.section.about` | text or null | no |  |
+| `widget.section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `widget.section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
 | `job_id` | text or null | no |  |
 
 **Example**
@@ -1537,7 +1477,7 @@ Answer `200`:
 ```json
 {
   "widget": {
-    "id": "wid_61862281fa87",
+    "id": "wid_1bfac785e459",
     "type": "combined",
     "title": "Notes",
     "state": "draft",
@@ -1660,7 +1600,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_7da4f9e7ce44"
+  "job_id": "job_7646eefbdff6"
 }
 ```
 

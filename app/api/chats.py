@@ -6,9 +6,9 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 
-from app import builders, catalog, chat, db, verifier
+from app import builders, catalog, chat, db, structure, verifier
 from app.api.documents import own_document
-from app.api.reports import own_report
+from app.api.reports import lay_out, own_report
 from app.auth import Caller
 from app.errors import Problem, invalid
 from app.schemas import Report
@@ -30,7 +30,7 @@ def own_chat(session, user, id: str, deleted: bool = False) -> db.Chat:
 def out(row: db.Message) -> dict:
     body = row.body or {}
     return {"id": row.id, "role": row.role, "at": row.at, "text": row.text, "status": row.status, "agent": body.get("agent"),
-            "model": body.get("model"), "quotes": body.get("quotes") or [], "question": body.get("question"),
+            "model": body.get("model"), "model_note": body.get("model_note"), "quotes": body.get("quotes") or [], "question": body.get("question"),
             "request": body.get("request"), "widgets": body.get("widgets") or [], "added": body.get("added") or {},
             "error": body.get("error"), "steps": body.get("steps") or [], "changes": body.get("changes") or [],
             "suggestions": body.get("suggestions") or []}
@@ -218,7 +218,7 @@ def export_chat(id: str, user: Caller, session: db.Db, format: str = "md") -> Re
 
 
 @router.post("/reports/{id}/widgets/from-chat", status_code=201)
-def add_from_chat(id: str, body: FromChat, user: Caller, session: db.Db) -> FromChatReply:
+def add_from_chat(id: str, body: FromChat, request: Request, user: Caller, session: db.Db) -> FromChatReply:
     """Adds widgets of a chat reply to a report (the Add to report button). id is new to make a report from the chat's request.
 
     Nothing is fetched again: the claims of the numbers go with the widgets.
@@ -241,7 +241,7 @@ def add_from_chat(id: str, body: FromChat, user: Caller, session: db.Db) -> From
             raise Problem(409, "wrong-state", "A widget cannot be added now",
                           f"The report is in status {report.status}. Widgets are added to a draft.")
     page = next((page for page in report.pages if page.id == body.page_id), None) if body.page_id else \
-        (report.pages[-1] if report.pages else None)
+        structure.body_page(report)
     if body.page_id and page is None:
         raise Problem(404, "not-found", "Page not found", "The report has no page with this ID.")
     if page is None:
@@ -279,7 +279,9 @@ def add_from_chat(id: str, body: FromChat, user: Caller, session: db.Db) -> From
     verifier.run(report)
     report.updated_at = now
     session.commit()
-    return {"report_id": report.id, "widgets": [schema_widget(row) for row in added]}
+    job_id = lay_out(session, request, report, structure.suggested(len(shown["request"]["economies"]))) \
+        if id == "new" and body.organize else None
+    return {"report_id": report.id, "job_id": job_id, "widgets": [schema_widget(row) for row in added]}
 
 
 def claim_ids(content) -> list[str]:

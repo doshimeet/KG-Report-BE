@@ -21,7 +21,8 @@ def environment() -> None:
     """A database and a file folder of its own, the local queue, and certificates for Data360."""
     scratch = tempfile.mkdtemp(prefix="atlas-docs-")
     os.environ.setdefault("APP_ENV", "local")
-    os.environ.update(DATABASE_URL=f"sqlite:///{scratch}/docs.db", FILES_CONNECTION=f"folder:{scratch}/files",
+    # The model is off, so that writing the reference never calls the company gateway.
+    os.environ.update(MODEL_MODE="off", DATABASE_URL=f"sqlite:///{scratch}/docs.db", FILES_CONNECTION=f"folder:{scratch}/files",
                       QUEUE_CONNECTION="local")
     if "SSL_CERT_FILE" not in os.environ:
         import certifi

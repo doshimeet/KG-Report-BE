@@ -4,7 +4,7 @@ import logging
 
 from sqlalchemy import select
 
-from app import db, model, periods, sources, steps, verifier, writer
+from app import db, model, periods, sources, steps, structure, verifier, writer
 from app.builders import BUILDERS, CHART_NAMES, source_line
 from app.errors import Failure
 
@@ -114,7 +114,7 @@ def apply(session, report: db.Report, job: db.Job) -> None:
             rows = {key: value for key, value in widget.plan.items() if key != "elements"}
             groups.setdefault(json.dumps(rows, sort_keys=True), []).append(widget)
     for widgets in groups.values():
-        if session.scalar(select(db.Job.status).where(db.Job.id == job.id)) == "cancelled":
+        if db.cancelled(session, job):
             return
         target = widgets[0].plan
         try:
@@ -146,7 +146,7 @@ def apply(session, report: db.Report, job: db.Job) -> None:
     # The texts come last. Each is written from the claims the report now holds, and from nothing else.
     made = list(known.values())
     for widget in waiting:
-        if widget.type in FROM_ROWS and widget.plan:
+        if widget.type in FROM_ROWS and widget.plan or widget.section:
             continue
         if widget.type == "combined":
             # Texts and pictures only: the author writes and chooses them, so nothing is made for them.
@@ -164,6 +164,8 @@ def apply(session, report: db.Report, job: db.Job) -> None:
         job.updated_at = db.now()
         db.touch(session, report)
         session.commit()
+    # The sections are written about all of it, so they come after every other text.
+    structure.fill(session, report, job, [widget for widget in waiting if widget.section], made)
     with steps.step("check") as step:
         verifier.run(report)
         step["count"] = (report.verified or {}).get("n")
