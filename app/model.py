@@ -208,7 +208,7 @@ def _forget_login() -> bool:
     return gateway.forget() or kept
 
 
-def _again(error: BaseException) -> bool:
+def _again(error: BaseException, pause: float = RETRY_AFTER) -> bool:
     """True when a second try can help: the token was withdrawn before its time, or the service was busy or away for a moment. A call
     that took all its time is not repeated, because the person waits."""
     why = kind(error)
@@ -216,7 +216,7 @@ def _again(error: BaseException) -> bool:
         # A login that was refused keeps no token, so a wrong secret is not tried twice.
         return "/oauth2/" not in (getattr(error, "url", "") or "") and _forget_login()
     if why == "busy" or why == "service" and error.code in PASSING or why == "unreachable":
-        time.sleep(RETRY_AFTER)
+        time.sleep(pause)
         return True
     return False
 
@@ -235,18 +235,36 @@ def reason(error: BaseException) -> str:
     return "the answer was not the JSON object that was asked for."
 
 
+# How often a call is sent again after "too many requests" (429).
+MOST_RETRIES = 2
+
+
+def pause_before(error: urllib.error.HTTPError, attempt: int) -> float:
+    """Seconds to wait before sending a refused call again: what the service asks for, else 5 and then 10."""
+    try:
+        return max(float(error.headers["Retry-After"]), 0.5)
+    except (KeyError, TypeError, ValueError):
+        return 5.0 * attempt
+
+
 def ask(system: str, user: str, patience: float = PATIENCE, ledger: list | None = None) -> dict:
     """The model's reply to one request, which must be a JSON object. patience is the seconds to wait for it. The call is written
-    down in ledger, else in the list of its own for the request (usage.charged), else in used."""
+    down in ledger, else in the list of its own for the request (usage.charged), else in used.
+
+    A service that answers "too many requests" is asked again, as long as the pauses together fit in patience."""
     active = mode()
     calls = ledger if ledger is not None else (used if apart.get() is None else apart.get())
     send = {"apim": _ask_apim_claude, "gateway": _ask_gateway}.get(active, _ask_key)
-    for last in (False, True):
+    waited, attempt = 0.0, 1
+    while True:
         try:
             return send(system, user, calls, patience)
         except (OSError, ValueError, LookupError, TypeError, AttributeError) as error:
-            if not last and _again(error):
+            busy = kind(error) == "busy"
+            pause = pause_before(error, attempt) if busy else RETRY_AFTER
+            if attempt <= (MOST_RETRIES if busy else 1) and waited + pause <= patience and _again(error, pause):
                 log.info("the AI model is asked again: %s", reason(error))
+                waited, attempt = waited + pause, attempt + 1
                 continue
             log.warning("the AI model was not used: %s", reason(error))
             if (told := trouble.get()) is not None:
