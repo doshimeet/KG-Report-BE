@@ -71,6 +71,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -85,6 +86,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -6123,7 +6125,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "changed_at": "2026-12-23T19:20:58Z",
+                  "changed_at": "2026-12-23T20:34:27Z",
                   "changed_by": "usr_dev",
                   "reason": "Checked by the tour",
                   "stopped": false
@@ -6208,10 +6210,10 @@
                     {
                       "archived": false,
                       "document_id": null,
-                      "id": "cht_8436deb5bc5b",
+                      "id": "cht_638d339e0179",
                       "report_id": null,
                       "title": "Compare inflation in Kenya and Uganda",
-                      "updated_at": "2026-12-23T19:20:58Z"
+                      "updated_at": "2026-12-23T20:34:27Z"
                     }
                   ],
                   "next_cursor": null
@@ -6275,10 +6277,10 @@
                 "example": {
                   "archived": false,
                   "document_id": null,
-                  "id": "cht_8436deb5bc5b",
+                  "id": "cht_638d339e0179",
                   "report_id": null,
                   "title": "",
-                  "updated_at": "2026-12-23T19:20:58Z"
+                  "updated_at": "2026-12-23T20:34:27Z"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ChatOut"
@@ -6423,10 +6425,10 @@
                 "example": {
                   "archived": false,
                   "document_id": null,
-                  "id": "cht_8436deb5bc5b",
-                  "report_id": "rep_88300ec3c329",
+                  "id": "cht_638d339e0179",
+                  "report_id": "rep_1f24a75a0de5",
                   "title": "Inflation in East Africa",
-                  "updated_at": "2026-12-23T19:20:58Z"
+                  "updated_at": "2026-12-23T20:34:27Z"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ChatOut"
@@ -6657,8 +6659,8 @@
                   {
                     "added": {},
                     "agent": null,
-                    "at": "2026-12-23T19:20:58Z",
-                    "id": "msg_cb0b526109ac",
+                    "at": "2026-12-23T20:34:27Z",
+                    "id": "msg_576a445253a1",
                     "model": null,
                     "model_note": null,
                     "question": null,
@@ -6674,8 +6676,8 @@
                   {
                     "added": {},
                     "agent": "data-assistant",
-                    "at": "2026-12-23T19:20:58Z",
-                    "id": "msg_f14107b039e2",
+                    "at": "2026-12-23T20:34:27Z",
+                    "id": "msg_ae77a3c791dc",
                     "model": "rules",
                     "model_note": "not_set_up",
                     "question": {
@@ -6712,7 +6714,7 @@
                     "status": "done",
                     "steps": [
                       {
-                        "at": "2026-12-23T19:20:58Z",
+                        "at": "2026-12-23T20:34:27Z",
                         "by": null,
                         "count": 6,
                         "id": 1,
@@ -6724,7 +6726,7 @@
                         "tool": "data360_find_codelist_value"
                       },
                       {
-                        "at": "2026-12-23T19:20:58Z",
+                        "at": "2026-12-23T20:34:27Z",
                         "by": null,
                         "count": 4,
                         "id": 2,
@@ -6827,7 +6829,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "message_id": "msg_f14107b039e2"
+                  "message_id": "msg_ae77a3c791dc"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/MessageAccepted"
@@ -6917,7 +6919,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "_event_stream": "event: steps\ndata: [{\"id\": 1, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-23T19:20:58Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Kenya\", \"by\": null, \"source\": \"kept\", \"count\": 6, \"ms\": 0}, {\"id\": 2, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-23T19:20:58Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Uganda\", \"by\": null, \"source\": \"kept\", \"count\": 4, \"ms\": 0}, {\"id\": 3, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-23T19:20:58Z\", \"tool\": \"data360_search_indicators\", \"subject\": \"inflation\", \"by\": null, \"source\": \"kept\", \"count\": 10, \"ms\": 0}]\n\nevent: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: questio"
+                  "_event_stream": "event: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: question\ndata: {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}\n\nevent: done\ndata: {\"id\": \"msg_ae77a3c791dc\", \"role\": \"assistant\", \"at\": \"2026-12-23T20:34:27Z\", \"text\": \"Which years should the data cover?\", \"status\": \"done\", \"agent\": \"data-assistant\", \"model\": \"rules\", \"model_note\": \"not_set_up\", \"quotes\": [], \"question\": {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}, \"request\": {\"economies\": [{\"code\": \"KEN\", \"name\": \"Kenya\"}, {\"code\": \"UGA\", \"name\": \"Uganda\"}], \"indicators\": ["
                 }
               }
             },
@@ -6996,8 +6998,8 @@
                 "example": {
                   "added": {},
                   "agent": null,
-                  "at": "2026-12-23T19:20:58Z",
-                  "id": "msg_6bb281c975f6",
+                  "at": "2026-12-23T20:34:27Z",
+                  "id": "msg_c945663fbe8d",
                   "model": null,
                   "model_note": null,
                   "question": null,
@@ -7007,7 +7009,7 @@
                   "status": "stopped",
                   "steps": [
                     {
-                      "at": "2026-12-23T19:20:58Z",
+                      "at": "2026-12-23T20:34:27Z",
                       "by": "rules",
                       "count": null,
                       "id": 1,
@@ -7019,7 +7021,7 @@
                       "tool": null
                     },
                     {
-                      "at": "2026-12-23T19:20:58Z",
+                      "at": "2026-12-23T20:34:27Z",
                       "by": null,
                       "count": 6,
                       "id": 2,
@@ -7029,7 +7031,8 @@
                       "status": "done",
                       "subject": "Kenya",
                       "tool": "data360_find_codelist_value"
-                    }
+                    },
+                    "…"
                   ],
                   "text": "",
                   "widgets": [],
@@ -7115,10 +7118,10 @@
                 "example": {
                   "archived": false,
                   "document_id": null,
-                  "id": "cht_8436deb5bc5b",
-                  "report_id": "rep_88300ec3c329",
+                  "id": "cht_638d339e0179",
+                  "report_id": "rep_1f24a75a0de5",
                   "title": "Inflation in East Africa",
-                  "updated_at": "2026-12-23T19:20:58Z"
+                  "updated_at": "2026-12-23T20:34:27Z"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ChatOut"
@@ -7208,7 +7211,7 @@
                     "code": "KEN",
                     "name": "Kenya"
                   },
-                  "id": "clm_c3d1317bc3de",
+                  "id": "clm_6b6f42ab0154",
                   "indicator": {
                     "id": "WB_WDI_FP_CPI_TOTL_ZG",
                     "name": "Inflation, consumer prices (annual % growth)"
@@ -7218,7 +7221,7 @@
                   "observation_status": null,
                   "origin": "platform_from_source",
                   "period": "2015",
-                  "retrieved_at": "2026-12-23T19:20:57Z",
+                  "retrieved_at": "2026-12-23T20:34:26Z",
                   "source": {
                     "id": "data360",
                     "mcp_claim_id": "2779a71b",
@@ -7686,8 +7689,8 @@
                     }
                   ],
                   "missing": [],
-                  "query_id": "qry_e43a7ec893bc",
-                  "retrieved_at": "2026-12-23T19:20:57Z",
+                  "query_id": "qry_6a836902216f",
+                  "retrieved_at": "2026-12-23T20:34:26Z",
                   "series": [
                     {
                       "economy": {
@@ -7701,13 +7704,13 @@
                       },
                       "points": [
                         {
-                          "claim_id": "clm_c3d1317bc3de",
+                          "claim_id": "clm_6b6f42ab0154",
                           "period": "2015",
                           "value": 6.582154,
                           "year": 2015
                         },
                         {
-                          "claim_id": "clm_2c30d91c807c",
+                          "claim_id": "clm_dec49215d452",
                           "period": "2016",
                           "value": 6.29725,
                           "year": 2016
@@ -7728,13 +7731,13 @@
                       },
                       "points": [
                         {
-                          "claim_id": "clm_0b1624ca55ce",
+                          "claim_id": "clm_d78b0e3be6c9",
                           "period": "2015",
                           "value": 5.589686,
                           "year": 2015
                         },
                         {
-                          "claim_id": "clm_3b569549d819",
+                          "claim_id": "clm_64ba072bbad5",
                           "period": "2016",
                           "value": 5.706375,
                           "year": 2016
@@ -7795,9 +7798,9 @@
               "application/json": {
                 "example": [
                   {
-                    "created_at": "2026-12-23T19:20:57Z",
+                    "created_at": "2026-12-23T20:34:26Z",
                     "failure_code": null,
-                    "id": "doc_9db86062ffc7",
+                    "id": "doc_fcd07eada6e8",
                     "name": "kenya-notes.txt",
                     "size_bytes": 100,
                     "status": "ready",
@@ -7859,9 +7862,9 @@
             "content": {
               "application/json": {
                 "example": {
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "failure_code": null,
-                  "id": "doc_9db86062ffc7",
+                  "id": "doc_fcd07eada6e8",
                   "name": "kenya-notes.txt",
                   "size_bytes": 100,
                   "status": "ready",
@@ -7915,7 +7918,7 @@
             "application/json": {
               "example": {
                 "document_ids": [
-                  "doc_9db86062ffc7"
+                  "doc_fcd07eada6e8"
                 ],
                 "limit": 2,
                 "query": "inflation and food prices"
@@ -7933,7 +7936,7 @@
               "application/json": {
                 "example": [
                   {
-                    "document_id": "doc_9db86062ffc7",
+                    "document_id": "doc_fcd07eada6e8",
                     "page": null,
                     "source": "kenya-notes",
                     "text": "Inflation eased as food prices fell during the year.",
@@ -8071,9 +8074,9 @@
             "content": {
               "application/json": {
                 "example": {
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "failure_code": null,
-                  "id": "doc_9db86062ffc7",
+                  "id": "doc_fcd07eada6e8",
                   "name": "kenya-notes.txt",
                   "size_bytes": 100,
                   "status": "ready",
@@ -8148,13 +8151,13 @@
             "content": {
               "application/json": {
                 "example": {
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "file_name": "Inflation in Kenya v2.pdf",
                   "format": "pdf",
-                  "id": "exp_bfe060059631",
+                  "id": "exp_e16c902a9cb2",
                   "size_bytes": 26186,
                   "status": "ready",
-                  "version_id": "ver_0569bd4a19a3"
+                  "version_id": "ver_66d9b1d47451"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ExportOut"
@@ -8298,13 +8301,13 @@
                     "info": 0,
                     "warn": 0
                   },
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "decision": "pass",
                   "enforced": false,
                   "findings": [],
-                  "id": "chk_337556989ed6",
+                  "id": "chk_90dab6f22a94",
                   "rules_version": 1,
-                  "version_id": "ver_0569bd4a19a3"
+                  "version_id": "ver_66d9b1d47451"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/CheckRun"
@@ -8379,9 +8382,9 @@
             "content": {
               "application/json": {
                 "example": {
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "height": 600,
-                  "id": "img_227555486029",
+                  "id": "img_1271649a521a",
                   "size_bytes": 4290,
                   "type": "image/png",
                   "width": 1200
@@ -8880,19 +8883,19 @@
             "content": {
               "application/json": {
                 "example": {
-                  "created_at": "2026-12-23T19:20:58Z",
+                  "created_at": "2026-12-23T20:34:27Z",
                   "error": null,
                   "export_id": null,
-                  "id": "job_715b59d0a982",
+                  "id": "job_58016cafcc57",
                   "kind": "plan",
                   "progress": {
                     "done": 0,
                     "total": 1
                   },
-                  "report_id": "rep_12971ad9b607",
+                  "report_id": "rep_2f2fa3903938",
                   "status": "queued",
                   "steps": [],
-                  "updated_at": "2026-12-23T19:20:58Z",
+                  "updated_at": "2026-12-23T20:34:27Z",
                   "widget_id": null,
                   "widgets": []
                 },
@@ -8965,19 +8968,19 @@
             "content": {
               "application/json": {
                 "example": {
-                  "created_at": "2026-12-23T19:20:58Z",
+                  "created_at": "2026-12-23T20:34:27Z",
                   "error": null,
                   "export_id": null,
-                  "id": "job_715b59d0a982",
+                  "id": "job_58016cafcc57",
                   "kind": "plan",
                   "progress": {
                     "done": 0,
                     "total": 1
                   },
-                  "report_id": "rep_12971ad9b607",
+                  "report_id": "rep_2f2fa3903938",
                   "status": "cancelled",
                   "steps": [],
-                  "updated_at": "2026-12-23T19:20:58Z",
+                  "updated_at": "2026-12-23T20:34:27Z",
                   "widget_id": null,
                   "widgets": []
                 },
@@ -9060,7 +9063,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "_event_stream": "event: job\ndata: {\"id\":\"job_15f719bf9391\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_12971ad9b607\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_a799d0841704\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_70af999072bf\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_c66ed23f438f\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_948c112f62de\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"steps\":[{\"id\":1,\"kind\":\"plan\",\"status\":\"done\",\"tool\":null,\"subject\":null,\"by\":null,\"source\":null,\"count\":4,\"at\":\"2026-12-23T19:20:58Z\",\"ms\":1},{\"id\":2,\"kind\":\"source\",\"status\":\"done\",\"tool\":\"data360_get_metadata\",\"subject\":\"Inflation, consumer pr"
+                  "_event_stream": "event: job\ndata: {\"id\":\"job_8b1cc34fde9e\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_2f2fa3903938\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_cdcac754e328\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_7edfd1713bb6\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_29e3aea004d7\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_1dc71d10c3a4\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"steps\":[{\"id\":1,\"kind\":\"plan\",\"status\":\"done\",\"tool\":null,\"subject\":null,\"by\":null,\"source\":null,\"count\":4,\"at\":\"2026-12-23T20:34:27Z\",\"ms\":1},{\"id\":2,\"kind\":\"source\",\"status\":\"done\",\"tool\":\"data360_get_metadata\",\"subject\":\"Inflation, consumer pr"
                 }
               }
             },
@@ -9417,7 +9420,7 @@
               "application/json": {
                 "example": {
                   "columns": 2,
-                  "id": "pg_0ee226237005",
+                  "id": "pg_fbb2669e5d84",
                   "title": "Annex A",
                   "widgets": []
                 },
@@ -9503,7 +9506,7 @@
                 "title": "Header and charts",
                 "widgets": [
                   {
-                    "id": "wid_cb31d50a812a",
+                    "id": "wid_994bb272fe96",
                     "width": "full"
                   }
                 ]
@@ -9551,12 +9554,12 @@
               "application/json": {
                 "example": {
                   "code": "validation",
-                  "correlation_id": "bf9fbecf248c",
+                  "correlation_id": "d23a67401e17",
                   "detail": "One field needs a change.",
                   "errors": [
                     {
                       "field": "widgets",
-                      "message": "The page also holds wid_7b74f43014f2, wid_ee144f90ae45, wid_1029a85d5626, wid_e6aac81c1804. Send every widget of the page."
+                      "message": "The page also holds wid_3d932d925ab3, wid_bb0d6115f0e3, wid_ca655c8e955d, wid_f1e97631c7d1. Send every widget of the page."
                     }
                   ],
                   "status": 422,
@@ -9721,7 +9724,7 @@
                     ]
                   },
                   "failure": null,
-                  "id": "wid_1029a85d5626",
+                  "id": "wid_ca655c8e955d",
                   "insight": null,
                   "plan": null,
                   "proposal": null,
@@ -9828,7 +9831,7 @@
               "application/json": {
                 "example": {
                   "code": "not_found",
-                  "correlation_id": "523c6f19b2ab",
+                  "correlation_id": "a255d91680c6",
                   "detail": "No proposal has this ID.",
                   "status": 404,
                   "title": "Proposal not found",
@@ -9916,7 +9919,7 @@
               "application/json": {
                 "example": {
                   "code": "not_found",
-                  "correlation_id": "23c85124804a",
+                  "correlation_id": "3f4deeefee4d",
                   "detail": "No proposal has this ID.",
                   "status": 404,
                   "title": "Proposal not found",
@@ -9982,10 +9985,10 @@
               "application/json": {
                 "example": [
                   {
-                    "id": "rep_7ad381caae01",
+                    "id": "rep_0a2a672f7885",
                     "status": "intake",
                     "title": "Inflation in Kenya and Uganda",
-                    "updated_at": "2026-12-23T19:20:57Z",
+                    "updated_at": "2026-12-23T20:34:26Z",
                     "verified": null
                   }
                 ],
@@ -10084,9 +10087,9 @@
               "application/json": {
                 "example": {
                   "claims": {},
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "current_version": null,
-                  "id": "rep_7ad381caae01",
+                  "id": "rep_0a2a672f7885",
                   "intake": {
                     "audience": "Economists and analysts",
                     "economies": [
@@ -10137,7 +10140,7 @@
                   "row_version": 1,
                   "status": "intake",
                   "title": "Inflation in Kenya and Uganda",
-                  "updated_at": "2026-12-23T19:20:57Z",
+                  "updated_at": "2026-12-23T20:34:26Z",
                   "verified": null
                 },
                 "schema": {
@@ -10268,9 +10271,9 @@
               "application/json": {
                 "example": {
                   "claims": {},
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "current_version": null,
-                  "id": "rep_7ad381caae01",
+                  "id": "rep_0a2a672f7885",
                   "intake": {
                     "audience": "Economists and analysts",
                     "economies": [
@@ -10321,7 +10324,7 @@
                   "row_version": 2,
                   "status": "intake",
                   "title": "Inflation in Kenya",
-                  "updated_at": "2026-12-23T19:20:57Z",
+                  "updated_at": "2026-12-23T20:34:26Z",
                   "verified": null
                 },
                 "schema": {
@@ -10405,9 +10408,9 @@
               "application/json": {
                 "example": {
                   "claims": {},
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "current_version": null,
-                  "id": "rep_7ad381caae01",
+                  "id": "rep_0a2a672f7885",
                   "intake": {
                     "audience": "Economists and analysts",
                     "economies": [
@@ -10458,7 +10461,7 @@
                   "row_version": 2,
                   "status": "intake",
                   "title": "Inflation in Kenya",
-                  "updated_at": "2026-12-23T19:20:57Z",
+                  "updated_at": "2026-12-23T20:34:26Z",
                   "verified": null
                 },
                 "schema": {
@@ -10544,12 +10547,12 @@
                     "blocking": 0,
                     "decision": "pass",
                     "info": 0,
-                    "run_id": "chk_379c4dae0ee7",
+                    "run_id": "chk_3f214165b203",
                     "warn": 0
                   },
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "event": "finalised",
-                  "id": "ver_0569bd4a19a3",
+                  "id": "ver_66d9b1d47451",
                   "number": 2,
                   "verified": {
                     "m": 30,
@@ -10634,7 +10637,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "job_id": "job_22125d9aa144"
+                  "job_id": "job_26835d47bb24"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/JobAccepted"
@@ -10716,10 +10719,10 @@
               "example": {
                 "pages": [
                   {
-                    "id": "pg_0ee226237005"
+                    "id": "pg_fbb2669e5d84"
                   },
                   {
-                    "id": "pg_ee72b4b64ab4"
+                    "id": "pg_4df91e655861"
                   },
                   "…"
                 ]
@@ -10767,7 +10770,7 @@
               "application/json": {
                 "example": {
                   "code": "validation",
-                  "correlation_id": "6a28c80fc361",
+                  "correlation_id": "922e9f42727f",
                   "detail": "One field needs a change.",
                   "errors": [
                     {
@@ -10829,7 +10832,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "job_id": "job_715b59d0a982"
+                  "job_id": "job_58016cafcc57"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/JobAccepted"
@@ -10908,21 +10911,21 @@
               "example": {
                 "pages": [
                   {
-                    "id": "pg_ee72b4b64ab4",
+                    "id": "pg_4df91e655861",
                     "widgets": [
                       {
-                        "id": "wid_7b74f43014f2"
+                        "id": "wid_3d932d925ab3"
                       },
                       {
-                        "id": "wid_ee144f90ae45"
+                        "id": "wid_bb0d6115f0e3"
                       }
                     ]
                   },
                   {
-                    "id": "pg_60f20d1a4462",
+                    "id": "pg_2fd4cf62d9d4",
                     "widgets": [
                       {
-                        "id": "wid_42690b3065cb"
+                        "id": "wid_fe9e5c971c8f"
                       }
                     ]
                   },
@@ -10943,9 +10946,9 @@
               "application/json": {
                 "example": {
                   "claims": {},
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "current_version": null,
-                  "id": "rep_7ad381caae01",
+                  "id": "rep_0a2a672f7885",
                   "intake": {
                     "audience": "Economists and analysts",
                     "economies": [
@@ -10995,13 +10998,13 @@
                   "pages": [
                     {
                       "columns": 2,
-                      "id": "pg_ee72b4b64ab4",
+                      "id": "pg_4df91e655861",
                       "title": "Header and charts",
                       "widgets": [
                         {
                           "content": null,
                           "failure": null,
-                          "id": "wid_7b74f43014f2",
+                          "id": "wid_3d932d925ab3",
                           "insight": null,
                           "plan": null,
                           "proposal": null,
@@ -11018,7 +11021,7 @@
                         {
                           "content": null,
                           "failure": null,
-                          "id": "wid_ee144f90ae45",
+                          "id": "wid_bb0d6115f0e3",
                           "insight": null,
                           "plan": {
                             "economies": [
@@ -11051,13 +11054,13 @@
                     },
                     {
                       "columns": 1,
-                      "id": "pg_60f20d1a4462",
+                      "id": "pg_2fd4cf62d9d4",
                       "title": "Data table",
                       "widgets": [
                         {
                           "content": null,
                           "failure": null,
-                          "id": "wid_42690b3065cb",
+                          "id": "wid_fe9e5c971c8f",
                           "insight": null,
                           "plan": {
                             "economies": [
@@ -11093,7 +11096,7 @@
                   "row_version": 5,
                   "status": "outline",
                   "title": "Inflation in Kenya",
-                  "updated_at": "2026-12-23T19:20:57Z",
+                  "updated_at": "2026-12-23T20:34:26Z",
                   "verified": {
                     "m": 0,
                     "n": 0
@@ -11193,7 +11196,7 @@
               "application/json": {
                 "example": {
                   "columns": 2,
-                  "id": "pg_0ee226237005",
+                  "id": "pg_fbb2669e5d84",
                   "title": "Annex",
                   "widgets": []
                 },
@@ -11276,7 +11279,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "job_id": "job_7b3fc3dfaee4"
+                  "job_id": "job_af4cc187088a"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/JobAccepted"
@@ -11445,9 +11448,9 @@
               "application/json": {
                 "example": {
                   "claims": {},
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "current_version": null,
-                  "id": "rep_7ad381caae01",
+                  "id": "rep_0a2a672f7885",
                   "intake": {
                     "audience": "Economists and analysts",
                     "economies": [
@@ -11498,7 +11501,7 @@
                   "row_version": 3,
                   "status": "intake",
                   "title": "Inflation in Kenya",
-                  "updated_at": "2026-12-23T19:20:57Z",
+                  "updated_at": "2026-12-23T20:34:26Z",
                   "verified": null
                 },
                 "schema": {
@@ -11580,9 +11583,9 @@
               "application/json": {
                 "example": {
                   "claims": {},
-                  "created_at": "2026-12-23T19:20:58Z",
+                  "created_at": "2026-12-23T20:34:27Z",
                   "current_version": null,
-                  "id": "rep_12971ad9b607",
+                  "id": "rep_2f2fa3903938",
                   "intake": {
                     "audience": "Economists and analysts",
                     "economies": [
@@ -11632,13 +11635,13 @@
                   "pages": [
                     {
                       "columns": 2,
-                      "id": "pg_89a068907cb7",
+                      "id": "pg_43979aafaf8e",
                       "title": "Header and charts",
                       "widgets": [
                         {
                           "content": null,
                           "failure": null,
-                          "id": "wid_a799d0841704",
+                          "id": "wid_cdcac754e328",
                           "insight": null,
                           "plan": null,
                           "proposal": null,
@@ -11655,7 +11658,7 @@
                         {
                           "content": null,
                           "failure": null,
-                          "id": "wid_70af999072bf",
+                          "id": "wid_7edfd1713bb6",
                           "insight": null,
                           "plan": {
                             "economies": [
@@ -11688,13 +11691,13 @@
                     },
                     {
                       "columns": 1,
-                      "id": "pg_9415c93ec238",
+                      "id": "pg_10c20af2f141",
                       "title": "Data table",
                       "widgets": [
                         {
                           "content": null,
                           "failure": null,
-                          "id": "wid_c66ed23f438f",
+                          "id": "wid_29e3aea004d7",
                           "insight": null,
                           "plan": {
                             "economies": [
@@ -11730,7 +11733,7 @@
                   "row_version": 6,
                   "status": "outline",
                   "title": "Inflation in Kenya and Uganda",
-                  "updated_at": "2026-12-23T19:20:58Z",
+                  "updated_at": "2026-12-23T20:34:27Z",
                   "verified": {
                     "m": 0,
                     "n": 0
@@ -11836,125 +11839,125 @@
             "content": {
               "application/json": {
                 "example": {
-                  "job_id": "job_daecc2fb71c1",
+                  "job_id": "job_86d713512226",
                   "report": {
                     "claims": {
-                      "clm_4d06969c1a63": {
+                      "clm_13df2dccc016": {
                         "economy": "Kenya",
-                        "id": "clm_4d06969c1a63",
-                        "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2019",
-                        "source": "Data360, public MCP endpoint",
-                        "unit": "Percentage change per annum",
-                        "value": "5.239638"
-                      },
-                      "clm_53f5a560fa8b": {
-                        "economy": "Kenya",
-                        "id": "clm_53f5a560fa8b",
+                        "id": "clm_13df2dccc016",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2017",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "8.00565"
                       },
-                      "clm_6465f71d1329": {
-                        "economy": "Uganda",
-                        "id": "clm_6465f71d1329",
-                        "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2018",
-                        "source": "Data360, public MCP endpoint",
-                        "unit": "Percentage change per annum",
-                        "value": "2.616012"
-                      },
-                      "clm_6aa53e738b8c": {
-                        "economy": "Uganda",
-                        "id": "clm_6aa53e738b8c",
-                        "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2016",
-                        "source": "Data360, public MCP endpoint",
-                        "unit": "Percentage change per annum",
-                        "value": "5.706375"
-                      },
-                      "clm_9da43dae5d01": {
+                      "clm_2381e31a1c21": {
                         "economy": "Kenya",
-                        "id": "clm_9da43dae5d01",
-                        "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2015",
-                        "source": "Data360, public MCP endpoint",
-                        "unit": "Percentage change per annum",
-                        "value": "6.582154"
-                      },
-                      "clm_a3e762859647": {
-                        "economy": "Kenya",
-                        "id": "clm_a3e762859647",
+                        "id": "clm_2381e31a1c21",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2018",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "4.689806"
                       },
-                      "clm_a9f743bc37af": {
-                        "economy": "Kenya",
-                        "id": "clm_a9f743bc37af",
+                      "clm_7f47295ed89b": {
+                        "economy": "Uganda",
+                        "id": "clm_7f47295ed89b",
                         "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2020",
+                        "period": "2016",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
-                        "value": "5.405162"
+                        "value": "5.706375"
                       },
-                      "clm_c00d839494b7": {
+                      "clm_8182c21bd0bc": {
                         "economy": "Uganda",
-                        "id": "clm_c00d839494b7",
+                        "id": "clm_8182c21bd0bc",
+                        "indicator": "Inflation, consumer prices (annual % growth)",
+                        "period": "2017",
+                        "source": "Data360, public MCP endpoint",
+                        "unit": "Percentage change per annum",
+                        "value": "5.209717"
+                      },
+                      "clm_83afee54f3a9": {
+                        "economy": "Kenya",
+                        "id": "clm_83afee54f3a9",
+                        "indicator": "Inflation, consumer prices (annual % growth)",
+                        "period": "2019",
+                        "source": "Data360, public MCP endpoint",
+                        "unit": "Percentage change per annum",
+                        "value": "5.239638"
+                      },
+                      "clm_8fe30fee358d": {
+                        "economy": "Uganda",
+                        "id": "clm_8fe30fee358d",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2019",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "2.867588"
                       },
-                      "clm_d292e5a2cc37": {
-                        "economy": "Uganda",
-                        "id": "clm_d292e5a2cc37",
+                      "clm_c1fa8a38e54e": {
+                        "economy": "Kenya",
+                        "id": "clm_c1fa8a38e54e",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2015",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
-                        "value": "5.589686"
+                        "value": "6.582154"
                       },
-                      "clm_e3aa5fbd919b": {
+                      "clm_cda36033fa03": {
                         "economy": "Uganda",
-                        "id": "clm_e3aa5fbd919b",
+                        "id": "clm_cda36033fa03",
+                        "indicator": "Inflation, consumer prices (annual % growth)",
+                        "period": "2018",
+                        "source": "Data360, public MCP endpoint",
+                        "unit": "Percentage change per annum",
+                        "value": "2.616012"
+                      },
+                      "clm_da0e788b4b88": {
+                        "economy": "Uganda",
+                        "id": "clm_da0e788b4b88",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2020",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "3.313323"
                       },
-                      "clm_e444b87e55d7": {
+                      "clm_e5f9766a0546": {
                         "economy": "Kenya",
-                        "id": "clm_e444b87e55d7",
+                        "id": "clm_e5f9766a0546",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2016",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "6.29725"
                       },
-                      "clm_f8edcc7824cd": {
-                        "economy": "Uganda",
-                        "id": "clm_f8edcc7824cd",
+                      "clm_f9ee62971171": {
+                        "economy": "Kenya",
+                        "id": "clm_f9ee62971171",
                         "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2017",
+                        "period": "2020",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
-                        "value": "5.209717"
+                        "value": "5.405162"
+                      },
+                      "clm_fd6b6fb37236": {
+                        "economy": "Uganda",
+                        "id": "clm_fd6b6fb37236",
+                        "indicator": "Inflation, consumer prices (annual % growth)",
+                        "period": "2015",
+                        "source": "Data360, public MCP endpoint",
+                        "unit": "Percentage change per annum",
+                        "value": "5.589686"
                       }
                     },
-                    "created_at": "2026-12-23T19:20:57Z",
+                    "created_at": "2026-12-23T20:34:26Z",
                     "current_version": {
                       "event": "generation_complete",
-                      "id": "ver_c0348f029e65",
+                      "id": "ver_5ae2af75c03f",
                       "number": 1
                     },
-                    "id": "rep_7ad381caae01",
+                    "id": "rep_0a2a672f7885",
                     "intake": {
                       "audience": "Economists and analysts",
                       "economies": [
@@ -12017,13 +12020,13 @@
                     "pages": [
                       {
                         "columns": 1,
-                        "id": "pg_bf03dbdda7a2",
+                        "id": "pg_992422ad2aea",
                         "title": "Opening",
                         "widgets": [
                           {
                             "content": null,
                             "failure": null,
-                            "id": "wid_cb31d50a812a",
+                            "id": "wid_994bb272fe96",
                             "insight": null,
                             "plan": null,
                             "proposal": null,
@@ -12041,7 +12044,7 @@
                       },
                       {
                         "columns": 2,
-                        "id": "pg_ee72b4b64ab4",
+                        "id": "pg_4df91e655861",
                         "title": "Header and charts",
                         "widgets": [
                           {
@@ -12053,7 +12056,7 @@
                                       "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                                     },
                                     {
-                                      "claim": "clm_a9f743bc37af",
+                                      "claim": "clm_f9ee62971171",
                                       "display": "5.41",
                                       "verified": true
                                     },
@@ -12067,7 +12070,7 @@
                                       "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                                     },
                                     {
-                                      "claim": "clm_e3aa5fbd919b",
+                                      "claim": "clm_da0e788b4b88",
                                       "display": "3.31",
                                       "verified": true
                                     },
@@ -12078,7 +12081,7 @@
                               ]
                             },
                             "failure": null,
-                            "id": "wid_7b74f43014f2",
+                            "id": "wid_3d932d925ab3",
                             "insight": null,
                             "plan": null,
                             "proposal": null,
@@ -12110,14 +12113,14 @@
                                   "name": "Kenya",
                                   "points": [
                                     {
-                                      "claim": "clm_9da43dae5d01",
+                                      "claim": "clm_c1fa8a38e54e",
                                       "display": "6.58",
                                       "verified": true,
                                       "x": "2015",
                                       "y": 6.582154
                                     },
                                     {
-                                      "claim": "clm_e444b87e55d7",
+                                      "claim": "clm_e5f9766a0546",
                                       "display": "6.30",
                                       "verified": true,
                                       "x": "2016",
@@ -12131,14 +12134,14 @@
                                   "name": "Uganda",
                                   "points": [
                                     {
-                                      "claim": "clm_d292e5a2cc37",
+                                      "claim": "clm_fd6b6fb37236",
                                       "display": "5.59",
                                       "verified": true,
                                       "x": "2015",
                                       "y": 5.589686
                                     },
                                     {
-                                      "claim": "clm_6aa53e738b8c",
+                                      "claim": "clm_7f47295ed89b",
                                       "display": "5.71",
                                       "verified": true,
                                       "x": "2016",
@@ -12157,7 +12160,7 @@
                               }
                             },
                             "failure": null,
-                            "id": "wid_ee144f90ae45",
+                            "id": "wid_bb0d6115f0e3",
                             "insight": null,
                             "plan": {
                               "economies": [
@@ -12196,7 +12199,7 @@
                     "row_version": 11,
                     "status": "draft",
                     "title": "Inflation in Kenya",
-                    "updated_at": "2026-12-23T19:20:57Z",
+                    "updated_at": "2026-12-23T20:34:26Z",
                     "verified": {
                       "m": 30,
                       "n": 30
@@ -12394,7 +12397,7 @@
               "application/json": {
                 "example": {
                   "code": "model_unavailable",
-                  "correlation_id": "f1ebd67a425f",
+                  "correlation_id": "8b5c679050d2",
                   "detail": "This request needs the AI model.",
                   "status": 503,
                   "title": "No AI model is set up",
@@ -12514,9 +12517,9 @@
                 "example": [
                   {
                     "checks": null,
-                    "created_at": "2026-12-23T19:20:57Z",
+                    "created_at": "2026-12-23T20:34:26Z",
                     "event": "generation_complete",
-                    "id": "ver_c0348f029e65",
+                    "id": "ver_5ae2af75c03f",
                     "number": 1,
                     "verified": {
                       "m": 30,
@@ -12596,11 +12599,11 @@
           "content": {
             "application/json": {
               "example": {
-                "chat_id": "cht_8436deb5bc5b",
-                "message_id": "msg_5382c4dd5c0b",
+                "chat_id": "cht_638d339e0179",
+                "message_id": "msg_a9a06561e43e",
                 "widget_ids": [
-                  "cw_5619b95c3c51",
-                  "cw_c65cc6a46d3d",
+                  "cw_c2d9fd034246",
+                  "cw_c95a3c53a632",
                   "…"
                 ]
               },
@@ -12617,7 +12620,7 @@
               "application/json": {
                 "example": {
                   "job_id": null,
-                  "report_id": "rep_88300ec3c329",
+                  "report_id": "rep_1f24a75a0de5",
                   "widgets": [
                     {
                       "content": {
@@ -12634,14 +12637,14 @@
                             "name": "Kenya",
                             "points": [
                               {
-                                "claim": "clm_b7d6837cfbdf",
+                                "claim": "clm_3667d3b7b350",
                                 "display": "6.58",
                                 "verified": true,
                                 "x": "2015",
                                 "y": 6.582154
                               },
                               {
-                                "claim": "clm_ca9fe3e9f56d",
+                                "claim": "clm_3feb62d7a321",
                                 "display": "6.30",
                                 "verified": true,
                                 "x": "2016",
@@ -12655,14 +12658,14 @@
                             "name": "Uganda",
                             "points": [
                               {
-                                "claim": "clm_f6f88b54f9f2",
+                                "claim": "clm_d5907c5c4029",
                                 "display": "5.59",
                                 "verified": true,
                                 "x": "2015",
                                 "y": 5.589686
                               },
                               {
-                                "claim": "clm_4230659de03c",
+                                "claim": "clm_3c4a3d5a66eb",
                                 "display": "5.71",
                                 "verified": true,
                                 "x": "2016",
@@ -12681,7 +12684,7 @@
                         }
                       },
                       "failure": null,
-                      "id": "wid_bdd89388ee6a",
+                      "id": "wid_5162435025df",
                       "insight": null,
                       "plan": {
                         "economies": [
@@ -12721,7 +12724,7 @@
                             "period": "2020",
                             "unit": "%",
                             "value": {
-                              "claim": "clm_a15c9aeb4eff",
+                              "claim": "clm_bbdca43c99ad",
                               "display": "5.41",
                               "verified": true
                             }
@@ -12731,7 +12734,7 @@
                             "period": "2020",
                             "unit": "%",
                             "value": {
-                              "claim": "clm_ba0df5f36f5a",
+                              "claim": "clm_756b775d013c",
                               "display": "3.31",
                               "verified": true
                             }
@@ -12739,7 +12742,7 @@
                         ]
                       },
                       "failure": null,
-                      "id": "wid_2be0628d3713",
+                      "id": "wid_faa5cd79f1a4",
                       "insight": null,
                       "plan": {
                         "economies": [
@@ -13342,7 +13345,7 @@
                     "blocking": 0,
                     "decision": "pass",
                     "info": 0,
-                    "run_id": "chk_379c4dae0ee7",
+                    "run_id": "chk_3f214165b203",
                     "warn": 0
                   },
                   "claims": [
@@ -13356,7 +13359,7 @@
                         "code": "KEN",
                         "name": "Kenya"
                       },
-                      "id": "clm_9da43dae5d01",
+                      "id": "clm_c1fa8a38e54e",
                       "indicator": {
                         "id": "WB_WDI_FP_CPI_TOTL_ZG",
                         "name": "Inflation, consumer prices (annual % growth)"
@@ -13366,7 +13369,7 @@
                       "observation_status": null,
                       "origin": "platform_from_source",
                       "period": "2015",
-                      "retrieved_at": "2026-12-23T19:20:57Z",
+                      "retrieved_at": "2026-12-23T20:34:26Z",
                       "source": {
                         "id": "data360",
                         "mcp_claim_id": "2779a71b",
@@ -13391,7 +13394,7 @@
                         "code": "KEN",
                         "name": "Kenya"
                       },
-                      "id": "clm_e444b87e55d7",
+                      "id": "clm_e5f9766a0546",
                       "indicator": {
                         "id": "WB_WDI_FP_CPI_TOTL_ZG",
                         "name": "Inflation, consumer prices (annual % growth)"
@@ -13401,7 +13404,7 @@
                       "observation_status": null,
                       "origin": "platform_from_source",
                       "period": "2016",
-                      "retrieved_at": "2026-12-23T19:20:57Z",
+                      "retrieved_at": "2026-12-23T20:34:26Z",
                       "source": {
                         "id": "data360",
                         "mcp_claim_id": "b7340e31",
@@ -13418,128 +13421,128 @@
                     },
                     "…"
                   ],
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "event": "finalised",
-                  "id": "ver_0569bd4a19a3",
+                  "id": "ver_66d9b1d47451",
                   "number": 2,
                   "report": {
                     "claims": {
-                      "clm_4d06969c1a63": {
+                      "clm_13df2dccc016": {
                         "economy": "Kenya",
-                        "id": "clm_4d06969c1a63",
-                        "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2019",
-                        "source": "Data360, public MCP endpoint",
-                        "unit": "Percentage change per annum",
-                        "value": "5.239638"
-                      },
-                      "clm_53f5a560fa8b": {
-                        "economy": "Kenya",
-                        "id": "clm_53f5a560fa8b",
+                        "id": "clm_13df2dccc016",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2017",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "8.00565"
                       },
-                      "clm_6465f71d1329": {
-                        "economy": "Uganda",
-                        "id": "clm_6465f71d1329",
-                        "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2018",
-                        "source": "Data360, public MCP endpoint",
-                        "unit": "Percentage change per annum",
-                        "value": "2.616012"
-                      },
-                      "clm_6aa53e738b8c": {
-                        "economy": "Uganda",
-                        "id": "clm_6aa53e738b8c",
-                        "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2016",
-                        "source": "Data360, public MCP endpoint",
-                        "unit": "Percentage change per annum",
-                        "value": "5.706375"
-                      },
-                      "clm_9da43dae5d01": {
+                      "clm_2381e31a1c21": {
                         "economy": "Kenya",
-                        "id": "clm_9da43dae5d01",
-                        "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2015",
-                        "source": "Data360, public MCP endpoint",
-                        "unit": "Percentage change per annum",
-                        "value": "6.582154"
-                      },
-                      "clm_a3e762859647": {
-                        "economy": "Kenya",
-                        "id": "clm_a3e762859647",
+                        "id": "clm_2381e31a1c21",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2018",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "4.689806"
                       },
-                      "clm_a9f743bc37af": {
-                        "economy": "Kenya",
-                        "id": "clm_a9f743bc37af",
+                      "clm_7f47295ed89b": {
+                        "economy": "Uganda",
+                        "id": "clm_7f47295ed89b",
                         "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2020",
+                        "period": "2016",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
-                        "value": "5.405162"
+                        "value": "5.706375"
                       },
-                      "clm_c00d839494b7": {
+                      "clm_8182c21bd0bc": {
                         "economy": "Uganda",
-                        "id": "clm_c00d839494b7",
+                        "id": "clm_8182c21bd0bc",
+                        "indicator": "Inflation, consumer prices (annual % growth)",
+                        "period": "2017",
+                        "source": "Data360, public MCP endpoint",
+                        "unit": "Percentage change per annum",
+                        "value": "5.209717"
+                      },
+                      "clm_83afee54f3a9": {
+                        "economy": "Kenya",
+                        "id": "clm_83afee54f3a9",
+                        "indicator": "Inflation, consumer prices (annual % growth)",
+                        "period": "2019",
+                        "source": "Data360, public MCP endpoint",
+                        "unit": "Percentage change per annum",
+                        "value": "5.239638"
+                      },
+                      "clm_8fe30fee358d": {
+                        "economy": "Uganda",
+                        "id": "clm_8fe30fee358d",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2019",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "2.867588"
                       },
-                      "clm_d292e5a2cc37": {
-                        "economy": "Uganda",
-                        "id": "clm_d292e5a2cc37",
+                      "clm_c1fa8a38e54e": {
+                        "economy": "Kenya",
+                        "id": "clm_c1fa8a38e54e",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2015",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
-                        "value": "5.589686"
+                        "value": "6.582154"
                       },
-                      "clm_e3aa5fbd919b": {
+                      "clm_cda36033fa03": {
                         "economy": "Uganda",
-                        "id": "clm_e3aa5fbd919b",
+                        "id": "clm_cda36033fa03",
+                        "indicator": "Inflation, consumer prices (annual % growth)",
+                        "period": "2018",
+                        "source": "Data360, public MCP endpoint",
+                        "unit": "Percentage change per annum",
+                        "value": "2.616012"
+                      },
+                      "clm_da0e788b4b88": {
+                        "economy": "Uganda",
+                        "id": "clm_da0e788b4b88",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2020",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "3.313323"
                       },
-                      "clm_e444b87e55d7": {
+                      "clm_e5f9766a0546": {
                         "economy": "Kenya",
-                        "id": "clm_e444b87e55d7",
+                        "id": "clm_e5f9766a0546",
                         "indicator": "Inflation, consumer prices (annual % growth)",
                         "period": "2016",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
                         "value": "6.29725"
                       },
-                      "clm_f8edcc7824cd": {
-                        "economy": "Uganda",
-                        "id": "clm_f8edcc7824cd",
+                      "clm_f9ee62971171": {
+                        "economy": "Kenya",
+                        "id": "clm_f9ee62971171",
                         "indicator": "Inflation, consumer prices (annual % growth)",
-                        "period": "2017",
+                        "period": "2020",
                         "source": "Data360, public MCP endpoint",
                         "unit": "Percentage change per annum",
-                        "value": "5.209717"
+                        "value": "5.405162"
+                      },
+                      "clm_fd6b6fb37236": {
+                        "economy": "Uganda",
+                        "id": "clm_fd6b6fb37236",
+                        "indicator": "Inflation, consumer prices (annual % growth)",
+                        "period": "2015",
+                        "source": "Data360, public MCP endpoint",
+                        "unit": "Percentage change per annum",
+                        "value": "5.589686"
                       }
                     },
-                    "created_at": "2026-12-23T19:20:57Z",
+                    "created_at": "2026-12-23T20:34:26Z",
                     "current_version": {
                       "event": "finalised",
-                      "id": "ver_0569bd4a19a3",
+                      "id": "ver_66d9b1d47451",
                       "number": 2
                     },
-                    "id": "rep_7ad381caae01",
+                    "id": "rep_0a2a672f7885",
                     "intake": {
                       "audience": "Economists and analysts",
                       "economies": [
@@ -13602,7 +13605,7 @@
                     "pages": [
                       {
                         "columns": 1,
-                        "id": "pg_bf03dbdda7a2",
+                        "id": "pg_992422ad2aea",
                         "title": "Opening",
                         "widgets": [
                           {
@@ -13627,7 +13630,7 @@
                               ]
                             },
                             "failure": null,
-                            "id": "wid_cb31d50a812a",
+                            "id": "wid_994bb272fe96",
                             "insight": null,
                             "plan": null,
                             "proposal": null,
@@ -13648,7 +13651,7 @@
                       },
                       {
                         "columns": 2,
-                        "id": "pg_ee72b4b64ab4",
+                        "id": "pg_4df91e655861",
                         "title": "Header and charts",
                         "widgets": [
                           {
@@ -13660,7 +13663,7 @@
                                       "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                                     },
                                     {
-                                      "claim": "clm_a9f743bc37af",
+                                      "claim": "clm_f9ee62971171",
                                       "display": "5.41",
                                       "verified": true
                                     },
@@ -13674,7 +13677,7 @@
                                       "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                                     },
                                     {
-                                      "claim": "clm_e3aa5fbd919b",
+                                      "claim": "clm_da0e788b4b88",
                                       "display": "3.31",
                                       "verified": true
                                     },
@@ -13685,7 +13688,7 @@
                               ]
                             },
                             "failure": null,
-                            "id": "wid_7b74f43014f2",
+                            "id": "wid_3d932d925ab3",
                             "insight": null,
                             "plan": null,
                             "proposal": null,
@@ -13717,14 +13720,14 @@
                                   "name": "Kenya",
                                   "points": [
                                     {
-                                      "claim": "clm_9da43dae5d01",
+                                      "claim": "clm_c1fa8a38e54e",
                                       "display": "6.58",
                                       "verified": true,
                                       "x": "2015",
                                       "y": 6.582154
                                     },
                                     {
-                                      "claim": "clm_e444b87e55d7",
+                                      "claim": "clm_e5f9766a0546",
                                       "display": "6.30",
                                       "verified": true,
                                       "x": "2016",
@@ -13738,14 +13741,14 @@
                                   "name": "Uganda",
                                   "points": [
                                     {
-                                      "claim": "clm_d292e5a2cc37",
+                                      "claim": "clm_fd6b6fb37236",
                                       "display": "5.59",
                                       "verified": true,
                                       "x": "2015",
                                       "y": 5.589686
                                     },
                                     {
-                                      "claim": "clm_6aa53e738b8c",
+                                      "claim": "clm_7f47295ed89b",
                                       "display": "5.71",
                                       "verified": true,
                                       "x": "2016",
@@ -13764,7 +13767,7 @@
                               }
                             },
                             "failure": null,
-                            "id": "wid_ee144f90ae45",
+                            "id": "wid_bb0d6115f0e3",
                             "insight": null,
                             "plan": {
                               "economies": [
@@ -13804,7 +13807,7 @@
                     "row_version": 19,
                     "status": "finalised",
                     "title": "Inflation in Kenya",
-                    "updated_at": "2026-12-23T19:20:57Z",
+                    "updated_at": "2026-12-23T20:34:26Z",
                     "verified": {
                       "m": 30,
                       "n": 30
@@ -13976,8 +13979,8 @@
             "content": {
               "application/json": {
                 "example": {
-                  "export_id": "exp_bfe060059631",
-                  "job_id": "job_0e2c829999de"
+                  "export_id": "exp_e16c902a9cb2",
+                  "job_id": "job_0ea00a773cce"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/ExportAccepted"
@@ -14063,13 +14066,13 @@
                     "info": 0,
                     "warn": 0
                   },
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "decision": "pass",
                   "enforced": false,
                   "findings": [],
-                  "id": "chk_337556989ed6",
+                  "id": "chk_90dab6f22a94",
                   "rules_version": 1,
-                  "version_id": "ver_0569bd4a19a3"
+                  "version_id": "ver_66d9b1d47451"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/CheckRun"
@@ -14151,122 +14154,122 @@
               "application/json": {
                 "example": {
                   "claims": {
-                    "clm_4d06969c1a63": {
+                    "clm_13df2dccc016": {
                       "economy": "Kenya",
-                      "id": "clm_4d06969c1a63",
-                      "indicator": "Inflation, consumer prices (annual % growth)",
-                      "period": "2019",
-                      "source": "Data360, public MCP endpoint",
-                      "unit": "Percentage change per annum",
-                      "value": "5.239638"
-                    },
-                    "clm_53f5a560fa8b": {
-                      "economy": "Kenya",
-                      "id": "clm_53f5a560fa8b",
+                      "id": "clm_13df2dccc016",
                       "indicator": "Inflation, consumer prices (annual % growth)",
                       "period": "2017",
                       "source": "Data360, public MCP endpoint",
                       "unit": "Percentage change per annum",
                       "value": "8.00565"
                     },
-                    "clm_6465f71d1329": {
-                      "economy": "Uganda",
-                      "id": "clm_6465f71d1329",
-                      "indicator": "Inflation, consumer prices (annual % growth)",
-                      "period": "2018",
-                      "source": "Data360, public MCP endpoint",
-                      "unit": "Percentage change per annum",
-                      "value": "2.616012"
-                    },
-                    "clm_6aa53e738b8c": {
-                      "economy": "Uganda",
-                      "id": "clm_6aa53e738b8c",
-                      "indicator": "Inflation, consumer prices (annual % growth)",
-                      "period": "2016",
-                      "source": "Data360, public MCP endpoint",
-                      "unit": "Percentage change per annum",
-                      "value": "5.706375"
-                    },
-                    "clm_9da43dae5d01": {
+                    "clm_2381e31a1c21": {
                       "economy": "Kenya",
-                      "id": "clm_9da43dae5d01",
-                      "indicator": "Inflation, consumer prices (annual % growth)",
-                      "period": "2015",
-                      "source": "Data360, public MCP endpoint",
-                      "unit": "Percentage change per annum",
-                      "value": "6.582154"
-                    },
-                    "clm_a3e762859647": {
-                      "economy": "Kenya",
-                      "id": "clm_a3e762859647",
+                      "id": "clm_2381e31a1c21",
                       "indicator": "Inflation, consumer prices (annual % growth)",
                       "period": "2018",
                       "source": "Data360, public MCP endpoint",
                       "unit": "Percentage change per annum",
                       "value": "4.689806"
                     },
-                    "clm_a9f743bc37af": {
-                      "economy": "Kenya",
-                      "id": "clm_a9f743bc37af",
+                    "clm_7f47295ed89b": {
+                      "economy": "Uganda",
+                      "id": "clm_7f47295ed89b",
                       "indicator": "Inflation, consumer prices (annual % growth)",
-                      "period": "2020",
+                      "period": "2016",
                       "source": "Data360, public MCP endpoint",
                       "unit": "Percentage change per annum",
-                      "value": "5.405162"
+                      "value": "5.706375"
                     },
-                    "clm_c00d839494b7": {
+                    "clm_8182c21bd0bc": {
                       "economy": "Uganda",
-                      "id": "clm_c00d839494b7",
+                      "id": "clm_8182c21bd0bc",
+                      "indicator": "Inflation, consumer prices (annual % growth)",
+                      "period": "2017",
+                      "source": "Data360, public MCP endpoint",
+                      "unit": "Percentage change per annum",
+                      "value": "5.209717"
+                    },
+                    "clm_83afee54f3a9": {
+                      "economy": "Kenya",
+                      "id": "clm_83afee54f3a9",
+                      "indicator": "Inflation, consumer prices (annual % growth)",
+                      "period": "2019",
+                      "source": "Data360, public MCP endpoint",
+                      "unit": "Percentage change per annum",
+                      "value": "5.239638"
+                    },
+                    "clm_8fe30fee358d": {
+                      "economy": "Uganda",
+                      "id": "clm_8fe30fee358d",
                       "indicator": "Inflation, consumer prices (annual % growth)",
                       "period": "2019",
                       "source": "Data360, public MCP endpoint",
                       "unit": "Percentage change per annum",
                       "value": "2.867588"
                     },
-                    "clm_d292e5a2cc37": {
-                      "economy": "Uganda",
-                      "id": "clm_d292e5a2cc37",
+                    "clm_c1fa8a38e54e": {
+                      "economy": "Kenya",
+                      "id": "clm_c1fa8a38e54e",
                       "indicator": "Inflation, consumer prices (annual % growth)",
                       "period": "2015",
                       "source": "Data360, public MCP endpoint",
                       "unit": "Percentage change per annum",
-                      "value": "5.589686"
+                      "value": "6.582154"
                     },
-                    "clm_e3aa5fbd919b": {
+                    "clm_cda36033fa03": {
                       "economy": "Uganda",
-                      "id": "clm_e3aa5fbd919b",
+                      "id": "clm_cda36033fa03",
+                      "indicator": "Inflation, consumer prices (annual % growth)",
+                      "period": "2018",
+                      "source": "Data360, public MCP endpoint",
+                      "unit": "Percentage change per annum",
+                      "value": "2.616012"
+                    },
+                    "clm_da0e788b4b88": {
+                      "economy": "Uganda",
+                      "id": "clm_da0e788b4b88",
                       "indicator": "Inflation, consumer prices (annual % growth)",
                       "period": "2020",
                       "source": "Data360, public MCP endpoint",
                       "unit": "Percentage change per annum",
                       "value": "3.313323"
                     },
-                    "clm_e444b87e55d7": {
+                    "clm_e5f9766a0546": {
                       "economy": "Kenya",
-                      "id": "clm_e444b87e55d7",
+                      "id": "clm_e5f9766a0546",
                       "indicator": "Inflation, consumer prices (annual % growth)",
                       "period": "2016",
                       "source": "Data360, public MCP endpoint",
                       "unit": "Percentage change per annum",
                       "value": "6.29725"
                     },
-                    "clm_f8edcc7824cd": {
-                      "economy": "Uganda",
-                      "id": "clm_f8edcc7824cd",
+                    "clm_f9ee62971171": {
+                      "economy": "Kenya",
+                      "id": "clm_f9ee62971171",
                       "indicator": "Inflation, consumer prices (annual % growth)",
-                      "period": "2017",
+                      "period": "2020",
                       "source": "Data360, public MCP endpoint",
                       "unit": "Percentage change per annum",
-                      "value": "5.209717"
+                      "value": "5.405162"
+                    },
+                    "clm_fd6b6fb37236": {
+                      "economy": "Uganda",
+                      "id": "clm_fd6b6fb37236",
+                      "indicator": "Inflation, consumer prices (annual % growth)",
+                      "period": "2015",
+                      "source": "Data360, public MCP endpoint",
+                      "unit": "Percentage change per annum",
+                      "value": "5.589686"
                     }
                   },
-                  "created_at": "2026-12-23T19:20:57Z",
+                  "created_at": "2026-12-23T20:34:26Z",
                   "current_version": {
                     "event": "finalised",
-                    "id": "ver_0569bd4a19a3",
+                    "id": "ver_66d9b1d47451",
                     "number": 2
                   },
-                  "id": "rep_7ad381caae01",
+                  "id": "rep_0a2a672f7885",
                   "intake": {
                     "audience": "Economists and analysts",
                     "economies": [
@@ -14329,7 +14332,7 @@
                   "pages": [
                     {
                       "columns": 1,
-                      "id": "pg_bf03dbdda7a2",
+                      "id": "pg_992422ad2aea",
                       "title": "Opening",
                       "widgets": [
                         {
@@ -14354,7 +14357,7 @@
                             ]
                           },
                           "failure": null,
-                          "id": "wid_cb31d50a812a",
+                          "id": "wid_994bb272fe96",
                           "insight": null,
                           "plan": null,
                           "proposal": null,
@@ -14375,7 +14378,7 @@
                     },
                     {
                       "columns": 2,
-                      "id": "pg_ee72b4b64ab4",
+                      "id": "pg_4df91e655861",
                       "title": "Header and charts",
                       "widgets": [
                         {
@@ -14387,7 +14390,7 @@
                                     "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                                   },
                                   {
-                                    "claim": "clm_a9f743bc37af",
+                                    "claim": "clm_f9ee62971171",
                                     "display": "5.41",
                                     "verified": true
                                   },
@@ -14401,7 +14404,7 @@
                                     "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                                   },
                                   {
-                                    "claim": "clm_e3aa5fbd919b",
+                                    "claim": "clm_da0e788b4b88",
                                     "display": "3.31",
                                     "verified": true
                                   },
@@ -14412,7 +14415,7 @@
                             ]
                           },
                           "failure": null,
-                          "id": "wid_7b74f43014f2",
+                          "id": "wid_3d932d925ab3",
                           "insight": null,
                           "plan": null,
                           "proposal": null,
@@ -14444,14 +14447,14 @@
                                 "name": "Kenya",
                                 "points": [
                                   {
-                                    "claim": "clm_9da43dae5d01",
+                                    "claim": "clm_c1fa8a38e54e",
                                     "display": "6.58",
                                     "verified": true,
                                     "x": "2015",
                                     "y": 6.582154
                                   },
                                   {
-                                    "claim": "clm_e444b87e55d7",
+                                    "claim": "clm_e5f9766a0546",
                                     "display": "6.30",
                                     "verified": true,
                                     "x": "2016",
@@ -14465,14 +14468,14 @@
                                 "name": "Uganda",
                                 "points": [
                                   {
-                                    "claim": "clm_d292e5a2cc37",
+                                    "claim": "clm_fd6b6fb37236",
                                     "display": "5.59",
                                     "verified": true,
                                     "x": "2015",
                                     "y": 5.589686
                                   },
                                   {
-                                    "claim": "clm_6aa53e738b8c",
+                                    "claim": "clm_7f47295ed89b",
                                     "display": "5.71",
                                     "verified": true,
                                     "x": "2016",
@@ -14491,7 +14494,7 @@
                             }
                           },
                           "failure": null,
-                          "id": "wid_ee144f90ae45",
+                          "id": "wid_bb0d6115f0e3",
                           "insight": null,
                           "plan": {
                             "economies": [
@@ -14531,7 +14534,7 @@
                   "row_version": 19,
                   "status": "finalised",
                   "title": "Inflation in Kenya",
-                  "updated_at": "2026-12-23T19:20:57Z",
+                  "updated_at": "2026-12-23T20:34:26Z",
                   "verified": {
                     "m": 30,
                     "n": 30
@@ -14607,7 +14610,7 @@
             "application/json": {
               "example": {
                 "by_hand": true,
-                "page_id": "pg_ee72b4b64ab4",
+                "page_id": "pg_4df91e655861",
                 "title": "Notes",
                 "type": "narrative"
               },
@@ -14629,7 +14632,7 @@
                       "blocks": []
                     },
                     "failure": null,
-                    "id": "wid_1029a85d5626",
+                    "id": "wid_ca655c8e955d",
                     "insight": null,
                     "plan": null,
                     "proposal": null,
@@ -14737,14 +14740,14 @@
                         "name": "Kenya",
                         "points": [
                           {
-                            "claim": "clm_9da43dae5d01",
+                            "claim": "clm_c1fa8a38e54e",
                             "display": "6.58",
                             "verified": true,
                             "x": "2015",
                             "y": 6.582154
                           },
                           {
-                            "claim": "clm_e444b87e55d7",
+                            "claim": "clm_e5f9766a0546",
                             "display": "6.30",
                             "verified": true,
                             "x": "2016",
@@ -14758,14 +14761,14 @@
                         "name": "Uganda",
                         "points": [
                           {
-                            "claim": "clm_d292e5a2cc37",
+                            "claim": "clm_fd6b6fb37236",
                             "display": "5.59",
                             "verified": true,
                             "x": "2015",
                             "y": 5.589686
                           },
                           {
-                            "claim": "clm_6aa53e738b8c",
+                            "claim": "clm_7f47295ed89b",
                             "display": "5.71",
                             "verified": true,
                             "x": "2016",
@@ -14784,7 +14787,7 @@
                     }
                   },
                   "failure": null,
-                  "id": "wid_ee144f90ae45",
+                  "id": "wid_bb0d6115f0e3",
                   "insight": null,
                   "plan": {
                     "economies": [
@@ -14949,7 +14952,7 @@
               "application/json": {
                 "example": {
                   "code": "model_unavailable",
-                  "correlation_id": "d93178d8af58",
+                  "correlation_id": "c01300948d48",
                   "detail": "This request needs the AI model.",
                   "status": 503,
                   "title": "No AI model is set up",
@@ -15006,7 +15009,7 @@
                       "code": "KEN",
                       "name": "Kenya"
                     },
-                    "id": "clm_9da43dae5d01",
+                    "id": "clm_c1fa8a38e54e",
                     "indicator": {
                       "id": "WB_WDI_FP_CPI_TOTL_ZG",
                       "name": "Inflation, consumer prices (annual % growth)"
@@ -15016,7 +15019,7 @@
                     "observation_status": null,
                     "origin": "platform_from_source",
                     "period": "2015",
-                    "retrieved_at": "2026-12-23T19:20:57Z",
+                    "retrieved_at": "2026-12-23T20:34:26Z",
                     "source": {
                       "id": "data360",
                       "mcp_claim_id": "2779a71b",
@@ -15041,7 +15044,7 @@
                       "code": "KEN",
                       "name": "Kenya"
                     },
-                    "id": "clm_e444b87e55d7",
+                    "id": "clm_e5f9766a0546",
                     "indicator": {
                       "id": "WB_WDI_FP_CPI_TOTL_ZG",
                       "name": "Inflation, consumer prices (annual % growth)"
@@ -15051,7 +15054,7 @@
                     "observation_status": null,
                     "origin": "platform_from_source",
                     "period": "2016",
-                    "retrieved_at": "2026-12-23T19:20:57Z",
+                    "retrieved_at": "2026-12-23T20:34:26Z",
                     "source": {
                       "id": "data360",
                       "mcp_claim_id": "b7340e31",
@@ -15148,7 +15151,7 @@
                             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                           },
                           {
-                            "claim": "clm_a9f743bc37af",
+                            "claim": "clm_f9ee62971171",
                             "display": "5.41",
                             "verified": true
                           },
@@ -15162,7 +15165,7 @@
                             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                           },
                           {
-                            "claim": "clm_e3aa5fbd919b",
+                            "claim": "clm_da0e788b4b88",
                             "display": "3.31",
                             "verified": true
                           },
@@ -15173,7 +15176,7 @@
                     ]
                   },
                   "failure": null,
-                  "id": "wid_7b74f43014f2",
+                  "id": "wid_3d932d925ab3",
                   "insight": null,
                   "plan": null,
                   "proposal": null,
@@ -15278,7 +15281,7 @@
                             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                           },
                           {
-                            "claim": "clm_a9f743bc37af",
+                            "claim": "clm_f9ee62971171",
                             "display": "5.41",
                             "verified": true
                           },
@@ -15292,7 +15295,7 @@
                             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                           },
                           {
-                            "claim": "clm_e3aa5fbd919b",
+                            "claim": "clm_da0e788b4b88",
                             "display": "3.31",
                             "verified": true
                           },
@@ -15303,7 +15306,7 @@
                     ]
                   },
                   "failure": null,
-                  "id": "wid_7b74f43014f2",
+                  "id": "wid_3d932d925ab3",
                   "insight": null,
                   "plan": null,
                   "proposal": null,
@@ -15419,7 +15422,7 @@
                             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                           },
                           {
-                            "claim": "clm_a9f743bc37af",
+                            "claim": "clm_f9ee62971171",
                             "display": "5.41",
                             "verified": true
                           },
@@ -15433,7 +15436,7 @@
                             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                           },
                           {
-                            "claim": "clm_e3aa5fbd919b",
+                            "claim": "clm_da0e788b4b88",
                             "display": "3.31",
                             "verified": true
                           },
@@ -15444,7 +15447,7 @@
                     ]
                   },
                   "failure": null,
-                  "id": "wid_7b74f43014f2",
+                  "id": "wid_3d932d925ab3",
                   "insight": null,
                   "plan": null,
                   "proposal": null,
@@ -15583,7 +15586,7 @@
                       ]
                     },
                     "failure": null,
-                    "id": "wid_1029a85d5626",
+                    "id": "wid_ca655c8e955d",
                     "insight": null,
                     "plan": null,
                     "proposal": null,
@@ -15753,7 +15756,7 @@
             "content": {
               "application/json": {
                 "example": {
-                  "job_id": "job_e5d5297ed60b"
+                  "job_id": "job_1b815e46a2c6"
                 },
                 "schema": {
                   "$ref": "#/components/schemas/JobAccepted"
@@ -15835,10 +15838,10 @@
               "application/json": {
                 "example": [
                   {
-                    "created_at": "2026-12-23T19:20:57Z",
+                    "created_at": "2026-12-23T20:34:26Z",
                     "version": {
                       "event": "generation_complete",
-                      "id": "ver_c0348f029e65",
+                      "id": "ver_5ae2af75c03f",
                       "number": 1
                     },
                     "widget": {
@@ -15856,14 +15859,14 @@
                             "name": "Kenya",
                             "points": [
                               {
-                                "claim": "clm_9da43dae5d01",
+                                "claim": "clm_c1fa8a38e54e",
                                 "display": "6.58",
                                 "verified": true,
                                 "x": "2015",
                                 "y": 6.582154
                               },
                               {
-                                "claim": "clm_e444b87e55d7",
+                                "claim": "clm_e5f9766a0546",
                                 "display": "6.30",
                                 "verified": true,
                                 "x": "2016",
@@ -15877,14 +15880,14 @@
                             "name": "Uganda",
                             "points": [
                               {
-                                "claim": "clm_d292e5a2cc37",
+                                "claim": "clm_fd6b6fb37236",
                                 "display": "5.59",
                                 "verified": true,
                                 "x": "2015",
                                 "y": 5.589686
                               },
                               {
-                                "claim": "clm_6aa53e738b8c",
+                                "claim": "clm_7f47295ed89b",
                                 "display": "5.71",
                                 "verified": true,
                                 "x": "2016",
@@ -15903,7 +15906,7 @@
                         }
                       },
                       "failure": null,
-                      "id": "wid_ee144f90ae45",
+                      "id": "wid_bb0d6115f0e3",
                       "insight": null,
                       "plan": {
                         "economies": [

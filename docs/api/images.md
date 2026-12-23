@@ -38,12 +38,12 @@ Answer `201`:
 
 ```json
 {
-  "id": "img_9a2eb3ba567a",
+  "id": "img_1271649a521a",
   "type": "image/png",
   "width": 1200,
   "height": 600,
   "size_bytes": 4290,
-  "created_at": "2026-12-22T23:50:43Z"
+  "created_at": "2026-12-23T20:34:26Z"
 }
 ```
 
