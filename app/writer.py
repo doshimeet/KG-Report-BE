@@ -45,6 +45,10 @@ SUMMARY = {"short": "Write the main text of the report: one paragraph of three o
                      "message, the second the evidence for it: levels, direction, and differences between economies." + LIMITS,
            "long": "Write the main text of the report: three or four paragraphs, 220 to 320 words in all. Begin with the main "
                    "message, then take the indicators or the economies in turn, and end with what the data leave open." + LIMITS}
+# The one sentence under a figure has little room. The model is asked for 25 words: a few more are let through, and
+# more still when the author asks for something of their own.
+CAPTIONS = ("kpi", "chart", "table", "map")
+MOST_WORDS, MOST_WORDS_ASKED = 35, 80
 MARKER = re.compile(r"\[C(\d+)\]")
 # With more facts than this the request grows too long, and only the telling ones are sent (telling).
 MOST_FACTS = 200
@@ -209,6 +213,9 @@ def by_model(task: str, made: list[dict], reader: dict | None = None, instructio
         reply = model.ask(RULES, request)
         try:
             paragraphs = as_pieces(reply.get("text"), markers)
+            words = len(reply["text"].split())
+            if task in CAPTIONS and words > (MOST_WORDS_ASKED if instruction else MOST_WORDS):
+                raise Failure("model-answer-refused", f"The text had {words} words. Write one sentence of at most 25 words.")
         except Failure as error:
             refused = error
             continue
