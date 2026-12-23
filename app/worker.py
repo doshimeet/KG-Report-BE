@@ -11,7 +11,7 @@ from azure.servicebus import ServiceBusClient
 from azure.servicebus.exceptions import ServiceBusError
 from sqlalchemy import select, update
 
-from app import assist, brief, db, export, generate, model, plan, queue, steps, suggest, usage, versions
+from app import assist, brief, db, export, generate, model, plan, queue, steps, structure, suggest, usage, versions
 from app.errors import Failure
 from app.settings import settings
 
@@ -25,6 +25,7 @@ def run_plan(session, report: db.Report, job: db.Job) -> None:
     with steps.step("plan") as step:
         plan.apply(report)
         brief.name(report)
+        structure.plan(report)
         step["count"] = sum(len(page.widgets) for page in report.pages)
     job.done = job.total
     # A report with nothing to fill in is a draft at once. Its author adds the widgets.
@@ -34,7 +35,7 @@ def run_plan(session, report: db.Report, job: db.Job) -> None:
 # For each kind of job: what it does, the status of the report once it is done, and the version that marks the moment.
 # Each counts its own progress.
 JOBS = {"plan": (run_plan, None, None), "generate": (generate.apply, "draft", "generation_complete"),
-        "assist": (assist.apply, "draft", None), "suggest": (suggest.apply, None, None),
+        "sections": (structure.apply, "draft", None), "assist": (assist.apply, "draft", None), "suggest": (suggest.apply, None, None),
         "export": (export.apply, None, None)}
 
 
@@ -88,7 +89,7 @@ def run(job_id: str) -> None:
                 session.get(db.Export, job.export_id).status = "failed"
             elif job.kind != "suggest":
                 # Work on one widget leaves the report a draft. A whole plan or generate job puts it back a step.
-                db.touch(session, report, status="draft" if job.widget_id else "outline" if report.pages else "intake")
+                db.touch(session, report, status="draft" if job.widget_id or job.kind == "sections" else "outline" if report.pages else "intake")
         model.stopped = False
         usage.record(session, job)
         job.updated_at = db.now()

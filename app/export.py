@@ -12,9 +12,10 @@ from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus.tableofcontents import TableOfContents
 
-from app import builders, catalog, db, files
+from app import builders, catalog, db, files, structure
 
 # 0 leaves the text of the file readable, which the tests use: no compression and no font file.
 COMPRESS = 1
@@ -138,6 +139,29 @@ def narrowed(flowable, wide: float):
     return flowable
 
 
+class Document(SimpleDocTemplate):
+    """A document that tells its table of contents the page each part starts on."""
+    def afterFlowable(self, flowable):
+        if entry := getattr(flowable, "entry", None):
+            title, key = entry
+            self.canv.bookmarkPage(key)
+            self.notify("TOCEntry", (0, escape(title), self.page, key))
+
+
+def part(title: str, key: str | None, styles: dict) -> Paragraph:
+    """The title of a part of the report. One with a key is listed in the table of contents."""
+    made = Paragraph(escape(title), styles["page"])
+    if key:
+        made.entry = (title, key)
+    return made
+
+
+def list_of_parts(styles: dict) -> TableOfContents:
+    made = TableOfContents()
+    made.levelStyles, made.dotsMinLevel = [styles["body"]], 0
+    return made
+
+
 def body(widget: dict, styles: dict) -> list:
     """What one widget puts on the page."""
     content, type = widget["content"], widget["type"]
@@ -214,12 +238,25 @@ def render(version: db.Version) -> bytes:
     flow = [Paragraph(escape(report["title"]), styles["title"]),
             Paragraph(escape(f"{report['owner']['name']}. {stamp}. {count['n']} of {count['m']} numbers verified "
                              "against their source."), styles["caption"])]
+    organized, before = builders.sectioned(report), None
+    listed = {key for _, key in structure.contents(report)}
     for page in report["pages"]:
         on_show = [widget for widget in page["widgets"]
                    if widget["content"] is not None and widget["state"] != "hidden"]
-        if on_show:
-            flow.append(Paragraph(escape(page["title"]), styles["page"]))
+        if on_show and organized and page is not report["pages"][0] and builders.names_itself(before) != builders.names_itself(page):
+            # The findings start on a page of their own, and so do the closing sections.
+            flow.append(PageBreak())
+        before = page
+        if on_show and not builders.names_itself(page):
+            flow.append(part(page["title"], page["id"] if page["id"] in listed else None, styles))
         for widget in on_show:
+            if widget.get("section"):
+                flow.append(part(widget["title"], widget["id"] if widget["id"] in listed else None, styles))
+                flow += [list_of_parts(styles)] if widget["section"]["id"] == "contents" else body(widget, styles)
+                if line := builders.foot(widget):
+                    flow.append(Paragraph(escape(line), styles["caption"]))
+                flow.append(Spacer(1, 4 * mm))
+                continue
             if title := builders.heading(widget):
                 flow.append(Paragraph(escape(title), styles["widget"]))
             for row in builders.rows(widget):
@@ -248,9 +285,9 @@ def render(version: db.Version) -> bytes:
                   claim["indicator"]["id"], claim["economy"]["code"], claim["period"]))]
     flow.append(table(rows, styles, (0,), colWidths=[22 * mm, 44 * mm, 24 * mm, 14 * mm, 28 * mm, 20 * mm, 22 * mm]))
     file, draw = BytesIO(), frame(catalog.BRAND.footer or f"{report['title'][:90]}. {stamp}.")
-    SimpleDocTemplate(file, pagesize=A4, title=report["title"], author=report["owner"]["name"],
+    Document(file, pagesize=A4, title=report["title"], author=report["owner"]["name"],
                       pageCompression=COMPRESS, leftMargin=MARGIN, rightMargin=MARGIN, topMargin=BAR + 10 * mm,
-                      bottomMargin=20 * mm).build(flow, onFirstPage=draw, onLaterPages=draw)
+                      bottomMargin=20 * mm).multiBuild(flow, onFirstPage=draw, onLaterPages=draw)
     return file.getvalue()
 
 

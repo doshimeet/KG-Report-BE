@@ -77,7 +77,7 @@ Answer `200`:
   "stopped": false,
   "reason": "Checked by the tour",
   "changed_by": "usr_dev",
-  "changed_at": "2026-12-22T17:12:17Z"
+  "changed_at": "2026-12-22T23:50:44Z"
 }
 ```
 
@@ -215,6 +215,58 @@ Answer `200`:
       "Key indicators",
       "…"
     ]
+  },
+  "…"
+]
+```
+
+**Errors**
+
+- `503`: Data360 or the AI model gave no answer.
+
+---
+
+### `GET /config/report-sections`
+
+**The sections a report can have around its widgets, in their usual order.**
+
+The author can add others of their own.
+
+**Answer** `200` Successful Response
+
+A list of:
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | text | yes |  |
+| `title` | text | yes |  |
+| `about` | text | yes |  |
+| `place` | text | yes | one of `front`, `back` |
+| `suggested` | true or false | yes |  |
+
+**Example**
+
+```sh
+curl -X GET 'http://localhost:8000/api/v1/config/report-sections'
+```
+
+Answer `200`:
+
+```json
+[
+  {
+    "id": "contents",
+    "title": "Table of contents",
+    "about": "The parts of the report and the page each starts on.",
+    "place": "front",
+    "suggested": true
+  },
+  {
+    "id": "introduction",
+    "title": "Introduction",
+    "about": "What the report is about, what it covers and how it is set out.",
+    "place": "front",
+    "suggested": true
   },
   "…"
 ]

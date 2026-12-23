@@ -78,6 +78,7 @@ Who is signed in, and the lists that fill the forms.
 | [`PUT /admin/ai-work`](account-and-configuration.md#put-adminai-work) | Stops new AI work, or lets it start again |
 | [`GET /config/page-templates`](account-and-configuration.md#get-configpage-templates) | The page templates of the guided form: the widgets each one starts with, and the layouts it allows |
 | [`GET /config/personas`](account-and-configuration.md#get-configpersonas) | Personas |
+| [`GET /config/report-sections`](account-and-configuration.md#get-configreport-sections) | The sections a report can have around its widgets, in their usual order |
 | [`GET /config/report-types`](account-and-configuration.md#get-configreport-types) | Report Types |
 | [`GET /config/sources`](account-and-configuration.md#get-configsources) | The sources a report can draw on, and whether each may leave the organisation |
 | [`GET /me`](account-and-configuration.md#get-me) | Me |
@@ -157,11 +158,12 @@ Create a report, its request and plan, generate it, finalise it.
 | [`PATCH /reports/{id}/layout`](reports.md#patch-reportsidlayout) | Puts the pages in the order sent |
 | [`POST /reports/{id}/outline`](reports.md#post-reportsidoutline) | Start Plan Job |
 | [`PUT /reports/{id}/outline`](reports.md#put-reportsidoutline) | Save Outline |
-| [`POST /reports/{id}/pages`](reports.md#post-reportsidpages) | Adds an empty page after the last one |
+| [`POST /reports/{id}/pages`](reports.md#post-reportsidpages) | Adds an empty page before the page named in before, or after the last one |
 | [`POST /reports/{id}/plan`](reports.md#post-reportsidplan) | Proposes the pages and the widgets of the report from its request |
 | [`GET /reports/{id}/proposals`](reports.md#get-reportsidproposals) | Every proposal made in the report, newest first |
 | [`PATCH /reports/{id}/request`](reports.md#patch-reportsidrequest) | Changes any part of the request of a report, or puts the defaults back (clear: true) |
 | [`POST /reports/{id}/restore`](reports.md#post-reportsidrestore) | Restore Report |
+| [`PUT /reports/{id}/sections`](reports.md#put-reportsidsections) | Makes a draft an organized report: puts the sections around its widgets, in the order sent, and starts a job that writes them |
 | [`GET /reports/{id}/suggestions`](reports.md#get-reportsidsuggestions) | What the last run suggested, without what the report has since taken |
 | [`POST /reports/{id}/suggestions`](reports.md#post-reportsidsuggestions) | Asks the AI model which widgets are worth adding to a draft |
 | [`GET /reports/{id}/usage`](reports.md#get-reportsidusage) | What the AI model was used for on one report, over its whole life |

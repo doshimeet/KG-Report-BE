@@ -85,6 +85,9 @@ class MessageOut(Model):
     status: Literal["streaming", "done", "stopped", "failed"] | None = None
     agent: str | None = None
     model: str | None = None
+    # Why no AI model answered, when model is rules: not_set_up, not_private, stopped, allowance, login, access, busy, timeout,
+    # unreachable, service or answer (its answer could not be used).
+    model_note: str | None = None
     quotes: list[Quote] = []
     # The question of the parser while the request is incomplete: {topic, suggestions, unclear}.
     question: dict | None = None
@@ -109,8 +112,12 @@ class FromChat(Model):
     message_id: str
     widget_ids: list[str] = Field(min_length=1, max_length=20)
     page_id: str | None = None
+    # For a new report: true writes the suggested sections around the widgets. false: the report is its widgets alone.
+    organize: bool = False
 
 
 class FromChatReply(Model):
     report_id: str
+    # The job that writes the sections. null when none was asked for.
+    job_id: str | None = None
     widgets: list[dict]

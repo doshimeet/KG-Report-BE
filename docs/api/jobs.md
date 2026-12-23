@@ -19,7 +19,7 @@ The progress of slow work.
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `kind` | text | yes | plan, generate, assist, suggest or export.; one of `plan`, `generate`, `assist`, `suggest`, `export` |
+| `kind` | text | yes | plan, generate, sections, assist, suggest or export.; one of `plan`, `generate`, `sections`, `assist`, `suggest`, `export` |
 | `status` | text | yes | queued, running, succeeded, failed or cancelled.; one of `queued`, `running`, `succeeded`, `failed`, `cancelled` |
 | `report_id` | text | yes |  |
 | `widget_id` | text or null | no |  |
@@ -58,10 +58,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_a814c8ad86cc",
+  "id": "job_e329ff3b1d78",
   "kind": "plan",
   "status": "queued",
-  "report_id": "rep_fa13a815656c",
+  "report_id": "rep_fa0ecded16af",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -71,8 +71,8 @@ Answer `200`:
   "widgets": [],
   "error": null,
   "steps": [],
-  "created_at": "2026-12-22T17:12:17Z",
-  "updated_at": "2026-12-22T17:12:17Z"
+  "created_at": "2026-12-22T23:50:44Z",
+  "updated_at": "2026-12-22T23:50:44Z"
 }
 ```
 
@@ -103,7 +103,7 @@ The report goes back to the status it had before the job.
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `kind` | text | yes | plan, generate, assist, suggest or export.; one of `plan`, `generate`, `assist`, `suggest`, `export` |
+| `kind` | text | yes | plan, generate, sections, assist, suggest or export.; one of `plan`, `generate`, `sections`, `assist`, `suggest`, `export` |
 | `status` | text | yes | queued, running, succeeded, failed or cancelled.; one of `queued`, `running`, `succeeded`, `failed`, `cancelled` |
 | `report_id` | text | yes |  |
 | `widget_id` | text or null | no |  |
@@ -142,10 +142,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_a814c8ad86cc",
+  "id": "job_e329ff3b1d78",
   "kind": "plan",
   "status": "cancelled",
-  "report_id": "rep_fa13a815656c",
+  "report_id": "rep_fa0ecded16af",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -155,8 +155,8 @@ Answer `200`:
   "widgets": [],
   "error": null,
   "steps": [],
-  "created_at": "2026-12-22T17:12:17Z",
-  "updated_at": "2026-12-22T17:12:17Z"
+  "created_at": "2026-12-22T23:50:44Z",
+  "updated_at": "2026-12-22T23:50:44Z"
 }
 ```
 
@@ -191,7 +191,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: job\ndata: {\"id\":\"job_e0c56f8337cc\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_fa13a815656c\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_7654c8b275e1\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_6e7cc09dab94\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_fbf048766433\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_b48b648e73d0\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"steps\":[{\"id\":1,\"kind\":\"plan\",\"status\":\"done\",\"tool\":null,\"subject\":null,\"by\":null,\"source\":null,\"count\":4,\"at\":\"2026-12-22T17:12:17Z\",\"ms\":1},{\"id\":2,\"kind\":\"source\",\"status\":\"done\",\"tool\":\"data360_get_metadata\",\"subject\":\"Inflation, consumer pr"
+  "_event_stream": "event: job\ndata: {\"id\":\"job_5ca5f77fb5a4\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_fa0ecded16af\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_e3fed8beefef\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_5e14a1e73dc2\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_f91e62069ded\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_bbe333ef4cb7\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"steps\":[{\"id\":1,\"kind\":\"plan\",\"status\":\"done\",\"tool\":null,\"subject\":null,\"by\":null,\"source\":null,\"count\":4,\"at\":\"2026-12-22T23:50:44Z\",\"ms\":1},{\"id\":2,\"kind\":\"source\",\"status\":\"done\",\"tool\":\"data360_get_metadata\",\"subject\":\"Inflation, consumer pr"
 }
 ```
 

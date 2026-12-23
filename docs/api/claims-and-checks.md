@@ -66,7 +66,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "clm_08f91cac81cb",
+  "id": "clm_7cd2965e9321",
   "origin": "platform_from_source",
   "kind": "observed",
   "value": "6.582154",
@@ -97,7 +97,7 @@ Answer `200`:
     "source_row_id": "WB_WDI|WB_WDI_FP_CPI_TOTL_ZG|KEN|2015",
     "mcp_claim_id": "2779a71b"
   },
-  "retrieved_at": "2026-12-22T17:12:17Z",
+  "retrieved_at": "2026-12-22T23:50:43Z",
   "…": "6 more"
 }
 ```
@@ -148,12 +148,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "chk_3bf951122c88",
-  "version_id": "ver_bf910ed6650f",
+  "id": "chk_1a974d87cef7",
+  "version_id": "ver_2317ea32fe47",
   "rules_version": 1,
   "enforced": false,
   "decision": "pass",
-  "created_at": "2026-12-22T17:12:17Z",
+  "created_at": "2026-12-22T23:50:43Z",
   "counts": {
     "blocking": 0,
     "warn": 0,
@@ -211,12 +211,12 @@ Answer `201`:
 
 ```json
 {
-  "id": "chk_3bf951122c88",
-  "version_id": "ver_bf910ed6650f",
+  "id": "chk_1a974d87cef7",
+  "version_id": "ver_2317ea32fe47",
   "rules_version": 1,
   "enforced": false,
   "decision": "pass",
-  "created_at": "2026-12-22T17:12:17Z",
+  "created_at": "2026-12-22T23:50:43Z",
   "counts": {
     "blocking": 0,
     "warn": 0,
@@ -300,7 +300,7 @@ Answer `200`:
 ```json
 [
   {
-    "id": "clm_3c2a9d965138",
+    "id": "clm_6af2df5a8196",
     "origin": "platform_from_source",
     "kind": "observed",
     "value": "6.582154",
@@ -331,11 +331,11 @@ Answer `200`:
       "source_row_id": "WB_WDI|WB_WDI_FP_CPI_TOTL_ZG|KEN|2015",
       "mcp_claim_id": "2779a71b"
     },
-    "retrieved_at": "2026-12-22T17:12:17Z",
+    "retrieved_at": "2026-12-22T23:50:43Z",
     "…": "6 more"
   },
   {
-    "id": "clm_9dae075abc59",
+    "id": "clm_22ee14c16f85",
     "origin": "platform_from_source",
     "kind": "observed",
     "value": "6.29725",
@@ -366,7 +366,7 @@ Answer `200`:
       "source_row_id": "WB_WDI|WB_WDI_FP_CPI_TOTL_ZG|KEN|2016",
       "mcp_claim_id": "b7340e31"
     },
-    "retrieved_at": "2026-12-22T17:12:17Z",
+    "retrieved_at": "2026-12-22T23:50:43Z",
     "…": "6 more"
   },
   "…"

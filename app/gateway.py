@@ -70,6 +70,14 @@ def token() -> str:
         return _token["value"]
 
 
+def forget() -> bool:
+    """Drops the token of the Azure AD login, so that the next call logs in again. False when none was kept."""
+    with _lock:
+        kept = bool(_token["value"])
+        _token.update(value="", expires=0.0, key=None)
+    return kept
+
+
 def url(model: str) -> str:
     """The chat address for a model: {model} in GATEWAY_CHAT_URL is replaced by its name."""
     return settings.gateway_chat_url.strip().replace("{model}", model)

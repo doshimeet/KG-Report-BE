@@ -3,7 +3,7 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from app.schemas import Brand, Checks, Limits, Persona, ReportType, Source
+from app.schemas import Brand, Checks, Limits, Persona, ReportSection, ReportType, Source
 from app.schemas_data import PageTemplate, SourceChip
 
 CONFIG = Path(__file__).resolve().parent.parent / "config"
@@ -14,6 +14,8 @@ def load(path: Path, model: type) -> list:
 
 
 REPORT_TYPES: list[ReportType] = load(CONFIG / "report-types.json", ReportType)
+# The sections offered around the widgets of a report.
+REPORT_SECTIONS: list[ReportSection] = load(CONFIG / "report-sections.json", ReportSection)
 PERSONAS: list[Persona] = load(CONFIG / "personas.json", Persona)
 SOURCES: list[Source] = load(CONFIG / "sources.json", Source)
 # What the sources chips show, and the page templates of the guided form.

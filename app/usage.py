@@ -8,7 +8,7 @@ from app import catalog, db, model
 from app.errors import Problem
 
 # The kinds of job that may call the model.
-AI_WORK = ("generate", "assist", "suggest")
+AI_WORK = ("generate", "sections", "assist", "suggest")
 
 
 def spent(session, *where) -> dict:
@@ -44,10 +44,21 @@ def allow(session, user_id: str) -> None:
                       f"The allowance is {cap:,} tokens a day for each person. It starts again at midnight UTC.")
 
 
+def why_not(session, user_id: str) -> str | None:
+    """Why the model cannot be used for this person now: not_set_up, not_private (it may not receive what people type,
+    model.private()), stopped or allowance. None when it can."""
+    if model.mode() == "off":
+        return "not_set_up"
+    if not model.private():
+        return "not_private"
+    if not model.on() or stopped(session):
+        return "stopped"
+    return "allowance" if today(session, user_id)["tokens"] >= catalog.LIMITS.tokens_per_person_per_day else None
+
+
 def ready(session, user_id: str) -> bool:
-    """True when the model can be used for this person now: one that may receive what people type (model.private()), not stopped,
-    allowance left. For work that goes on without it when it cannot."""
-    return model.on() and model.private() and not stopped(session) and today(session, user_id)["tokens"] < catalog.LIMITS.tokens_per_person_per_day
+    """True when the model can be used for this person now. For work that goes on without it when it cannot."""
+    return why_not(session, user_id) is None
 
 
 @contextmanager

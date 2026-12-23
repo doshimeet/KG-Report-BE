@@ -2,7 +2,7 @@
 import html
 from io import BytesIO
 
-from app import builders, catalog, db, periods
+from app import builders, catalog, db, periods, structure
 
 COVER = "#0067B1"
 CONTENT_TYPES = {"pdf": "application/pdf", "html": "text/html; charset=utf-8",
@@ -20,6 +20,11 @@ def text_of(children: list[dict]) -> str:
 
 def on_show(page: dict) -> list[dict]:
     return [widget for widget in page["widgets"] if widget["content"] is not None and widget["state"] != "hidden"]
+
+
+def said(widget: dict) -> list[str]:
+    """The words of a section, a paragraph each."""
+    return [text for block in widget["content"]["blocks"] if (text := text_of(block["children"]))]
 
 
 def facts(report: dict, version: db.Version) -> list[tuple[str, str]]:
@@ -93,16 +98,22 @@ def render_html(version: db.Version) -> bytes:
     report, esc = version.snapshot["report"], html.escape
     colors = catalog.BRAND.colors
     count = report["verified"] or {"n": 0, "m": 0}
+    entries = "<ol>" + "".join(f'<li><a href="#{key}">{esc(title)}</a></li>' for title, key in structure.contents(report)) + "</ol>"
     body = [f'<header class="cover"><p class="brand">{esc(catalog.BRAND.name)}</p><h1>{esc(report["title"])}</h1>'
             f'<dl>{"".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in facts(report, version))}</dl></header>',
             f'<p class="note">{count["n"]} of {count["m"]} numbers verified against their source.</p>',
-            "<nav><h2>Contents</h2><ol>" + "".join(f'<li><a href="#p{n}">{esc(page["title"])}</a></li>'
-                                                    for n, page in enumerate(report["pages"]) if on_show(page)) + "</ol></nav>"]
-    for number, page in enumerate(report["pages"]):
+            "" if builders.sectioned(report) else f"<nav><h2>Contents</h2>{entries}</nav>"]
+    for page in report["pages"]:
         if not on_show(page):
             continue
-        body.append(f'<section id="p{number}"><h2>{esc(page["title"])}</h2><div class="grid">')
+        # A page of sections has no title of its own: each section has a heading.
+        body.append(f'<section id="{page["id"]}">' + ("" if builders.names_itself(page) else f'<h2>{esc(page["title"])}</h2>') + '<div class="grid">')
         for widget in on_show(page):
+            if widget.get("section"):
+                body.append(f'<section class="part" id="{widget["id"]}"><h2>{esc(widget["title"])}</h2>' +
+                            (f"<nav>{entries}</nav>" if widget["section"]["id"] == "contents" else "".join(f"<p>{esc(text)}</p>" for text in said(widget))) +
+                            (f'<p class="cap">{esc(builders.foot(widget))}</p>' if builders.foot(widget) else "") + "</section>")
+                continue
             body.append(f'<article class="{widget["width"]}">')
             if title := builders.heading(widget):
                 body.append(f"<h3>{esc(title)}</h3>")
@@ -140,7 +151,7 @@ def render_html(version: db.Version) -> bytes:
     style = (f"body{{font:15px/1.5 system-ui,sans-serif;color:{colors.text};margin:0;background:#fff}}"
              f".cover{{background:{COVER};color:#fff;padding:48px 8vw}}.cover h1{{font-size:34px;margin:8px 0 24px}}"
              ".cover dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px}.cover dt{opacity:.8}.cover dd{margin:0}"
-             "main,nav,.note{margin:0 8vw}.grid{display:flex;flex-wrap:wrap;gap:16px}article{border:1px solid "
+             "main,nav,.note{margin:0 8vw}main nav{margin:0}.part{flex:1 1 100%}.part p{max-width:75ch}.grid{display:flex;flex-wrap:wrap;gap:16px}article{border:1px solid "
              f"{colors.line};border-radius:6px;padding:12px 16px;flex:1 1 100%;box-sizing:border-box}}"
              "article.half{flex:1 1 calc(50% - 16px)}article.third{flex:1 1 calc(33% - 16px)}table{border-collapse:collapse;width:100%}"
              ".row{display:flex;gap:16px}.row>div{flex:1 1 0;min-width:0}"
@@ -181,16 +192,30 @@ def render_docx(version: db.Version) -> bytes:
         doc.add_paragraph(f"{label}: {value}")
     count = report["verified"] or {"n": 0, "m": 0}
     doc.add_paragraph(f"{count['n']} of {count['m']} numbers verified against their source.")
-    doc.add_heading("Contents", 1)
-    for page in report["pages"]:
-        if on_show(page):
-            doc.add_paragraph(page["title"], style="List Number")
+
+    def list_parts():
+        for title, _ in structure.contents(report):
+            doc.add_paragraph(title, style="List Number")
+
+    if not builders.sectioned(report):
+        doc.add_heading("Contents", 1)
+        list_parts()
     doc.add_page_break()
     for page in report["pages"]:
         if not on_show(page):
             continue
-        doc.add_heading(page["title"], 1)
+        if not builders.names_itself(page):
+            doc.add_heading(page["title"], 1)
         for widget in on_show(page):
+            if widget.get("section"):
+                doc.add_heading(widget["title"], 1)
+                if widget["section"]["id"] == "contents":
+                    list_parts()
+                for text in said(widget):
+                    doc.add_paragraph(text)
+                if line := builders.foot(widget):
+                    doc.add_paragraph(line).runs[0].font.size = Pt(9)
+                continue
             if title := builders.heading(widget):
                 doc.add_heading(title, 2)
             for part in builders.parts(widget):
@@ -244,7 +269,10 @@ def render_pptx(version: db.Version) -> bytes:
     W, H = deck.slide_width, deck.slide_height
     blank = deck.slide_layouts[6]
     blue = RGBColor.from_string(COVER.lstrip("#"))
-    pages = [page for page in report["pages"] if on_show(page)]
+    # A section is a slide of its own. The table of contents is the second slide in any report.
+    pages = [each for page in report["pages"] if on_show(page) for each in
+             ([{**page, "title": widget["title"], "widgets": [widget]} for widget in on_show(page) if widget["section"]["id"] != "contents"]
+              if builders.names_itself(page) else [page])]
     total = len(pages) + 2
 
     def textbox(slide, x, y, w, h, text, size=12, bold=False, color=None):
@@ -284,6 +312,9 @@ def render_pptx(version: db.Version) -> bytes:
     for number, page in enumerate(pages, 3):
         slide = deck.slides.add_slide(blank)
         frame(slide, number, page["title"])
+        if builders.names_itself(page):
+            textbox(slide, Inches(0.6), Inches(1.4), W - Inches(1.2), H - Inches(2.2), "\n\n".join(said(page["widgets"][0])), 14)
+            continue
         widgets, columns = on_show(page), max(1, min(page["columns"], 3))
         cell_w, cell_h = (W - Inches(0.6)) // columns, Inches(2.6)
         notes = []

@@ -80,6 +80,16 @@ def heading(widget: dict) -> str | None:
     return widget["title"] if widget["type"] == "combined" else None
 
 
+def sectioned(report: dict) -> bool:
+    """True for a report with sections: it has the table of contents its author chose, or none."""
+    return any(widget.get("section") for page in report["pages"] for widget in page["widgets"])
+
+
+def names_itself(page: dict) -> bool:
+    """True for a page of sections, which carry their own headings, so the title of the page is not printed."""
+    return bool(page["widgets"]) and all(widget.get("section") for widget in page["widgets"])
+
+
 def foot(widget: dict) -> str:
     """The line under a widget: its source. One element has no title, so its line also says what the data is."""
     named = widget["type"] not in ("combined", "narrative", "image")

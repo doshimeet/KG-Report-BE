@@ -18,11 +18,16 @@ def open_for_layout(report: db.Report) -> None:
 
 @router.post("/reports/{id}/pages", status_code=201)
 def add_page(id: str, body: NewPage, user: Caller, session: db.Db) -> Page:
-    """Adds an empty page after the last one."""
+    """Adds an empty page before the page named in before, or after the last one."""
     report = own_report(session, user, id)
     open_for_layout(report)
-    page = db.Page(id=db.new_id("pg"), position=len(report.pages), title=body.title, columns=body.columns, widgets=[])
-    report.pages.append(page)
+    at = next((number for number, page in enumerate(report.pages) if page.id == body.before), len(report.pages))
+    if body.before and at == len(report.pages):
+        raise invalid([{"field": "before", "message": "This page is not in the report."}])
+    page = db.Page(id=db.new_id("pg"), position=at, title=body.title, columns=body.columns, widgets=[])
+    report.pages.insert(at, page)
+    for position, one in enumerate(report.pages):
+        one.position = position
     report.updated_at = db.now()
     session.commit()
     return page

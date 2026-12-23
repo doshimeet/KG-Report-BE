@@ -32,7 +32,7 @@ def tour(call, wait_job) -> None:
         return reply.json() if reply.headers.get("content-type", "").startswith(("application/json", "application/problem")) else {}
 
     # Account and configuration
-    for path in ("/me", "/config/report-types", "/config/personas", "/config/sources", "/config/page-templates", "/sources"):
+    for path in ("/me", "/config/report-types", "/config/personas", "/config/report-sections", "/config/sources", "/config/page-templates", "/sources"):
         call("GET", path)
     call("GET", "/lookup/economies", params={"q": "kenya"})
     call("GET", "/lookup/indicators", params={"q": "inflation", "economy": "KEN"})
@@ -93,6 +93,7 @@ def tour(call, wait_job) -> None:
     call("GET", f"/widgets/{chart['id']}/versions")
     call("GET", f"/widgets/{chart['id']}/proposals")
     call("GET", f"/reports/{rid}/proposals")
+    wait_job(json_of(call("PUT", f"/reports/{rid}/sections", json={"sections": [{"id": "introduction"}, {"id": "findings"}, {"id": "conclusion"}]}))["job_id"])
     call("GET", f"/reports/{rid}/suggestions")
     call("POST", f"/reports/{rid}/suggestions")        # needs the AI model: 503 while none is set up
     call("POST", f"/widgets/{chart['id']}/assist", json={"instruction": "Make it a bar chart."})

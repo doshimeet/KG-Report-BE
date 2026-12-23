@@ -32,6 +32,11 @@ used = []
 apart: ContextVar[list | None] = ContextVar("apart", default=None)
 # Set by the worker for the length of one job while the switch that stops AI work is on.
 stopped = False
+# Seconds before the second try of a call that failed for a passing reason.
+RETRY_AFTER = 2
+PASSING = (429, 500, 502, 503, 504)
+# Why calls failed (kind()), one entry for each, when the caller wants to know: the chat tells the person.
+trouble: ContextVar[list | None] = ContextVar("trouble", default=None)
 _token_lock = threading.Lock()
 _token_cache: dict = {"key": None, "token": "", "expires_at": 0.0}
 
@@ -183,6 +188,39 @@ def _ask_apim_claude(system: str, user: str, ledger: list | None = None, patienc
     return _extract_json(text)
 
 
+def kind(error: BaseException) -> str:
+    """Why a call failed, in one word: login, access, busy, timeout, unreachable, service or answer."""
+    if isinstance(error, urllib.error.HTTPError):
+        # The Azure login answers 400 as well as 401 to a wrong ID, secret or scope.
+        if error.code == 401 or "/oauth2/" in (error.url or ""):
+            return "login"
+        return {403: "access", 429: "busy"}.get(error.code, "service")
+    if isinstance(error, TimeoutError) or isinstance(getattr(error, "reason", None), TimeoutError):
+        return "timeout"
+    return "unreachable" if isinstance(error, OSError) else "answer"
+
+
+def _forget_login() -> bool:
+    """Drops the bearer tokens kept for the next calls. False when none was kept, so that a new login would change nothing."""
+    with _token_lock:
+        kept = bool(_token_cache["token"])
+        _token_cache.update(key=None, token="", expires_at=0.0)
+    return gateway.forget() or kept
+
+
+def _again(error: BaseException, pause: float = RETRY_AFTER) -> bool:
+    """True when a second try can help: the token was withdrawn before its time, or the service was busy or away for a moment. A call
+    that took all its time is not repeated, because the person waits."""
+    why = kind(error)
+    if why == "login":
+        # A login that was refused keeps no token, so a wrong secret is not tried twice.
+        return "/oauth2/" not in (getattr(error, "url", "") or "") and _forget_login()
+    if why == "busy" or why == "service" and error.code in PASSING or why == "unreachable":
+        time.sleep(pause)
+        return True
+    return False
+
+
 def reason(error: BaseException) -> str:
     """Why a call failed, for the log and app/model_check.py: the kind of error and what to do, never the reply or a setting."""
     if isinstance(error, urllib.error.HTTPError):
@@ -216,18 +254,19 @@ def ask(system: str, user: str, patience: float = PATIENCE, ledger: list | None 
     A service that answers "too many requests" is asked again, as long as the pauses together fit in patience."""
     active = mode()
     calls = ledger if ledger is not None else (used if apart.get() is None else apart.get())
-    send = _ask_apim_claude if active == "apim" else _ask_gateway if active == "gateway" else _ask_key
+    send = {"apim": _ask_apim_claude, "gateway": _ask_gateway}.get(active, _ask_key)
     waited, attempt = 0.0, 1
-    try:
-        while True:
-            try:
-                return send(system, user, calls, patience)
-            except urllib.error.HTTPError as error:
-                if error.code != 429 or attempt > MOST_RETRIES or waited + (pause := pause_before(error, attempt)) > patience:
-                    raise
-                log.info("the AI model is busy (429): asking again in %.1f s", pause)
-                time.sleep(pause)
+    while True:
+        try:
+            return send(system, user, calls, patience)
+        except (OSError, ValueError, LookupError, TypeError, AttributeError) as error:
+            busy = kind(error) == "busy"
+            pause = pause_before(error, attempt) if busy else RETRY_AFTER
+            if attempt <= (MOST_RETRIES if busy else 1) and waited + pause <= patience and _again(error, pause):
+                log.info("the AI model is asked again: %s", reason(error))
                 waited, attempt = waited + pause, attempt + 1
-    except (OSError, ValueError, LookupError, TypeError, AttributeError) as error:
-        log.warning("the AI model was not used: %s", reason(error))
-        raise Failure("model-unavailable", "The AI model gave no usable answer.") from error
+                continue
+            log.warning("the AI model was not used: %s", reason(error))
+            if (told := trouble.get()) is not None:
+                told.append(kind(error))
+            raise Failure("model-unavailable", "The AI model gave no usable answer.") from error

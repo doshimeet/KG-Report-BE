@@ -176,10 +176,16 @@ def by_model(history: list[dict], report) -> dict:
         shown = dict.fromkeys(widget.plan["indicator"]["name"] for page in report.pages for widget in page.widgets if widget.plan)
         lines.append(f"The report covers: {', '.join(shown) or 'no indicator'}; {', '.join(report.intake['economies'])}; "
                      f"{periods.span(report.intake['period'])}")
-    answer = model.ask(MODEL_RULES, "Widgets:\n" + "\n".join(lines) + f"\n\nConversation:\n{said}", 45)
-    if report and isinstance(answer.get("changes"), list):
-        made = [change for one in answer["changes"][:20] if isinstance(one, dict) for change in checked(one, widgets, report)]
-        if made:
+    request = "Widgets:\n" + "\n".join(lines) + f"\n\nConversation:\n{said}"
+    answer = model.ask(MODEL_RULES, request, 45)
+    if report and answer.get("changes"):
+        if made := all_checked(answer, widgets, report):
+            return {"changes": made}
+        # Told once what was wrong, as the writer is, before plain code takes over.
+        answer = model.ask(MODEL_RULES, request + "\n\nYour last answer was refused. None of its changes can be made: use only the "
+                           "widget numbers, actions and values that are listed, and no change that is there already. A map or an "
+                           "image cannot be rewritten. If nothing can be changed, say so in a reply.", 45)
+        if made := all_checked(answer, widgets, report):
             return {"changes": made}
     reply = answer.get("reply")
     # The model may not state a figure here: nothing in this reply names a claim.
@@ -190,6 +196,13 @@ def by_model(history: list[dict], report) -> dict:
         return {}
     asked = answer["widgets"][:4] if isinstance(answer.get("widgets"), list) else []
     return {"request": request.strip()[:1000], "widgets": [made for one in asked if (made := elements.checked(one))]}
+
+
+def all_checked(answer: dict, widgets: list[dict], report) -> list[dict]:
+    """The changes of an answer that can be made."""
+    asked = answer.get("changes")
+    return [change for one in (asked[:20] if isinstance(asked, list) else []) if isinstance(one, dict)
+            for change in checked(one, widgets, report)]
 
 
 def checked(one: dict, widgets: list[dict], report) -> list[dict]:
