@@ -160,3 +160,8 @@ def test_an_economy_listed_twice_keeps_its_letter_code(monkeypatch):
     listed = [{"id": "404", "name": "Kenya", "score": 100, "is_group": False}, {"id": "KEN", "name": "Kenya", "score": 100, "is_group": False}]
     monkeypatch.setattr(data360, "call", lambda tool, body: {"result": listed})
     assert [one["code"] for one in data360.economies("Kenya")] == ["KEN"]
+
+
+def test_a_hyphenated_word_keeps_its_parts_when_the_widget_words_are_taken_out():
+    for name in ("under-five mortality", "single-parent households", "one-year-old immunization"):
+        assert name in elements.without(f"a chart of {name} in Kenya")

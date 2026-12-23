@@ -31,7 +31,8 @@ WORDS = [
     (re.compile(r"\b(?:charts?|graphs?|plots?|diagrams?)\b", re.I), "any chart"),
 ]
 # Words that ask for a widget and say nothing of its data. In small letters only: "One" and "New" can start a name.
-FILLER = re.compile(r"\b(?:widgets?|with|one|single|combined?|separate|another|instead|too|containing|contains|has|having|holding|below|under|beside|next)\b")
+# Never part of a hyphenated word: "under-five" and "single-parent" name data.
+FILLER = re.compile(r"(?<![\w-])(?:widgets?|with|one|single|combined?|separate|another|instead|too|containing|contains|has|having|holding|below|under|beside|next)(?![\w-])")
 
 
 def found(text: str) -> list[tuple[int, int, dict]]:
