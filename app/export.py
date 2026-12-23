@@ -12,10 +12,10 @@ from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from reportlab.platypus.tableofcontents import TableOfContents
 
-from app import builders, catalog, db, files, structure
+from app import builders, catalog, db, files, looks, structure
 
 # 0 leaves the text of the file readable, which the tests use: no compression and no font file.
 COMPRESS = 1
@@ -56,6 +56,31 @@ def look() -> dict[str, ParagraphStyle]:
         "head": style("head", bold, 8, 10, heading),
         "head_right": style("head_right", bold, 8, 10, heading, alignment=2),
     }
+
+
+def formatted(content: dict, style: ParagraphStyle, mark: str | None) -> ParagraphStyle:
+    """The style of a text with the format its author chose, and room for the mark of a list."""
+    more = {"leftIndent": 14, "bulletIndent": 2} if mark else {}
+    if looks.chosen(content):
+        look = looks.of(content)
+        bold = look["bold"] or style.name == "heading"
+        size = style.fontSize * look["size"] / looks.PLAIN["size"]
+        more |= {"fontSize": size, "leading": size * style.leading / style.fontSize, "textColor": HexColor(looks.color(look)),
+                 "alignment": {"start": 0, "center": 1, "end": 2, "justify": 4}[look["align"]]}
+        # The fonts every PDF reader has hold only the Latin letters, so other words keep the brand's font.
+        text = "".join(piece.get("text") or "" for block in content["blocks"] for piece in block["children"])
+        latin = text.encode("cp1252", "ignore").decode("cp1252") == text
+        if look["family"] != "sans" and latin or look["italic"] and (latin or fonts()[0] == "Helvetica"):
+            name = {"sans": "Helvetica", "serif": "Times", "mono": "Courier"}[look["family"]]
+            slant = ("Italic" if name == "Times" else "Oblique") if look["italic"] else ""
+            ending = ("Bold" if bold else "") + slant or ("Roman" if name == "Times" else "")
+            more["fontName"] = f"{name}-{ending}" if ending else name
+        else:
+            more["fontName"] = fonts()[1 if bold else 0]
+        more["bulletFontName"], more["bulletFontSize"] = more["fontName"], size
+    elif mark:
+        more |= {"bulletFontName": style.fontName, "bulletFontSize": style.fontSize}
+    return ParagraphStyle(f"{style.name}-own", parent=style, **more) if more else style
 
 
 def shown(number: dict) -> str:
@@ -170,8 +195,8 @@ def body(widget: dict, styles: dict) -> list:
                 for part in (Paragraph(shown(item["value"]), styles["big"]),
                              Paragraph(escape(f"{item['label']}, {item['unit']}"), styles["caption"]))]
     if type == "narrative":
-        return [Paragraph(words(block["children"]), styles["heading" if block["type"] == "heading" else "body"])
-                for block in content["blocks"]]
+        return [Paragraph(words(block["children"]), formatted(content, styles["heading" if block["type"] == "heading" else "body"], mark),
+                          bulletText=mark) for block, mark in looks.marked(content["blocks"])]
     if type == "chart":
         # Each name is in the color of its line, so the chart needs no legend.
         named = ", ".join(f'<font color="#{series_color(position).hexval()[2:]}">{escape(line["name"])}</font>'
@@ -238,15 +263,10 @@ def render(version: db.Version) -> bytes:
     flow = [Paragraph(escape(report["title"]), styles["title"]),
             Paragraph(escape(f"{report['owner']['name']}. {stamp}. {count['n']} of {count['m']} numbers verified "
                              "against their source."), styles["caption"])]
-    organized, before = builders.sectioned(report), None
     listed = {key for _, key in structure.contents(report)}
     for page in report["pages"]:
         on_show = [widget for widget in page["widgets"]
                    if widget["content"] is not None and widget["state"] != "hidden"]
-        if on_show and organized and page is not report["pages"][0] and builders.names_itself(before) != builders.names_itself(page):
-            # The findings start on a page of their own, and so do the closing sections.
-            flow.append(PageBreak())
-        before = page
         if on_show and not builders.names_itself(page):
             flow.append(part(page["title"], page["id"] if page["id"] in listed else None, styles))
         for widget in on_show:

@@ -169,7 +169,7 @@ def beside(client, draft):
 def test_the_chat_of_a_new_report_starts_with_its_request_and_what_was_made(client, draft, beside):
     said = client.get(f"/chats/{beside['id']}/messages").json()
     assert [line["role"] for line in said] == ["user", "assistant"] and said[0]["text"] == draft["intake"]["request"]
-    assert said[1]["text"].startswith("Your report is ready: 4 widgets on 1 page") and "Kenya" in said[1]["text"]
+    assert said[1]["text"].startswith("Your report is ready: 4 widgets, built from") and "Kenya" in said[1]["text"]
     assert any(step["tool"] == "data360_get_data" for step in said[1]["steps"]) and len(said[1]["suggestions"]) == 3
     assert beside["title"] == draft["title"]
 

@@ -1,11 +1,11 @@
 """The request: read what the author typed, edit the request of a report, and plan the pages."""
 from fastapi import APIRouter, Request
 
-from app import correct, db, form_widgets, parse, usage
+from app import correct, db, form_suggest, form_widgets, parse, usage
 from app.api.reports import not_in_the_catalog, own_report, start_job
 from app.auth import Caller
 from app.errors import Problem, invalid
-from app.schemas import CorrectRequest, CorrectReply, Intake, JobAccepted, ParseReply, ParseRequest, Report, RequestEdit, WidgetsReply, WidgetsRequest
+from app.schemas import CorrectRequest, CorrectReply, Intake, JobAccepted, ParseReply, ParseRequest, Report, RequestEdit, SuggestionsReply, SuggestionsRequest, WidgetsReply, WidgetsRequest
 
 router = APIRouter()
 
@@ -52,6 +52,20 @@ def change_widgets(body: WidgetsRequest, user: Caller, session: db.Db) -> Widget
         widget["elements"] = [{key: value for key, value in element.items() if value is not None or key == "indicator"} for element in widget["elements"]]
     with usage.charged(user.id, "form"):
         return form_widgets.change(body.text, body.request, before, usage.ready(session, user.id))
+
+
+@router.post("/requests/suggestions")
+def suggest_widgets(body: SuggestionsRequest, user: Caller, session: db.Db) -> SuggestionsReply:
+    """Suggests widgets for a request from what it asks and how much data each indicator has. For the Widgets step of the guided form.
+
+    Each is of one theme: figures with tables, several texts, or a map with its values. available is false when the AI model cannot be
+    used or gave no usable answer. Nothing is stored.
+    """
+    made = None
+    if usage.ready(session, user.id):
+        with usage.charged(user.id, "form"):
+            made = form_suggest.suggest(body.model_dump(by_alias=True, exclude_none=True) | {"period": body.period and body.period.model_dump(by_alias=True, exclude_none=True)})
+    return {"available": made is not None, "widgets": made or []}
 
 
 @router.patch("/reports/{id}/request")

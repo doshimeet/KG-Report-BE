@@ -21,6 +21,16 @@ def test_a_call_with_no_saved_reply_is_an_error():
     assert error.value.code == "no-saved-reply"
 
 
+def test_a_value_sent_once_for_each_edition_is_used_once():
+    def row(year, value, claim, **more):
+        return {"REF_AREA": "IND", "TIME_PERIOD": year, "OBS_VALUE": value, "claim_id": claim, "retrieved_at": "2026-12-23T00:00:00Z", **more}
+
+    found = [row("2022", "6.65", "a"), row("2022", "6.65", "b"), row("2023", "5.5", "c"), row("2023", "5.36", "d"), row("2023", "5.36", "e")]
+    assert [(one["TIME_PERIOD"], one["OBS_VALUE"], one["claim_id"]) for one in data360.once(found)] == [("2022", "6.65", "a"), ("2023", "5.36", "d")]
+    # What the rows are about tells them apart, so these are no copies.
+    assert len(data360.once([row("2023", "5.5", "f", SEX="F"), row("2023", "5.5", "g", SEX="M")])) == 2
+
+
 KENYA = ("WB_WDI", "WB_WDI_NY_GDP_PCAP_KD", ["KEN"], 2019, 2023)
 
 

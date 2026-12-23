@@ -219,7 +219,8 @@ def write(report: db.Report, widget: db.Widget, made: list[dict], instruction: s
     if blocks is None:
         # What the author asked for in their own words is beyond a template: the section is left for them to write.
         blocks = TEMPLATES[section["id"]](report, made) if section["id"] in TEMPLATES else [{"type": "paragraph", "children": []}]
-    widget.content = {"blocks": blocks}
+    look = (widget.content or {}).get("style")
+    widget.content = {"blocks": blocks} | ({"style": look} if look else {})
     used = {piece["claim"] for block in blocks for piece in block["children"] if "claim" in piece}
     named = [claim for claim in made if claim["id"] in used]
     widget.source_line = builders.source_line(named) if named else None

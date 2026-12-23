@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 import urllib.request
+from collections import Counter
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -224,6 +225,23 @@ def link(database: str, indicator: str, economies: list[str], first: int, last: 
     return call("data360_get_data_api_url", asked(database, indicator, economies, first, last, filters))["result"]
 
 
+def once(found: list[dict]) -> list[dict]:
+    """The rows without their copies. Some databases, such as the Macro Poverty Outlook, send a value once for each edition, and nothing
+    in the row names the edition. Where the copies differ, the value sent most often is kept, and the first of those sent as often."""
+    copies: dict[tuple, list[dict]] = {}
+    for row in found:
+        about = tuple(sorted((name, str(value)) for name, value in row.items() if name not in ("OBS_VALUE", "claim_id", "retrieved_at")))
+        copies.setdefault(about, []).append(row)
+    out = []
+    for same in copies.values():
+        counts = Counter(row["OBS_VALUE"] for row in same)
+        if len(counts) > 1:
+            log.info("%s %s has %d values in Data360, and the one sent most often is used", same[0]["REF_AREA"], same[0]["TIME_PERIOD"], len(counts))
+        most = max(counts.values())
+        out.append(next(row for row in same if counts[row["OBS_VALUE"]] == most))
+    return out
+
+
 def claims(about: dict, economies: list[str], first: int, last: int, filters: dict | None = None,
            months: tuple[int, int] | None = None) -> list[dict]:
     """The values of one indicator as claims, oldest first. about is what indicator() gave.
@@ -232,7 +250,7 @@ def claims(about: dict, economies: list[str], first: int, last: int, filters: di
     the quarterly or yearly ones of an indicator that has no monthly ones."""
     wanted = (about["database_id"], about["idno"], economies, first, last, filters)
     address = link(*wanted)
-    found = periods.pick(rows(*wanted), first, last, months)
+    found = periods.pick(once(rows(*wanted)), first, last, months)
     if not found:
         raise Data360Error("no-data", f"Data360 has no values for {about['idno']} in these months.")
     return [from_row(row, about, address) for row in found]

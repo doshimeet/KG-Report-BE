@@ -112,11 +112,17 @@ class Period(Model):
         return {key: value for key, value in make(self).items() if value is not None or not key.endswith("_month")}
 
 
+# What one text of several in a widget is about: what stands out, how it moved, or how the economies differ.
+Topic = Literal["findings", "trend", "comparison"]
+
+
 class Element(Model):
     """One part of a widget the author built. A chart names its style, and a key figure how many figures it shows."""
     type: Literal["kpi", "narrative", "chart", "table", "map", "image"]
     chart_type: Literal["line", "bar", "area", "pie", "scatter"] | None = None
     figures: Literal["one", "all"] | None = None
+    # A text only. Left out, it says what the data show, as a text beside a chart does.
+    topic: Topic | None = None
     # In the same row as the element before it, side by side. Left out, it starts a row of its own.
     beside: bool | None = None
     # What this element shows, when it is not the indicator of the widget: a widget can mix indicators.
@@ -576,12 +582,24 @@ class Number(Model):
 
 
 class Block(Model):
-    type: Literal["paragraph", "heading"]
+    # bullet and number are one line of a list each.
+    type: Literal["paragraph", "heading", "bullet", "number"]
     children: list[Number | Text] = Field(max_length=500)
+
+
+class TextStyle(Model):
+    """The format of a text, for all of its words. What is left out is as every other text. The size is in canvas units."""
+    size: int | None = Field(None, ge=8, le=96)
+    family: Literal["sans", "serif", "mono"] | None = None
+    bold: bool | None = None
+    italic: bool | None = None
+    align: Literal["start", "center", "end", "justify"] | None = None
+    color: Literal["ink", "muted", "primary", "navy"] | None = None
 
 
 class TextContent(Model):
     blocks: list[Block] = Field(max_length=200)
+    style: TextStyle | None = None
 
 
 class ChartEdit(Model):
@@ -879,6 +897,7 @@ class FormElement(Model):
     type: Literal["kpi", "narrative", "chart", "table", "map", "image"]
     chart_type: Literal["line", "bar", "area", "pie", "scatter"] | None = None
     figures: Literal["one", "all"] | None = None
+    topic: Topic | None = None
     indicator: Annotated[str, StringConstraints(max_length=300)] | None = None
 
 
@@ -901,6 +920,37 @@ class WidgetsRequest(WidgetsPlan):
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
     # What the report is about, for the AI model.
     request: Annotated[str, StringConstraints(max_length=2000)] = ""
+
+
+class DataHeld(Model):
+    """How much data the form found for one indicator."""
+    indicator: Annotated[str, StringConstraints(min_length=1, max_length=300)]
+    values: int = Field(ge=0)
+    economies: int = Field(ge=0)
+    # Different years, quarters or months.
+    years: int = Field(ge=0)
+
+
+class SuggestionsRequest(Model):
+    """The answers of the guided form, and how much data each of its indicators has."""
+    request: Annotated[str, StringConstraints(max_length=2000)] = ""
+    audience: Annotated[str, StringConstraints(max_length=300)] = ""
+    economies: list[Annotated[str, StringConstraints(max_length=200)]] = Field(max_length=50)
+    period: Period | None = None
+    data: list[DataHeld] = Field(min_length=1, max_length=10)
+
+
+class FormSuggestion(Model):
+    # figures: key figures, charts and tables. text: several texts. map: a map with its values.
+    theme: Literal["figures", "text", "map"]
+    title: str
+    elements: list[FormElement]
+
+
+class SuggestionsReply(Model):
+    # False when no model is set up, its use is stopped or it gave no usable answer. The form then suggests by its own rules.
+    available: bool
+    widgets: list[FormSuggestion]
 
 
 class WidgetsReply(WidgetsPlan):
