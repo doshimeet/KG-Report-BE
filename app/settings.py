@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     database_url: str
     # A Service Bus connection string, "local" (the jobs wait in the database and one worker reads them: no container needed) or "memory" (tests).
     queue_connection: str
+    # The local queue only: how many jobs run at once, each in a process of its own. With Service Bus, start more workers.
+    workers: int = 2
     # Where exported files go: a Blob Storage connection string, or folder:<path> for a folder on this machine.
     files_connection: str
     # The three below may be empty. Without an address no model is called and the template writes.
