@@ -7,7 +7,8 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     # No defaults: a setting that is missing or misspelled stops the app at start.
-    # dev: every request is the fixed local user. token: a request must carry the shared token API_TOKEN as a bearer token. entra: not built.
+    # dev: every request is the fixed local user. token: a request must carry the shared token API_TOKEN as a bearer token.
+    # entra: a request must carry the user's Microsoft Entra ID access token.
     auth_mode: Literal["dev", "token", "entra"]
     cors_origins: list[str]
     database_url: str
@@ -55,6 +56,9 @@ class Settings(BaseSettings):
     apim_ssl_verify: bool = True
     # The one setting that has a default: a laptop in dev mode needs none. AUTH_MODE=token needs one of at least 24 characters.
     api_token: str = ""
+    # AUTH_MODE=entra needs both: the Directory (tenant) ID and the Application (client) ID of the app registration. Not secrets.
+    entra_tenant_id: str = ""
+    entra_client_id: str = ""
     # on: Swagger UI and openapi.json are served at /api/v1/docs and /api/v1/openapi.json, without a token. off: they are not served.
     api_docs: Literal["on", "off"] = "on"
 

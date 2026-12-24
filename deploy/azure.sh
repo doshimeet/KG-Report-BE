@@ -47,7 +47,7 @@ if [ "${#secrets[@]}" -lt 3 ]; then
   exit 1
 fi
 if [ "$auth" = dev ] && [ "$INGRESS" = external ]; then
-  echo "AUTH_MODE=dev answers anyone as one user with every role. Keep INGRESS=internal until sign-in is built." >&2
+  echo "AUTH_MODE=dev answers anyone as one user with every role. Keep INGRESS=internal, or set AUTH_MODE=entra." >&2
   exit 1
 fi
 

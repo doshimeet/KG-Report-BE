@@ -6049,7 +6049,7 @@
     },
     "securitySchemes": {
       "HTTPBearer": {
-        "description": "The shared token: the value of API_TOKEN of the server.",
+        "description": "As AUTH_MODE says: the Microsoft Entra ID access token of the user, or the shared token, the value of API_TOKEN of the server.",
         "scheme": "bearer",
         "type": "http"
       }
