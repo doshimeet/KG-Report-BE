@@ -37,7 +37,7 @@ def layout(report):
 def test_the_sections_are_offered(client):
     offered = client.get("/config/report-sections").json()
     assert [one["id"] for one in offered] == ["contents", "introduction", "overview", "comparison", "conclusion", "sources"]
-    assert sum(one["suggested"] for one in offered) == 5
+    assert [one["id"] for one in offered if one["suggested"]] == ["introduction", "overview", "comparison", "conclusion"]
 
 
 def test_a_report_without_sections_is_as_before(client, run_jobs, intake_request, draft):
