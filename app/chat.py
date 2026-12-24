@@ -164,26 +164,40 @@ def sentence(fields: dict, answer: dict, widgets: list[dict], limited: bool, unr
 MOST_TOLD = 3
 
 
-def findings(answer: dict, asked: str, with_model: bool) -> tuple[str, bool]:
-    """What the values say, in words, and whether the model wrote it. Every value in it is that of its claim."""
+def next_requests(proposed, asked: str) -> list[str]:
+    """The requests the model proposes to send next, without those that cannot be used as they are."""
+    out: list[str] = []
+    for one in proposed if isinstance(proposed, list) else []:
+        text = " ".join(one.split()).rstrip(".") if isinstance(one, str) else ""
+        if 0 < len(text) <= 120 and text.lower() not in {asked.strip().rstrip(".").lower(), *(kept.lower() for kept in out)}:
+            out.append(text)
+    return out[:3]
+
+
+def findings(answer: dict, asked: str, with_model: bool) -> tuple[str, bool, dict]:
+    """What the values say, in words, and whether the model wrote it. Every value in it is that of its claim. The model also closes
+    the reply and proposes what to ask next: the parts of the reply that hold them."""
     with db.open_session() as session:
         made = writer.in_order([row.data for row in session.scalars(select(db.QueryClaim).where(db.QueryClaim.query_id == answer["query_id"]))])
     if not made:
-        return "", False
+        return "", False, {}
     plain = lambda pieces: "".join(piece.get("text") or piece["display"] for piece in pieces)
     if with_model:
         try:
             with steps.step("write", by="model", count=len(made)):
-                return "\n\n".join(plain(pieces) for pieces in writer.by_model("text", made, None, asked[:500])[1]), True
+                said: dict = {}
+                paragraphs = [plain(pieces) for pieces in writer.by_model("text", made, None, asked[:500], order=writer.REPLY, answer=said)[1]]
+            closing = {"closing": paragraphs[-1]} if len(paragraphs) > 1 else {}
+            return "\n\n".join(paragraphs), True, closing | {"suggestions": next_requests(said.get("suggestions"), asked)}
         except Failure as error:
             log.warning("the template writes the reply: %s", error.message)
     groups: dict[tuple, list[dict]] = {}
     for claim in made:
         groups.setdefault(writer.subject(claim), []).append(claim)
     if len(groups) > MOST_TOLD:
-        return "", False
+        return "", False, {}
     with steps.step("write", by="rules", count=len(made)):
-        return "\n\n".join(plain(writer.paragraph(series)["children"]) for series in groups.values()), False
+        return "\n\n".join(plain(writer.paragraph(series)["children"]) for series in groups.values()), False, {}
 
 
 def asked_for(history: list[dict], beside_report: bool) -> list[dict]:
@@ -256,9 +270,9 @@ def answer(history: list[dict], context: dict | None, report: db.Report | None, 
                 f" in {' and '.join(e['name'] for e in fields['economies'])}, {periods.span(fields['period'])}."), body, agent, by_model
     # A widget with a text of its own says it already.
     has_text = any(widget["type"] == "narrative" or any(part["type"] == "narrative" for part in widget["content"].get("elements", [])) for widget in widgets)
-    told, wrote = ("", False) if has_text else findings(found, said, with_model)
+    told, wrote, more = ("", False, {}) if has_text else findings(found, said, with_model)
     text = sentence(fields, found, widgets, result["limited"], result["unresolved"])
-    return "\n\n".join(filter(None, [text, told])), body | {"widgets": widgets}, agent, by_model or wrote
+    return "\n\n".join(filter(None, [text, told])), body | {"widgets": widgets} | more, agent, by_model or wrote
 
 
 def of_the_report(report: db.Report, result: dict) -> dict:

@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from app import catalog, data360, data_query, periods
 from app.auth import Caller
 from app.errors import Failure, Problem
-from app.schemas_data import (CoverageReply, DataQuery, DataReply, Dimension, IndicatorDetail, PageTemplate, SourceChip)
+from app.schemas_data import (CoverageReply, DataEstimate, DataQuery, DataReply, Dimension, IndicatorDetail, PageTemplate, SourceChip)
 
 router = APIRouter()
 SITE = data_query.SITE
@@ -13,6 +13,8 @@ SITE = data_query.SITE
 def unavailable(error: Failure) -> Problem:
     if error.code == "indicator-not-found":
         return Problem(404, "not-found", "Indicator not found", error.message)
+    if error.code == "too-many-rows":
+        return Problem(422, "too-many-rows", "The request returns too many values", error.message)
     return Problem(503, "source-unavailable", "The data source gave no answer", error.message)
 
 
@@ -79,6 +81,15 @@ def indicator_coverage(database_id: str, indicator_id: str, economies: str, user
     for row in rows:
         seen.setdefault(row["REF_AREA"], []).append(periods.year(row["TIME_PERIOD"]))
     return {"coverage": [{"economy": code, "from": min(seen[code]), "to": max(seen[code])} for code in codes if code in seen]}
+
+
+@router.post("/data/estimate")
+def data_estimate_route(body: DataQuery, user: Caller) -> DataEstimate:
+    """About how many values a data query reads and how long that takes, without reading them."""
+    try:
+        return data_query.estimate(body.model_dump(by_alias=True))
+    except Failure as error:
+        raise unavailable(error)
 
 
 @router.post("/data/query")

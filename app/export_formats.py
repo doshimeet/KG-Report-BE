@@ -120,7 +120,7 @@ def render_html(version: db.Version) -> bytes:
     body = [f'<header class="cover"><p class="brand">{esc(catalog.BRAND.name)}</p><h1>{esc(report["title"])}</h1>'
             f'<dl>{"".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in facts(report, version))}</dl></header>',
             f'<p class="note">{count["n"]} of {count["m"]} numbers verified against their source.</p>',
-            "" if builders.sectioned(report) else f"<nav><h2>Contents</h2>{entries}</nav>"]
+            "" if builders.holds_contents(report) else f"<nav><h2>Contents</h2>{entries}</nav>"]
     for page in report["pages"]:
         if not on_show(page):
             continue
@@ -241,7 +241,7 @@ def render_docx(version: db.Version) -> bytes:
                 if look["family"] in looks.FAMILIES:
                     run.font.name = looks.FAMILIES[look["family"]]
 
-    if not builders.sectioned(report):
+    if not builders.holds_contents(report):
         doc.add_heading("Contents", 1)
         list_parts()
     doc.add_page_break()

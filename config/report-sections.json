@@ -1,5 +1,5 @@
 [
-  {"id": "contents", "title": "Table of contents", "about": "The parts of the report and the page each starts on.", "place": "front", "suggested": true},
+  {"id": "contents", "title": "Table of contents", "about": "The parts of the report and the page each starts on.", "place": "front", "suggested": false},
   {"id": "introduction", "title": "Introduction", "about": "What the report is about, what it covers and how it is set out.", "place": "front", "suggested": true},
   {"id": "overview", "title": "Overview", "about": "The main findings in short, before the evidence.", "place": "front", "suggested": true},
   {"id": "comparison", "title": "Comparison", "about": "How the economies stand against each other, or the start against the end of the period.", "place": "back", "suggested": true},

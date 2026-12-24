@@ -87,7 +87,10 @@ def record() -> dict:
 
         def wait_job(job_id):
             while (waiting := worker.claim(list(queue.NAMES))) is not None:
-                worker.run(waiting)
+                try:
+                    worker.run(waiting)
+                finally:
+                    worker.let_go(waiting)
         tour(call, wait_job)
     return found
 

@@ -264,6 +264,9 @@ def render(version: db.Version) -> bytes:
             Paragraph(escape(f"{report['owner']['name']}. {stamp}. {count['n']} of {count['m']} numbers verified "
                              "against their source."), styles["caption"])]
     listed = {key for _, key in structure.contents(report)}
+    # One part alone needs no list of parts.
+    if len(listed) > 1 and not builders.holds_contents(report):
+        flow += [part("Contents", None, styles), list_of_parts(styles), Spacer(1, 4 * mm)]
     for page in report["pages"]:
         on_show = [widget for widget in page["widgets"]
                    if widget["content"] is not None and widget["state"] != "hidden"]

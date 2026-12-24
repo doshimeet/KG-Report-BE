@@ -80,9 +80,10 @@ def heading(widget: dict) -> str | None:
     return widget["title"] if widget["type"] == "combined" else None
 
 
-def sectioned(report: dict) -> bool:
-    """True for a report with sections: it has the table of contents its author chose, or none."""
-    return any(widget.get("section") for page in report["pages"] for widget in page["widgets"])
+def holds_contents(report: dict) -> bool:
+    """True for a report whose own pages show a table of contents. Any other gets one at the front of its files (owner request 2026-12-24)."""
+    return any(widget.get("section") and widget["section"]["id"] == "contents" and widget["content"] is not None and widget["state"] != "hidden"
+               for page in report["pages"] for widget in page["widgets"])
 
 
 def names_itself(page: dict) -> bool:

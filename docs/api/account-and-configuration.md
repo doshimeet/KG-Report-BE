@@ -77,7 +77,7 @@ Answer `200`:
   "stopped": false,
   "reason": "Checked by the tour",
   "changed_by": "usr_dev",
-  "changed_at": "2026-12-23T20:34:27Z"
+  "changed_at": "2026-12-24T06:32:06Z"
 }
 ```
 
@@ -259,7 +259,7 @@ Answer `200`:
     "title": "Table of contents",
     "about": "The parts of the report and the page each starts on.",
     "place": "front",
-    "suggested": true
+    "suggested": false
   },
   {
     "id": "introduction",
@@ -515,7 +515,7 @@ Answer `200`:
 {
   "calls": 0,
   "tokens": 0,
-  "day": "2026-12-23",
+  "day": "2026-12-24",
   "cap": 200000,
   "ai_work_stopped": false
 }

@@ -15,10 +15,15 @@ MOST = 200
 FIELDS = ("tool", "subject", "by", "source", "count", "ms")
 
 
+class Stopped(Exception):
+    """The author stopped the work while a long step of it ran."""
+
+
 class Recorder:
-    def __init__(self, save):
+    def __init__(self, save, stopped=None):
         # save(rows) stores the steps so far. It is called when a step starts and when it ends.
-        self.rows, self.seen, self.save = [], set(), save
+        # stopped() is True once the author has stopped the work.
+        self.rows, self.seen, self.save, self.stopped = [], set(), save, stopped
 
     def keep(self) -> None:
         try:
@@ -32,12 +37,22 @@ recorder: ContextVar[Recorder | None] = ContextVar("recorder", default=None)
 
 
 @contextmanager
-def watch(save):
-    token = recorder.set(Recorder(save))
+def watch(save, stopped=None):
+    token = recorder.set(Recorder(save, stopped))
     try:
         yield
     finally:
         recorder.reset(token)
+
+
+def going_on() -> None:
+    """Called between the parts of a long step: stores how far it is, and raises Stopped when the author has stopped the work."""
+    now = recorder.get()
+    if now is None:
+        return
+    now.keep()
+    if now.stopped and now.stopped():
+        raise Stopped
 
 
 @contextmanager

@@ -34,6 +34,31 @@ def years_of(first: int, last: int) -> list[int]:
     return list(range(first, last + 1))
 
 
+# How many values of a year an indicator has at most.
+A_YEAR = {"Quarterly": 4, "Monthly": 12, "Weekly": 53, "Daily": 366}
+
+
+def estimate(body: dict) -> dict:
+    """About how many values a query reads, before it is made: the years the indicator covers in every economy. The real number is
+    often lower. background is True for an indicator that is too large to wait for, and too_large when a report cannot hold it."""
+    rows = []
+    for one in body["indicators"]:
+        about = data360.metadata(one["database_id"], one["indicator_id"])["indicator_metadata"]
+        spans = [(periods.year(span["start"]), periods.year(span["end"])) for span in about.get("time_periods") or []
+                 if span.get("start") and span.get("end")]
+        first = max(body["period"]["from"], min((span[0] for span in spans), default=0))
+        last = min(body["period"]["to"], max((span[1] for span in spans), default=9999))
+        values = max(0, last - first + 1) * A_YEAR.get(about.get("periodicity"), 1) * len(set(body["economies"]))
+        rows.append(one | {"values": values, "seconds": round((values / data360.PAGE + 1) * (data360.PAUSE + 0.3)),
+                           "background": False, "too_large": values > data360.PAGE * (data360.MOST_PAGES_JOB - 1)})
+    # The calls are made one after another, so what matters is all of them together. The smallest come first.
+    waiting, most = 0, data360.PAGE * (data360.MOST_PAGES - 1)
+    for row in sorted(rows, key=lambda row: row["values"]):
+        waiting += row["values"]
+        row["background"] = row["values"] > most or waiting > most * 1.5
+    return {"indicators": rows, "most_values": data360.PAGE * (data360.MOST_PAGES_JOB - 1)}
+
+
 def fetch(owner: str, body: dict) -> tuple[list[dict], list[tuple[dict, list[dict]]], bool]:
     """Every indicator of the query: its metadata and its claims. Raises Failure when Data360 cannot answer."""
     found, stale = [], False

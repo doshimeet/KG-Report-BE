@@ -67,6 +67,22 @@ class DataQuery(Model):
     latest_only: bool = False
 
 
+class IndicatorEstimate(IndicatorKey):
+    # At most about this many values: the source does not say how many it holds.
+    values: int
+    seconds: int
+    # Too large to wait for. A report still reads it while it is made.
+    background: bool
+    # More than a report can hold: fewer economies or years are needed, unless the source has far fewer values than it could.
+    too_large: bool
+
+
+class DataEstimate(Model):
+    indicators: list[IndicatorEstimate]
+    # The most values of one indicator a report can hold.
+    most_values: int
+
+
 class DataPoint(Model):
     year: int
     # The period as the source has it: 2023, 2023-Q4 or 2023-12.

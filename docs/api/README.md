@@ -51,6 +51,7 @@ The numbers behind every chart, and the reading of a request typed in words.
 
 | Route | What it does |
 |---|---|
+| [`POST /data/estimate`](data-and-requests.md#post-dataestimate) | About how many values a data query reads and how long that takes, without reading them |
 | [`POST /data/query`](data-and-requests.md#post-dataquery) | The values of one or more indicators for some economies and years |
 | [`POST /requests/correct`](data-and-requests.md#post-requestscorrect) | Has the AI model correct the spelling of what was typed into the text boxes of a request |
 | [`POST /requests/parse`](data-and-requests.md#post-requestsparse) | Turns the conversation so far into the fields of a request, or says what is still missing |

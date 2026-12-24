@@ -12,11 +12,15 @@ import threading
 import time
 import urllib.request
 from collections import Counter
-from datetime import UTC, datetime
+from contextvars import ContextVar
+from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-from app import periods, steps
+from sqlalchemy import delete, insert, update
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+from app import db, periods, steps
 from app.claims import from_row
 from app.errors import Failure
 from app.settings import settings
@@ -25,8 +29,12 @@ log = logging.getLogger(__name__)
 REPLIES = Path(__file__).resolve().parents[1] / "data360-replies"
 # Seconds to wait for one reply, and seconds between two calls at least. The endpoint publishes no limit.
 PATIENCE, PAUSE = 30, 1.0
-# Rows asked for in each reply after the first, and how many replies one request may take.
+# Rows asked for in each reply after the first (Data360 gives no more), and how many replies one request may take while a
+# person waits for it: about 2,000 values and half a minute.
 PAGE, MOST_PAGES = 100, 20
+# The same for a job, which nobody waits for: about 5,000 values and a minute. More would make a report too heavy to open.
+MOST_PAGES_JOB = 51
+in_job: ContextVar[bool] = ContextVar("in_job", default=False)
 lock = threading.Lock()
 # What the handshake gave, sent with every later call of this process.
 session = {}
@@ -34,6 +42,10 @@ last_call = 0.0
 # Replies to read-only calls, kept for CACHE seconds: the data changes rarely, and each call to the endpoint costs a second.
 CACHE = 600
 kept: dict[str, tuple[float, dict]] = {}
+# The most replies this process keeps by itself. All of them are in the database for STORED, for every process (db.SourceReply).
+MOST_KEPT = 500
+STORED = timedelta(hours=24)
+last_cleared = 0.0
 # The names of the indicators read so far, by ID, so that a step can say which one a call was for.
 names: dict[str, str] = {}
 # Seconds the endpoint took to answer the last message, after the pause between calls.
@@ -76,10 +88,43 @@ def save(tool: str, arguments: dict, reply: dict, saved_at: str) -> Path:
     return saved
 
 
+def shared() -> bool:
+    """False in the tests, where one process does everything and has nothing to share."""
+    return settings.queue_connection != "memory"
+
+
+def turn() -> float:
+    """Seconds to wait before this process may call, so that the API and all workers together keep PAUSE between two calls."""
+    if not shared():
+        return 0.0
+    try:
+        for _ in range(20):
+            now = time.time()
+            with db.open_session() as session:
+                row = session.get(db.SourceTurn, 1)
+                if row is None:
+                    session.add(db.SourceTurn(id=1, next_at=now + PAUSE))
+                    try:
+                        session.commit()
+                        return 0.0
+                    except IntegrityError:
+                        continue
+                # A time far ahead is from a clock that was wrong, and not from a queue of callers.
+                before, at = row.next_at, max(now, row.next_at) if row.next_at < now + 60 else now
+                taken = session.execute(update(db.SourceTurn).where(db.SourceTurn.id == 1, db.SourceTurn.next_at == before)
+                                        .values(next_at=at + PAUSE))
+                session.commit()
+                if taken.rowcount == 1:
+                    return at - now
+    except SQLAlchemyError as error:
+        log.warning("the turn of a call to Data360 was not kept: %s", error)
+    return 0.0
+
+
 def post(message: dict) -> tuple[dict | None, str]:
     """One JSON-RPC message to the endpoint: its answer, and the time on the endpoint's clock."""
     global last_call, took
-    time.sleep(max(0.0, last_call + PAUSE - time.monotonic()))
+    time.sleep(max(0.0, last_call + PAUSE - time.monotonic(), turn()))
     started = time.monotonic()
     headers = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json",
                "User-Agent": "mcp-client/0.1", **session}
@@ -166,16 +211,54 @@ def fetch(tool: str, arguments: dict) -> dict:
         return found
 
 
-def answer(tool: str, arguments: dict) -> tuple[dict, str]:
-    """The reply, and where it came from: live, kept (from a moment ago) or saved. Live when an address is set."""
+def stored(key: str) -> dict | None:
+    """The reply another request or another process got in the last STORED."""
+    if not shared():
+        return None
+    try:
+        with db.open_session() as session:
+            row = session.get(db.SourceReply, hashlib.sha256(key.encode()).hexdigest())
+            return row.data if row and row.created_at > db.now() - STORED else None
+    except SQLAlchemyError as error:
+        log.warning("the kept replies of Data360 cannot be read: %s", error)
+        return None
+
+
+def store(key: str, tool: str, made: dict) -> None:
+    """Keeps a reply for every process, and clears out the old ones once an hour. A reply that is an error is asked for again."""
+    global last_cleared
+    if not shared() or made["reply"].get("error"):
+        return
+    id = hashlib.sha256(key.encode()).hexdigest()
+    try:
+        with db.open_session() as session:
+            if not last_cleared or time.monotonic() - last_cleared > 3600:
+                session.execute(delete(db.SourceReply).where(db.SourceReply.created_at < db.now() - STORED))
+                last_cleared = time.monotonic()
+            session.execute(delete(db.SourceReply).where(db.SourceReply.id == id))
+            session.execute(insert(db.SourceReply).values(id=id, tool=tool, data=made, created_at=db.now()))
+            session.commit()
+    except IntegrityError:
+        pass        # another process stored the same reply a moment before
+    except SQLAlchemyError as error:
+        log.warning("a reply of Data360 was not kept: %s", error)
+
+
+def answer(tool: str, arguments: dict, since: str = "") -> tuple[dict, str]:
+    """The reply, and where it came from: live, kept (from a moment ago, or from another process) or saved. Live when an address is
+    set. A reply given before since is not taken from what is kept."""
     if not settings.data360_url:
         return load(tool, arguments), "saved"
     key = json.dumps([tool, arguments], sort_keys=True)
-    if key in kept and time.monotonic() - kept[key][0] < CACHE:
-        return kept[key][1], "kept"
+    held = kept[key][1] if key in kept and time.monotonic() - kept[key][0] < CACHE else stored(key)
+    if held and held["saved_at"] >= since:
+        return held, "kept"
     try:
         made = patient(tool, arguments)
+        while len(kept) >= MOST_KEPT:
+            kept.pop(next(iter(kept)), None)
         kept[key] = (time.monotonic(), made)
+        store(key, tool, made)
         return made, "live"
     except Data360Error:
         if not path(tool, arguments).exists():
@@ -206,16 +289,22 @@ def rows(database: str, indicator: str, economies: list[str], first: int, last: 
     """The values of one indicator for some economies and years, oldest first. A value stays the text Data360 sent.
 
     filters picks one value of a dimension (SEX, AGE and so on). Left out, Data360 answers with the totals."""
-    wanted, found, offset = asked(database, indicator, economies, first, last, filters), [], 0
-    for _ in range(MOST_PAGES):
-        saved = fetch("data360_get_data", wanted | ({"offset": offset, "limit": PAGE} if offset else {}))
-        reply = saved["reply"]
-        if reply.get("error") or not (reply.get("data") or found):
-            raise Data360Error("no-data", reply.get("error") or f"Data360 has no values for {indicator}, {first} to {last}.")
-        found += [{**row, "retrieved_at": saved["saved_at"]} for row in reply["data"]]
-        if not reply.get("has_more"):
-            return sorted(found, key=lambda row: (row["REF_AREA"], row["TIME_PERIOD"]))
-        offset = len(found)
+    tool, wanted, found, since = "data360_get_data", asked(database, indicator, economies, first, last, filters), [], ""
+    # All its replies are one step of the work, whose count grows as they arrive.
+    with steps.step("source", once=json.dumps([tool, wanted], sort_keys=True), tool=tool, subject=subject(wanted)) as step:
+        for page in range(MOST_PAGES_JOB if in_job.get() else MOST_PAGES):
+            if page:
+                steps.going_on()
+            # Kept replies older than the first one are not mixed with it: the source may have changed in between.
+            saved, source = answer(tool, wanted | ({"offset": len(found), "limit": PAGE} if found else {}), since)
+            reply, since = saved["reply"], since or saved["saved_at"]
+            step["source"] = "live" if "live" in (source, step.get("source")) else source
+            if reply.get("error") or not (reply.get("data") or found):
+                raise Data360Error("no-data", reply.get("error") or f"Data360 has no values for {indicator}, {first} to {last}.")
+            found += [{**row, "retrieved_at": saved["saved_at"]} for row in reply["data"]]
+            step["count"] = len(found)
+            if not reply.get("has_more"):
+                return sorted(found, key=lambda row: (row["REF_AREA"], row["TIME_PERIOD"]))
     # A report built from a part of the rows would miss years and not say so.
     raise Data360Error("too-many-rows", f"Data360 has more than {len(found)} values for {indicator}. Narrow the request.")
 

@@ -1,10 +1,12 @@
 """The database: one engine for the process, a session per request, and the tables."""
 import secrets
+import time
 from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy import JSON, ForeignKey, LargeBinary, String, Text, create_engine, inspect, select, text, update
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
 from app.settings import settings
@@ -46,8 +48,22 @@ def check(engine) -> None:
                     raise SystemExit(f"Table {table.name} lacks {column.name}. The database was made by older code. "
                                      "Move it aside and start again.")
                 kind = column.type.compile(engine.dialect)
-                with engine.begin() as connection:
-                    connection.execute(text(f'ALTER TABLE {table.name} ADD {column.name} {kind}'))
+                try:
+                    with engine.begin() as connection:
+                        connection.execute(text(f'ALTER TABLE {table.name} ADD {column.name} {kind}'))
+                except DBAPIError:
+                    # The API and the worker start together, and the other one may have added it a moment before.
+                    if column.name not in {one["name"] for one in inspect(engine).get_columns(table.name)}:
+                        raise
+
+
+def wait_for_tables(engine, patience: float = 60) -> None:
+    """The API makes the tables. A worker that is up before it waits for them."""
+    until = time.monotonic() + patience
+    while missing := [table.name for table in Base.metadata.sorted_tables if not inspect(engine).has_table(table.name)]:
+        if time.monotonic() > until:
+            raise SystemExit(f"The database has no table {missing[0]}. Start the API first: it makes the tables.")
+        time.sleep(0.5)
 
 
 class Base(DeclarativeBase):
@@ -315,6 +331,9 @@ class Job(Base):
     export_id: Mapped[str | None] = mapped_column(String(40))
     # What the job did, step by step (app/steps.py). None for a job made before steps were kept.
     step_rows: Mapped[list | None] = mapped_column(JSON)
+    # Local queue: True while a worker has the job in its hands, which can be a moment longer than it is running: a job
+    # that was cancelled still has to stop. No other worker takes a job of the same report meanwhile.
+    held: Mapped[bool | None]
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     report: Mapped[Report] = relationship()
@@ -343,6 +362,27 @@ class QueryClaim(Base):
     query_id: Mapped[str] = mapped_column(String(40), index=True)
     data: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime]
+
+
+class SourceReply(Base):
+    """A reply of Data360 kept for a day, for every author and every process: a request that was read before needs no call, and
+    a large one that failed half way goes on where it stopped (app/data360.py)."""
+    __tablename__ = "source_replies"
+
+    # The hash of the tool and its arguments.
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tool: Mapped[str] = mapped_column(String(100))
+    # The reply and the time Data360 gave it.
+    data: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(index=True)
+
+
+class SourceTurn(Base):
+    """One row: the earliest time, in seconds, of the next call to Data360. The API and the workers take turns with it."""
+    __tablename__ = "source_turns"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    next_at: Mapped[float]
 
 
 class DeletedWidget(Base):
