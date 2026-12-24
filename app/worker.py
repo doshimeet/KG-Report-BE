@@ -8,8 +8,9 @@ import subprocess
 import sys
 import time
 from contextlib import ExitStack
+from datetime import timedelta
 
-from azure.servicebus import ServiceBusClient
+from azure.servicebus import AutoLockRenewer, ServiceBusClient
 from azure.servicebus.exceptions import ServiceBusError
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import aliased
@@ -22,6 +23,8 @@ log = logging.getLogger(__name__)
 FINISHED = ("succeeded", "failed", "cancelled")
 # Seconds between two looks for jobs whose message was never sent.
 SWEEP_EVERY = 15
+# Service Bus: the seconds a job's message stays locked at most, and its report held by the job.
+LONGEST = 3600
 
 
 def run_plan(session, report: db.Report, job: db.Job) -> None:
@@ -122,9 +125,9 @@ def claim(names: list[str]) -> str | None:
     another's. A report has one job at a time: two would write over one another."""
     kinds = [kind for kind, name in queue.QUEUES.items() if name in names]
     other = aliased(db.Job)
-    free = ~select(other.id).where(other.report_id == db.Job.report_id, other.held.is_(True)).exists()
+    free = ~select(other.id).where(other.report_id == db.Job.report_id, other.held == True).exists()
     with db.open_session() as session:
-        at_work = dict(session.execute(select(db.Job.owner_id, func.count()).where(db.Job.held.is_(True)).group_by(db.Job.owner_id)).all())
+        at_work = dict(session.execute(select(db.Job.owner_id, func.count()).where(db.Job.held == True).group_by(db.Job.owner_id)).all())
         waiting = session.execute(select(db.Job.id, db.Job.owner_id).where(db.Job.status == "queued", db.Job.kind.in_(kinds), free)
                                   .order_by(db.Job.created_at)).all()
         # The sort keeps the order of time among those with as many.
@@ -143,16 +146,35 @@ def requeue(names: list[str]) -> int:
     kinds = [kind for kind, name in queue.QUEUES.items() if name in names]
     with db.open_session() as session:
         done = session.execute(update(db.Job).where(db.Job.status == "running", db.Job.kind.in_(kinds)).values(status="queued"))
-        session.execute(update(db.Job).where(db.Job.held.is_(True), db.Job.kind.in_(kinds)).values(held=None))
+        session.execute(update(db.Job).where(db.Job.held == True, db.Job.kind.in_(kinds)).values(held=None))
         session.commit()
         return done.rowcount
 
 
 def let_go(job_id: str) -> None:
-    """Local queue: the job is out of this worker's hands, so the next one of its report can start."""
+    """The job is out of this worker's hands, so the next one of its report can start."""
     with db.open_session() as session:
         session.execute(update(db.Job).where(db.Job.id == job_id).values(held=None))
         session.commit()
+
+
+def hold(job_id: str) -> bool:
+    """Service Bus: takes the job's report for this worker. False while another job of the report is at work: two would write over
+    one another. A hold older than LONGEST was left by a worker that stopped, and does not count."""
+    other = aliased(db.Job)
+    with db.open_session() as session:
+        job = session.get(db.Job, job_id)
+        if job is None or job.status in FINISHED:
+            return True
+        # Writing to the report first makes two workers that ask about it at the same moment take turns.
+        session.execute(update(db.Report).where(db.Report.id == job.report_id).values(updated_at=db.Report.updated_at))
+        busy = select(other.id).where(other.report_id == job.report_id, other.id != job_id, other.held == True,
+                                      other.updated_at > db.now() - timedelta(seconds=LONGEST))
+        free = session.scalars(busy).first() is None
+        if free:
+            session.execute(update(db.Job).where(db.Job.id == job_id).values(held=True, updated_at=db.now()))
+        session.commit()
+        return free
 
 
 def main_local(idle: float | None, names: list[str]) -> None:
@@ -206,6 +228,8 @@ def main(idle: float | None = None, names: list[str] | None = None) -> None:
     db.check(db.engine)
     try:
         with ServiceBusClient.from_connection_string(settings.queue_connection) as client, ExitStack() as opened:
+            # A job can take longer than the lock of its message, so the lock is renewed while the job works.
+            renewer = opened.enter_context(AutoLockRenewer(max_lock_renewal_duration=LONGEST))
             receivers = [opened.enter_context(client.get_queue_receiver(name)) for name in names]
             log.info("waiting for jobs on %s", ", ".join(names))
             last_message, next_sweep = time.monotonic(), 0.0
@@ -218,7 +242,14 @@ def main(idle: float | None = None, names: list[str] | None = None) -> None:
                     for message in receiver.receive_messages(max_message_count=1, max_wait_time=1):
                         last_message = time.monotonic()
                         try:
-                            run(str(message))
+                            renewer.register(receiver, message)
+                            job_id = str(message)
+                            while not hold(job_id):
+                                time.sleep(1)
+                            try:
+                                run(job_id)
+                            finally:
+                                let_go(job_id)
                             receiver.complete_message(message)
                         except Exception:
                             # Given back to the queue. After the third delivery the queue sets the message aside.
