@@ -42,9 +42,9 @@ Answer `200`:
 {
   "items": [
     {
-      "id": "cht_638d339e0179",
+      "id": "cht_4c8526a9564f",
       "title": "Compare inflation in Kenya and Uganda",
-      "updated_at": "2026-12-23T20:34:27Z",
+      "updated_at": "2026-12-24T06:32:07Z",
       "archived": false,
       "report_id": null,
       "document_id": null
@@ -98,9 +98,9 @@ Answer `201`:
 
 ```json
 {
-  "id": "cht_638d339e0179",
+  "id": "cht_4c8526a9564f",
   "title": "",
-  "updated_at": "2026-12-23T20:34:27Z",
+  "updated_at": "2026-12-24T06:32:06Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -190,11 +190,11 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_638d339e0179",
+  "id": "cht_4c8526a9564f",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-23T20:34:27Z",
+  "updated_at": "2026-12-24T06:32:07Z",
   "archived": false,
-  "report_id": "rep_1f24a75a0de5",
+  "report_id": "rep_541cc299371b",
   "document_id": null
 }
 ```
@@ -325,6 +325,7 @@ A list of:
 | `steps[].at` | text | yes |  |
 | `steps[].ms` | integer or null | no |  |
 | `changes` | list of object | no |  |
+| `closing` | text or null | no | The last paragraph of text, when it closes a reply with data. null when the reply has none. |
 | `suggestions` | list of text | no |  |
 | `error` | object or null | no |  |
 
@@ -339,9 +340,9 @@ Answer `200`:
 ```json
 [
   {
-    "id": "msg_576a445253a1",
+    "id": "msg_03fea29da05c",
     "role": "user",
-    "at": "2026-12-23T20:34:27Z",
+    "at": "2026-12-24T06:32:06Z",
     "text": "Compare inflation in Kenya and Uganda",
     "status": null,
     "agent": null,
@@ -356,9 +357,9 @@ Answer `200`:
     "…": "3 more"
   },
   {
-    "id": "msg_ae77a3c791dc",
+    "id": "msg_187b8018a21b",
     "role": "assistant",
-    "at": "2026-12-23T20:34:27Z",
+    "at": "2026-12-24T06:32:06Z",
     "text": "Which years should the data cover?",
     "status": "done",
     "agent": "data-assistant",
@@ -406,7 +407,7 @@ Answer `200`:
         "by": null,
         "source": "kept",
         "count": 6,
-        "at": "2026-12-23T20:34:27Z",
+        "at": "2026-12-24T06:32:06Z",
         "ms": 0
       },
       {
@@ -418,7 +419,7 @@ Answer `200`:
         "by": null,
         "source": "kept",
         "count": 4,
-        "at": "2026-12-23T20:34:27Z",
+        "at": "2026-12-24T06:32:06Z",
         "ms": 0
       },
       "…"
@@ -474,7 +475,7 @@ Answer `202`:
 
 ```json
 {
-  "message_id": "msg_ae77a3c791dc"
+  "message_id": "msg_187b8018a21b"
 }
 ```
 
@@ -510,7 +511,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: question\ndata: {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}\n\nevent: done\ndata: {\"id\": \"msg_ae77a3c791dc\", \"role\": \"assistant\", \"at\": \"2026-12-23T20:34:27Z\", \"text\": \"Which years should the data cover?\", \"status\": \"done\", \"agent\": \"data-assistant\", \"model\": \"rules\", \"model_note\": \"not_set_up\", \"quotes\": [], \"question\": {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}, \"request\": {\"economies\": [{\"code\": \"KEN\", \"name\": \"Kenya\"}, {\"code\": \"UGA\", \"name\": \"Uganda\"}], \"indicators\": ["
+  "_event_stream": "event: steps\ndata: [{\"id\": 1, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-24T06:32:06Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Kenya\", \"by\": null, \"source\": \"kept\", \"count\": 6, \"ms\": 0}, {\"id\": 2, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-24T06:32:06Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Uganda\", \"by\": null, \"source\": \"kept\", \"count\": 4, \"ms\": 0}, {\"id\": 3, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-24T06:32:06Z\", \"tool\": \"data360_search_indicators\", \"subject\": \"inflation\", \"by\": null, \"source\": \"kept\", \"count\": 10, \"ms\": 0}]\n\nevent: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: questio"
 }
 ```
 
@@ -569,6 +570,7 @@ The message is kept as it is, with status stopped.
 | `steps[].at` | text | yes |  |
 | `steps[].ms` | integer or null | no |  |
 | `changes` | list of object | no |  |
+| `closing` | text or null | no | The last paragraph of text, when it closes a reply with data. null when the reply has none. |
 | `suggestions` | list of text | no |  |
 | `error` | object or null | no |  |
 
@@ -582,9 +584,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "msg_c945663fbe8d",
+  "id": "msg_daae59fd6290",
   "role": "assistant",
-  "at": "2026-12-23T20:34:27Z",
+  "at": "2026-12-24T06:32:07Z",
   "text": "",
   "status": "stopped",
   "agent": null,
@@ -605,8 +607,8 @@ Answer `200`:
       "by": "rules",
       "source": null,
       "count": null,
-      "at": "2026-12-23T20:34:27Z",
-      "ms": 1
+      "at": "2026-12-24T06:32:07Z",
+      "ms": 2
     },
     {
       "id": 2,
@@ -617,7 +619,7 @@ Answer `200`:
       "by": null,
       "source": "kept",
       "count": 6,
-      "at": "2026-12-23T20:34:27Z",
+      "at": "2026-12-24T06:32:07Z",
       "ms": 0
     },
     "…"
@@ -666,11 +668,11 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_638d339e0179",
+  "id": "cht_4c8526a9564f",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-23T20:34:27Z",
+  "updated_at": "2026-12-24T06:32:07Z",
   "archived": false,
-  "report_id": "rep_1f24a75a0de5",
+  "report_id": "rep_541cc299371b",
   "document_id": null
 }
 ```
@@ -721,25 +723,25 @@ Nothing is fetched again: the claims of the numbers go with the widgets.
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/reports/<id>/widgets/from-chat' \
   -H 'content-type: application/json' \
-  -d '{"chat_id": "cht_638d339e0179", "message_id": "msg_a9a06561e43e", "widget_ids": ["cw_c2d9fd034246", "cw_c95a3c53a632", "…"]}'
+  -d '{"chat_id": "cht_4c8526a9564f", "message_id": "msg_f06516aebf2a", "widget_ids": ["cw_6a5f7280a8d3", "cw_1ce27ac00ac4", "…"]}'
 ```
 
 Answer `201`:
 
 ```json
 {
-  "report_id": "rep_1f24a75a0de5",
+  "report_id": "rep_541cc299371b",
   "job_id": null,
   "widgets": [
     {
-      "id": "wid_5162435025df",
+      "id": "wid_3756d99ae7e7",
       "type": "chart",
       "title": "Inflation, consumer prices growth: bar chart",
       "state": "draft",
       "width": "full",
       "row_version": 1,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
       "verified": {
         "n": 12,
         "m": 12
@@ -783,14 +785,14 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 6.582154,
-                "claim": "clm_3667d3b7b350",
+                "claim": "clm_3612e5b62197",
                 "display": "6.58",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 6.29725,
-                "claim": "clm_3feb62d7a321",
+                "claim": "clm_c6dafcf3714a",
                 "display": "6.30",
                 "verified": true
               },
@@ -804,14 +806,14 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 5.589686,
-                "claim": "clm_d5907c5c4029",
+                "claim": "clm_e06e390bacf5",
                 "display": "5.59",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 5.706375,
-                "claim": "clm_3c4a3d5a66eb",
+                "claim": "clm_4e6975670be5",
                 "display": "5.71",
                 "verified": true
               },
@@ -826,14 +828,14 @@ Answer `201`:
       "…": "1 more"
     },
     {
-      "id": "wid_faa5cd79f1a4",
+      "id": "wid_9e2f5f606bd3",
       "type": "kpi",
       "title": "Inflation, consumer prices growth: key figures",
       "state": "draft",
       "width": "half",
       "row_version": 1,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
       "verified": {
         "n": 2,
         "m": 2
@@ -860,7 +862,7 @@ Answer `201`:
           {
             "label": "Kenya, 2020",
             "value": {
-              "claim": "clm_bbdca43c99ad",
+              "claim": "clm_e04ae0726a60",
               "display": "5.41",
               "verified": true
             },
@@ -870,7 +872,7 @@ Answer `201`:
           {
             "label": "Uganda, 2020",
             "value": {
-              "claim": "clm_756b775d013c",
+              "claim": "clm_86a56b749f32",
               "display": "3.31",
               "verified": true
             },

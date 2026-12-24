@@ -4,6 +4,72 @@ The numbers behind every chart, and the reading of a request typed in words.
 
 [All groups](README.md)
 
+### `POST /data/estimate`
+
+**About how many values a data query reads and how long that takes, without reading them.**
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `indicators` | list of IndicatorKey | yes | The indicators to read, each as a database and an indicator ID (see GET /lookup/indicators). |
+| `indicators[].database_id` | text | yes | max length `60`; pattern `^[A-Za-z0-9_.\-]{2,60}$` |
+| `indicators[].indicator_id` | text | yes | max length `100`; pattern `^[A-Za-z0-9_.\-]{2,100}$` |
+| `economies` | list of text | yes | Economy codes (ISO 3166 alpha-3 such as KEN, or a group code such as LIC). Name each once. |
+| `period` | Period | yes | The first and the last year, both included. from_month and to_month narrow it to months, for the indicators that have monthly values. |
+| `period.from` | integer | yes |  |
+| `period.to` | integer | yes |  |
+| `period.from_month` | integer or null | no |  |
+| `period.to_month` | integer or null | no |  |
+| `filters` | object or null | no | One value of a dimension, for example {"SEX": "_T"}. Left out, the totals. The values: GET /indicators/{database_id}/{indicator_id}/dimensions. |
+| `latest_only` | true or false | no | true gives the last year with a value for each economy, for a key figure. |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `indicators` | list of IndicatorEstimate | yes |  |
+| `indicators[].database_id` | text | yes | max length `60`; pattern `^[A-Za-z0-9_.\-]{2,60}$` |
+| `indicators[].indicator_id` | text | yes | max length `100`; pattern `^[A-Za-z0-9_.\-]{2,100}$` |
+| `indicators[].values` | integer | yes | At most about this many values. Data360 does not say how many it holds, so the real number is often lower. |
+| `indicators[].seconds` | integer | yes | About how long reading them takes, when none of them is kept from before. |
+| `indicators[].background` | true or false | yes | true when it is too large to wait for. A report still reads it while it is made. |
+| `indicators[].too_large` | true or false | yes | true when a report cannot hold that many. Ask for fewer economies or years. |
+| `most_values` | integer | yes | The most values of one indicator a report can hold. |
+
+**Example**
+
+```sh
+curl -X POST 'http://localhost:8000/api/v1/data/estimate' \
+  -H 'content-type: application/json' \
+  -d '{"indicators": [{"database_id": "WB_WDI", "indicator_id": "WB_WDI_FP_CPI_TOTL_ZG"}], "economies": ["KEN", "UGA"], "period": {"from": 2015, "to": 2020}}'
+```
+
+Answer `200`:
+
+```json
+{
+  "indicators": [
+    {
+      "database_id": "WB_WDI",
+      "indicator_id": "WB_WDI_FP_CPI_TOTL_ZG",
+      "values": 12,
+      "seconds": 1,
+      "background": false,
+      "too_large": false
+    }
+  ],
+  "most_values": 5000
+}
+```
+
+**Errors**
+
+- `422`: The request is not valid. `errors` names each field.
+- `503`: Data360 or the AI model gave no answer.
+
+---
+
 ### `POST /data/query`
 
 **The values of one or more indicators for some economies and years.**
@@ -88,13 +154,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 6.582154,
-          "claim_id": "clm_6b6f42ab0154"
+          "claim_id": "clm_b2af646c1f85"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 6.29725,
-          "claim_id": "clm_dec49215d452"
+          "claim_id": "clm_2e064b683e99"
         },
         "…"
       ]
@@ -115,13 +181,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 5.589686,
-          "claim_id": "clm_d78b0e3be6c9"
+          "claim_id": "clm_571b95bbf4f6"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 5.706375,
-          "claim_id": "clm_64ba072bbad5"
+          "claim_id": "clm_e3d34494870a"
         },
         "…"
       ]
@@ -142,8 +208,8 @@ Answer `200`:
   "missing": [],
   "citation": "World Bank, World Development Indicators (2026).",
   "source_url": "https://data360.worldbank.org/en/indicator/WB_WDI_FP_CPI_TOTL_ZG",
-  "retrieved_at": "2026-12-23T20:34:26Z",
-  "query_id": "qry_6a836902216f",
+  "retrieved_at": "2026-12-24T06:32:06Z",
+  "query_id": "qry_75505d145238",
   "stale": false
 }
 ```

@@ -61,6 +61,11 @@ ERRORS = {"404": "The ID names nothing, or it belongs to another author.", "409"
 
 # What a field means, for the fields whose name does not say it. "Model.field". Added to the schemas when the document is built.
 FIELDS = {
+    "IndicatorEstimate.values": "At most about this many values. Data360 does not say how many it holds, so the real number is often lower.",
+    "IndicatorEstimate.seconds": "About how long reading them takes, when none of them is kept from before.",
+    "IndicatorEstimate.background": "true when it is too large to wait for. A report still reads it while it is made.",
+    "IndicatorEstimate.too_large": "true when a report cannot hold that many. Ask for fewer economies or years.",
+    "DataEstimate.most_values": "The most values of one indicator a report can hold.",
     "DataQuery.indicators": "The indicators to read, each as a database and an indicator ID (see GET /lookup/indicators).",
     "DataQuery.economies": "Economy codes (ISO 3166 alpha-3 such as KEN, or a group code such as LIC). Name each once.",
     "DataQuery.period": "The first and the last year, both included. from_month and to_month narrow it to months, for the indicators that have monthly values.",
@@ -135,6 +140,7 @@ FIELDS = {
     "ChatOut.title": "Empty until the first message, which gives the chat its title.", "ChatOut.archived": "true when the chat is in the archive.",
     "MessageOut.status": "streaming while the reply is made, then done, stopped or failed.",
     "MessageOut.question": "The question of the parser while the request is incomplete: topic, suggestions, unclear.",
+    "MessageOut.closing": "The last paragraph of text, when it closes a reply with data. null when the reply has none.",
     "MessageOut.request": "The request the reply was made for: economies, indicators and period.",
     "MessageOut.widgets": "Widgets in the shape of the canvas, so that one moves to a report unchanged.",
     "MessageOut.added": "Which reports each widget went to, so that \"Added to ...\" survives a reload.",

@@ -80,7 +80,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "pg_fbb2669e5d84",
+  "id": "pg_b5b2d31567a9",
   "title": "Annex A",
   "columns": 2,
   "widgets": []
@@ -175,7 +175,7 @@ widgets is the whole page in its new order. A widget of another page of the repo
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/pages/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_994bb272fe96", "width": "full"}]}'
+  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_38076420a32f", "width": "full"}]}'
 ```
 
 Answer `422`:
@@ -187,11 +187,11 @@ Answer `422`:
   "status": 422,
   "code": "validation",
   "detail": "One field needs a change.",
-  "correlation_id": "d23a67401e17",
+  "correlation_id": "6d671bcf267c",
   "errors": [
     {
       "field": "widgets",
-      "message": "The page also holds wid_3d932d925ab3, wid_bb0d6115f0e3, wid_ca655c8e955d, wid_f1e97631c7d1. Send every widget of the page."
+      "message": "The page also holds wid_623e90c8ac71, wid_cd98a6d1ca8e, wid_e5b1391b23ac, wid_9d7701b99598. Send every widget of the page."
     }
   ]
 }
@@ -213,11 +213,11 @@ Example of `422`:
   "status": 422,
   "code": "validation",
   "detail": "One field needs a change.",
-  "correlation_id": "d23a67401e17",
+  "correlation_id": "6d671bcf267c",
   "errors": [
     {
       "field": "widgets",
-      "message": "The page also holds wid_3d932d925ab3, wid_bb0d6115f0e3, wid_ca655c8e955d, wid_f1e97631c7d1. Send every widget of the page."
+      "message": "The page also holds wid_623e90c8ac71, wid_cd98a6d1ca8e, wid_e5b1391b23ac, wid_9d7701b99598. Send every widget of the page."
     }
   ]
 }
@@ -340,7 +340,7 @@ Answer `201`:
 
 ```json
 {
-  "id": "wid_ca655c8e955d",
+  "id": "wid_e5b1391b23ac",
   "type": "combined",
   "title": "Notes",
   "state": "draft",
@@ -469,7 +469,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "a255d91680c6"
+  "correlation_id": "f02ed717a2e7"
 }
 ```
 
@@ -489,7 +489,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "a255d91680c6"
+  "correlation_id": "f02ed717a2e7"
 }
 ```
 
@@ -539,7 +539,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "3f4deeefee4d"
+  "correlation_id": "4565dab9f280"
 }
 ```
 
@@ -559,7 +559,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "3f4deeefee4d"
+  "correlation_id": "4565dab9f280"
 }
 ```
 
@@ -650,7 +650,7 @@ Example of `404`:
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/widgets' \
   -H 'content-type: application/json' \
-  -d '{"page_id": "pg_4df91e655861", "type": "narrative", "by_hand": true, "title": "Notes"}'
+  -d '{"page_id": "pg_4ffdcb965bd1", "type": "narrative", "by_hand": true, "title": "Notes"}'
 ```
 
 Answer `201`:
@@ -658,7 +658,7 @@ Answer `201`:
 ```json
 {
   "widget": {
-    "id": "wid_ca655c8e955d",
+    "id": "wid_e5b1391b23ac",
     "type": "narrative",
     "title": "Notes",
     "state": "draft",
@@ -785,14 +785,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_bb0d6115f0e3",
+  "id": "wid_cd98a6d1ca8e",
   "type": "chart",
   "title": "Inflation, consumer prices growth, 2015 to 2020",
   "state": "draft",
   "width": "half",
   "row_version": 1,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
   "verified": {
     "n": 12,
     "m": 12
@@ -836,14 +836,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 6.582154,
-            "claim": "clm_c1fa8a38e54e",
+            "claim": "clm_09f095760096",
             "display": "6.58",
             "verified": true
           },
           {
             "x": "2016",
             "y": 6.29725,
-            "claim": "clm_e5f9766a0546",
+            "claim": "clm_8357ae2b3737",
             "display": "6.30",
             "verified": true
           },
@@ -857,14 +857,14 @@ Answer `200`:
           {
             "x": "2015",
             "y": 5.589686,
-            "claim": "clm_fd6b6fb37236",
+            "claim": "clm_a87a35048df9",
             "display": "5.59",
             "verified": true
           },
           {
             "x": "2016",
             "y": 5.706375,
-            "claim": "clm_7f47295ed89b",
+            "claim": "clm_b215a1320825",
             "display": "5.71",
             "verified": true
           },
@@ -930,7 +930,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "c01300948d48"
+  "correlation_id": "8167fe121ecc"
 }
 ```
 
@@ -950,7 +950,7 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "c01300948d48"
+  "correlation_id": "8167fe121ecc"
 }
 ```
 
@@ -1034,14 +1034,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_3d932d925ab3",
+  "id": "wid_623e90c8ac71",
   "type": "narrative",
   "title": "Text",
   "state": "draft",
   "width": "full",
   "row_version": 1,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1057,7 +1057,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_f9ee62971171",
+            "claim": "clm_c0e5db6aa6c0",
             "display": "5.41",
             "verified": true
           },
@@ -1071,7 +1071,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_da0e788b4b88",
+            "claim": "clm_f4cafd004dd2",
             "display": "3.31",
             "verified": true
           },
@@ -1185,14 +1185,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_3d932d925ab3",
+  "id": "wid_623e90c8ac71",
   "type": "narrative",
   "title": "Summary",
   "state": "draft",
   "width": "full",
   "row_version": 2,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1208,7 +1208,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_f9ee62971171",
+            "claim": "clm_c0e5db6aa6c0",
             "display": "5.41",
             "verified": true
           },
@@ -1222,7 +1222,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_da0e788b4b88",
+            "claim": "clm_f4cafd004dd2",
             "display": "3.31",
             "verified": true
           },
@@ -1337,14 +1337,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_3d932d925ab3",
+  "id": "wid_623e90c8ac71",
   "type": "narrative",
   "title": "Summary of the findings",
   "state": "draft",
   "width": "full",
   "row_version": 3,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 23, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1360,7 +1360,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_f9ee62971171",
+            "claim": "clm_c0e5db6aa6c0",
             "display": "5.41",
             "verified": true
           },
@@ -1374,7 +1374,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_da0e788b4b88",
+            "claim": "clm_f4cafd004dd2",
             "display": "3.31",
             "verified": true
           },
@@ -1485,7 +1485,7 @@ Answer `200`:
 ```json
 {
   "widget": {
-    "id": "wid_ca655c8e955d",
+    "id": "wid_e5b1391b23ac",
     "type": "combined",
     "title": "Notes",
     "state": "draft",
@@ -1608,7 +1608,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_1b815e46a2c6"
+  "job_id": "job_b3476811b0ce"
 }
 ```
 

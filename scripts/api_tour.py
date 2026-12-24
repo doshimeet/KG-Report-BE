@@ -53,6 +53,7 @@ def tour(call, wait_job) -> None:
     call("POST", "/requests/parse", json={"messages": [{"role": "user", "text": "Compare inflation in Kenya and Uganda"}]})
     call("POST", "/requests/parse", json={"messages": [{"role": "user", "text": "Compare inflation in Kenya and Uganda"},
                                                       {"role": "user", "text": "2015 to 2020"}]})
+    call("POST", "/data/estimate", json={"indicators": [INFLATION], "economies": ["KEN", "UGA"], "period": {"from": 2015, "to": 2020}})
     queried = json_of(call("POST", "/data/query", json={"indicators": [INFLATION], "economies": ["KEN", "UGA"],
                                                         "period": {"from": 2015, "to": 2020}}))
     if queried.get("series"):
