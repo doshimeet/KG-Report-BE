@@ -33,7 +33,7 @@ def out(row: db.Message) -> dict:
             "model": body.get("model"), "model_note": body.get("model_note"), "quotes": body.get("quotes") or [], "question": body.get("question"),
             "request": body.get("request"), "widgets": body.get("widgets") or [], "added": body.get("added") or {},
             "error": body.get("error"), "steps": body.get("steps") or [], "changes": body.get("changes") or [],
-            "suggestions": body.get("suggestions") or []}
+            "suggestions": body.get("suggestions") or [], "closing": body.get("closing")}
 
 
 @router.get("/chats")

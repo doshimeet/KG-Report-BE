@@ -45,6 +45,15 @@ SUMMARY = {"short": "Write the main text of the report: one paragraph of three o
                      "message, the second the evidence for it: levels, direction, and differences between economies." + LIMITS,
            "long": "Write the main text of the report: three or four paragraphs, 220 to 320 words in all. Begin with the main "
                    "message, then take the indicators or the economies in turn, and end with what the data leave open." + LIMITS}
+# The words under the widgets of a chat reply.
+REPLY = ("Write the text of a chat reply. It stands under charts and tables of the same values. Write exactly two paragraphs with an "
+         "empty line between them. The first, of two to four sentences, explains what the values show: the main finding, the direction, "
+         "and the differences between economies. It names the telling values only. The second, of two or three sentences, closes the "
+         "reply in general terms: the overall picture, and what to keep in mind when reading the data. It states no value and gives no "
+         'advice. Do not open it with "In conclusion" or "Overall". '
+         'Add "suggestions" to the answer: a list of three requests the reader could send next, such as another economy to compare '
+         "with, a longer period, a related indicator or another kind of chart. Each is one instruction of at most 12 words that names "
+         "its indicator, economies and years, and is not what the reader has just asked.")
 # One text of several in a widget: each has a subject of its own.
 SHORT = " Write one paragraph of two to four sentences, at most 70 words. Other texts stand beside it, so keep to this alone."
 TOPICS = {"findings": "Say what stands out in the facts: the level reached and what is unusual about it." + SHORT,
@@ -186,11 +195,12 @@ def marked(paragraphs: list[list[dict]], markers: dict) -> str:
 
 
 def by_model(task: str, made: list[dict], reader: dict | None = None, instruction: str | None = None,
-             now: list[list[dict]] | None = None, order: str | None = None) -> tuple[str | None, list[list[dict]], str | None]:
+             now: list[list[dict]] | None = None, order: str | None = None, answer: dict | None = None) -> tuple[str | None, list[list[dict]], str | None]:
     """Has the model write from the claims: the title it proposes, paragraphs of pieces, and a kind of chart.
 
     reader is the intake of the report: the answers of the form (app/brief.py). instruction is what the author asked for.
-    now is the text as it stands. order is what to write, when it is not the usual task. An answer that breaks a rule goes back once with the reason. After the second
+    now is the text as it stands. order is what to write, when it is not the usual task. answer receives all the model
+    said, for an order that asks for more than a text. An answer that breaks a rule goes back once with the reason. After the second
     refusal this raises Failure.
     """
     left_out = None
@@ -224,6 +234,8 @@ def by_model(task: str, made: list[dict], reader: dict | None = None, instructio
         except Failure as error:
             refused = error
             continue
+        if answer is not None:
+            answer.update(reply)
         title = reply.get("title")
         fits = isinstance(title, str) and 0 < len(title.strip()) <= 200 and not verifier.typed(title)
         return title.strip() if fits else None, paragraphs, reply.get("chart_type")

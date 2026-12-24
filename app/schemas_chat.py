@@ -102,7 +102,9 @@ class MessageOut(Model):
     # Changes of the report the author can apply: {action, widget_id, element, title, value}, or, for what the report
     # covers, {action: request, period, economies}. Nothing changes until the front end applies one.
     changes: list[dict] = []
-    # Messages ready to send, such as an answer to which widget is meant.
+    # The last paragraph of text, when it closes a reply with data. null when the reply has none.
+    closing: str | None = None
+    # Messages ready to send, such as an answer to which widget is meant, or what to ask next.
     suggestions: list[str] = []
     error: dict | None = None
 
