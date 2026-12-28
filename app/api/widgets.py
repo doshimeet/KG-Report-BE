@@ -3,7 +3,7 @@ from fastapi import APIRouter, Request, Response
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from app import db, plan, verifier
+from app import db, ids, plan, verifier
 from app.api.reports import needs_model, own_report, start_job
 from app.auth import Caller
 from app.errors import Failure, Problem, invalid
@@ -115,14 +115,18 @@ SHOWS_DATA = ("kpi", "chart", "table", "map")
 
 
 def elements_of(widget: db.Widget) -> list[dict]:
-    """The elements a widget has now, each with what it shows: a plain widget is one element."""
+    """The elements a widget has now, each with its ID and what it shows: a plain widget is one element."""
+    now = ids.identified({"id": widget.id, "plan": widget.plan, "content": widget.content})
     if widget.type == "combined":
-        planned = (widget.plan or {}).get("elements") or [{"type": part["type"]} for part in widget.content["elements"]]
-        return [{**element, "content": part["content"]} for element, part in zip(planned, widget.content["elements"])]
+        parts = now["content"]["elements"]
+        planned = (now["plan"] or {}).get("elements") or [{"type": part["type"]} for part in parts]
+        return [{**element, "id": part["id"], "content": held["content"]}
+                for element, part, held in zip(planned, parts, widget.content["elements"])]
+    own = next(iter((now["plan"] or {}).get("elements") or []), {}).get("id") or ids.worked_out("elm", widget.id, 0)
     content = widget.content or {}
     style = {"chart_type": content["chart_type"]} if widget.type == "chart" and "chart_type" in content else \
         {"figures": content["figures"]} if widget.type == "kpi" and "figures" in content else {}
-    return [{"type": widget.type, **style, "content": widget.content}]
+    return [{"id": own, "type": widget.type, **style, "content": widget.content}]
 
 
 @router.put("/widgets/{id}/elements", status_code=200)
@@ -142,12 +146,12 @@ def change_elements(id: str, body: ElementsEdit, request: Request, user: Caller,
     for position, slot in enumerate(body.elements):
         element = slot.model_dump(exclude_none=True, exclude={"index"})
         if slot.index is None:
-            made.append({**element, "content": STARTS[slot.type]() if slot.type in STARTS else None})
+            made.append({"id": ids.element(), **element, "content": STARTS[slot.type]() if slot.type in STARTS else None})
             continue
         if slot.index >= len(now) or now[slot.index]["type"] != slot.type:
             raise invalid([{"field": f"elements.{position}.index", "message": "The widget has no element of this type in this place."}])
         kept = now[slot.index]
-        made.append({**{key: kept[key] for key in ("chart_type", "figures", "indicator") if key in kept}, **element, "content": kept["content"]})
+        made.append({**{key: kept[key] for key in ("id", "chart_type", "figures", "indicator") if key in kept}, **element, "content": kept["content"]})
     target = widget.plan and {key: value for key, value in widget.plan.items() if key != "elements"}
     if not target and any(element["type"] in SHOWS_DATA for element in made):
         # A text or a picture shows no indicator: a new element with data shows the first one of the report.
@@ -176,7 +180,7 @@ def change_elements(id: str, body: ElementsEdit, request: Request, user: Caller,
         if target and widget.type in SHOWS_DATA and widget.title == plan.title(widget.type, target):
             widget.title = plan.title("combined", target)
         widget.type = "combined"
-        widget.content = {"elements": [{"type": element["type"], "content": element["content"],
+        widget.content = {"elements": [{"id": element["id"], "type": element["type"], "content": element["content"],
                                         **({"beside": True} if element.get("beside") else {})} for element in made]}
         widget.plan = {**target, "elements": plain} if target else None
     if any(element["type"] == "narrative" for element in made) and widget.type == "combined":

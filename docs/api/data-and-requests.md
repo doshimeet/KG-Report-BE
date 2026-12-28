@@ -4,6 +4,164 @@ The numbers behind every chart, and the reading of a request typed in words.
 
 [All groups](README.md)
 
+### `POST /data/compute`
+
+**Works out new figures from values of the source: add, subtract, average, minimum, maximum, growth, share or rank.**
+
+Every result has a claim of its own, which names the claims it came from. A missing value is never counted as zero: what is left out is
+listed. What would have no meaning, such as adding two units, is answered with 422, and reason says why.
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `operation` | text | yes | What to work out. There is a fixed list, and no formula can be sent.; one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `claim_ids` | list of text or null | no | The values to work from: claims of your reports, or of your data queries. Send these or query. |
+| `query` | DataQuery or null | no | A data query whose values are read and then worked with. |
+| `query.indicators` | list of IndicatorKey | yes | The indicators to read, each as a database and an indicator ID (see GET /lookup/indicators). |
+| `query.indicators[].database_id` | text | yes | max length `60`; pattern `^[A-Za-z0-9_.\-]{2,60}$` |
+| `query.indicators[].indicator_id` | text | yes | max length `100`; pattern `^[A-Za-z0-9_.\-]{2,100}$` |
+| `query.economies` | list of text | yes | Economy codes (ISO 3166 alpha-3 such as KEN, or a group code such as LIC). Name each once. |
+| `query.period` | Period | yes | The first and the last year, both included. from_month and to_month narrow it to months, for the indicators that have monthly values. |
+| `query.period.from` | integer | yes |  |
+| `query.period.to` | integer | yes |  |
+| `query.period.from_month` | integer or null | no |  |
+| `query.period.to_month` | integer or null | no |  |
+| `query.filters` | object or null | no | One value of a dimension, for example {"SEX": "_T"}. Left out, the totals. The values: GET /indicators/{database_id}/{indicator_id}/dimensions. |
+| `query.latest_only` | true or false | no | true gives the last year with a value for each economy, for a key figure. |
+| `across` | text or null | no |  |
+| `over` | text or null | no |  |
+| `order` | text or null | no |  |
+| `first` | text or null | no |  |
+| `second` | text or null | no |  |
+| `chart` | text or null | no |  |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | text | yes | The same for the same operation on the same values. |
+| `type` | text | yes |  |
+| `operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `across` | text | yes | one of `series`, `periods` |
+| `over` | text or null | yes |  |
+| `order` | text or null | yes |  |
+| `first` | Named or null | yes |  |
+| `first.id` | text | yes |  |
+| `first.name` | text | yes |  |
+| `second` | Named or null | yes |  |
+| `second.id` | text | yes |  |
+| `second.name` | text | yes |  |
+| `chart` | text or null | yes |  |
+| `unit` | Coded | yes | The unit of the results. Growth of percentages is in percentage points. |
+| `unit.code` | text | yes |  |
+| `unit.name` | text | yes |  |
+| `method` | text | yes | How a figure was worked out, in words. |
+| `of` | list of Named | yes |  |
+| `of[].id` | text | yes |  |
+| `of[].name` | text | yes |  |
+| `periods` | list of text | yes |  |
+| `series` | list of ComputedSeries | yes |  |
+| `series[].id` | text | yes |  |
+| `series[].name` | text or null | yes |  |
+| `series[].economy` | Coded or null | yes |  |
+| `series[].economy.code` | text | yes |  |
+| `series[].economy.name` | text | yes |  |
+| `series[].points` | list of ComputedPoint | yes |  |
+| `series[].points[].year` | integer | yes |  |
+| `series[].points[].period` | text | yes |  |
+| `series[].points[].value` | number | yes |  |
+| `series[].points[].claim` | text | yes |  |
+| `series[].points[].display` | text | yes |  |
+| `series[].points[].verified` | true or false | yes |  |
+| `missing` | list of LeftOut | yes | What was left out, and why: no-value, base-not-positive, or covers-less for a result that is given but covers fewer values. |
+| `missing[].period` | text | yes |  |
+| `missing[].series` | list of text | yes |  |
+| `missing[].reason` | text | yes | one of `no-value`, `covers-less`, `base-not-positive` |
+| `notes` | list of Note | yes |  |
+| `notes[].code` | text | yes | one of `rates-added`, `includes-group` |
+| `notes[].text` | text | yes |  |
+| `inputs` | list of text | yes | Every claim that went into it. The claim of a result names its own inputs. |
+| `citation` | text | yes |  |
+
+**Example**
+
+```sh
+curl -X POST 'http://localhost:8000/api/v1/data/compute' \
+  -H 'content-type: application/json' \
+  -d '{"operation": "average", "claim_ids": ["clm_86b3f3650cfd", "clm_49cfed58c4d2", "…"]}'
+```
+
+Answer `200`:
+
+```json
+{
+  "id": "cmp_bce9fb3a3b52",
+  "type": "computation",
+  "operation": "average",
+  "across": "series",
+  "over": null,
+  "order": null,
+  "first": null,
+  "second": null,
+  "chart": null,
+  "unit": {
+    "code": "PC_A",
+    "name": "Percentage change per annum"
+  },
+  "method": "Mean of the values of the economies: their sum divided by how many there are.",
+  "of": [
+    {
+      "id": "WB_WDI_FP_CPI_TOTL_ZG|KEN",
+      "name": "Kenya"
+    },
+    {
+      "id": "WB_WDI_FP_CPI_TOTL_ZG|UGA",
+      "name": "Uganda"
+    }
+  ],
+  "periods": [
+    "2015",
+    "2016",
+    "…"
+  ],
+  "series": [
+    {
+      "id": "ser_8bf9fd591594",
+      "name": null,
+      "economy": null,
+      "points": [
+        {
+          "year": 2015,
+          "period": "2015",
+          "value": 6.08592,
+          "claim": "clm_aec03f412522",
+          "display": "6.09",
+          "verified": true
+        },
+        {
+          "year": 2016,
+          "period": "2016",
+          "value": 6.0018125,
+          "claim": "clm_3eb6e1814d05",
+          "display": "6.00",
+          "verified": true
+        },
+        "…"
+      ]
+    }
+  ],
+  "…": "4 more"
+}
+```
+
+**Errors**
+
+- `422`: The request is not valid. `errors` names each field.
+- `503`: Data360 or the AI model gave no answer.
+
+---
+
 ### `POST /data/estimate`
 
 **About how many values a data query reads and how long that takes, without reading them.**
@@ -154,13 +312,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 6.582154,
-          "claim_id": "clm_b2af646c1f85"
+          "claim_id": "clm_86b3f3650cfd"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 6.29725,
-          "claim_id": "clm_2e064b683e99"
+          "claim_id": "clm_49cfed58c4d2"
         },
         "…"
       ]
@@ -181,13 +339,13 @@ Answer `200`:
           "year": 2015,
           "period": "2015",
           "value": 5.589686,
-          "claim_id": "clm_571b95bbf4f6"
+          "claim_id": "clm_ae557a3adb2a"
         },
         {
           "year": 2016,
           "period": "2016",
           "value": 5.706375,
-          "claim_id": "clm_e3d34494870a"
+          "claim_id": "clm_4238c5362f48"
         },
         "…"
       ]
@@ -208,8 +366,8 @@ Answer `200`:
   "missing": [],
   "citation": "World Bank, World Development Indicators (2026).",
   "source_url": "https://data360.worldbank.org/en/indicator/WB_WDI_FP_CPI_TOTL_ZG",
-  "retrieved_at": "2026-12-24T06:32:06Z",
-  "query_id": "qry_75505d145238",
+  "retrieved_at": "2026-12-25T02:20:43Z",
+  "query_id": "qry_ffd6744b0dd1",
   "stale": false
 }
 ```
@@ -322,7 +480,7 @@ and never guessed. The words are matched against Data360's own lists, and no AI 
 | `from_report` | list of text | no | The topics taken from the report the chat sits beside. |
 | `limited` | true or false | no | true when the years were cut to those the indicators have values for. |
 | `unresolved` | list of Unresolved | no | Names that matched nothing in Data360. They are never guessed. |
-| `unresolved[].kind` | text | yes | one of `economy`, `indicator` |
+| `unresolved[].type` | text | yes | one of `economy`, `indicator` |
 | `unresolved[].name` | text | yes |  |
 
 **Example**

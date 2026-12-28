@@ -30,7 +30,7 @@ class Rain:
     @staticmethod
     def claims(about, economies, first, last):
         return [{
-            "id": f"clm_rain_{code}_{year}", "origin": "platform_from_source", "kind": "observed",
+            "id": f"clm_rain_{code}_{year}", "origin": "platform_from_source", "type": "observed",
             "value": str(900 + year - first), "unit": {"code": "MM", "name": "mm"}, "multiplier": 0,
             "observation_status": None, "indicator": {"id": "RAIN", "name": about["name"]},
             "database": {"id": "WEATHER", "name": "Weather"}, "economy": {"code": code, "name": "Atlantis"},

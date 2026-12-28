@@ -38,14 +38,14 @@ def cancel_job(id: str, user: Caller, session: db.Db) -> Job:
         raise Problem(409, "wrong-state", "The job is finished", f"The job is {job.status}.")
     job.status, job.updated_at = "cancelled", db.now()
     report = job.report
-    if job.kind == "export":
+    if job.type == "export":
         session.get(db.Export, job.export_id).status = "failed"
-    elif job.kind in ("plan", "generate", "sections", "assist"):
+    elif job.type in ("plan", "generate", "sections", "assist"):
         for page in report.pages:
             for widget in page.widgets:
                 if widget.state == "generating":
                     widget.state, widget.stage = "planned" if widget.content is None else "draft", None
-        report.status = "draft" if job.widget_id or job.kind == "sections" else "outline" if report.pages else "intake"
+        report.status = "draft" if job.widget_id or job.type == "sections" else "outline" if report.pages else "intake"
     report.updated_at = db.now()
     session.commit()
     return job

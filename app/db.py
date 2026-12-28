@@ -96,6 +96,12 @@ class Report(Base):
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     intake: Mapped[dict] = mapped_column(JSON)
+    # The ID of the page and of the section each widget is on, by its ID. See Place in app/schemas.py.
+    places: Mapped[dict | None] = mapped_column(JSON)
+    # The address of each page of the canvas, by the ID of the page.
+    page_paths: Mapped[dict | None] = mapped_column(JSON)
+    # What the author chose for the application the report is published as. See AppSettings in app/schemas.py.
+    settings: Mapped[dict | None] = mapped_column(JSON)
     # Set when the author deleted the report. It stays for the undo.
     deleted_at: Mapped[datetime | None]
     pages: Mapped[list["Page"]] = relationship(order_by="Page.position", cascade="all, delete-orphan")
@@ -117,12 +123,17 @@ class Report(Base):
         return {key: sum(count[key] for count in counts) for key in ("n", "m")} if counts else None
 
     @property
+    def source_rows(self):
+        """The claims that came from the source. A text is written from these, and never from a figure that was worked out from them."""
+        return [row for row in self.claim_rows if not row.data.get("calculation")]
+
+    @property
     def claims(self):
-        """Each claim in short, enough to label a number without another call."""
+        """Each claim of the source in short, enough to label a number without another call."""
         return {row.id: {"id": row.id, "value": claim["value"], "unit": claim["unit"]["name"],
                          "indicator": claim["indicator"]["name"], "economy": claim["economy"]["name"],
                          "period": claim["period"], "source": claim["source"]["name"]}
-                for row in self.claim_rows for claim in [row.data]}
+                for row in self.source_rows for claim in [row.data]}
 
     @property
     def current_version(self):
@@ -168,7 +179,13 @@ class Widget(Base):
     layout: Mapped[dict | None] = mapped_column(JSON)
     # Which section of the report a text is (app/structure.py): {"id", "title", "about", "covers", "from"}. None for any other widget.
     section: Mapped[dict | None] = mapped_column(JSON)
+    # What the widget shows in place of the figures of an element, worked out from them, by the ID of the element (app/compute.py).
+    computed: Mapped[dict | None] = mapped_column(JSON)
     proposals: Mapped[list["Proposal"]] = relationship(order_by="Proposal.created_at", cascade="all, delete-orphan")
+
+    @property
+    def computations(self):
+        return [{"element_id": element, **one} for element, one in self.computed.items()] if self.computed else None
 
     @property
     def proposal(self):
@@ -314,7 +331,8 @@ class Job(Base):
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     report_id: Mapped[str] = mapped_column(ForeignKey("reports.id"), index=True)
     owner_id: Mapped[str] = mapped_column(String(100))
-    kind: Mapped[str] = mapped_column(String(20))
+    # The column keeps the name it had, so no database has to change.
+    type: Mapped[str] = mapped_column("kind", String(20))
     status: Mapped[str] = mapped_column(String(20))
     done: Mapped[int]
     total: Mapped[int]

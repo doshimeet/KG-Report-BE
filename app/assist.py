@@ -8,7 +8,7 @@ from app.errors import Failure
 
 def facts(widget: db.Widget, report: db.Report) -> list[dict]:
     """The claims the model may use: those the widget shows. A text may use every claim of the report."""
-    rows = {row.id: row.data for row in report.claim_rows}
+    rows = {row.id: row.data for row in report.source_rows}
     if widget.type == "narrative":
         return list(rows.values())
     shown = dict.fromkeys(id for id, _ in verifier.marks([widget.content, widget.insight]))

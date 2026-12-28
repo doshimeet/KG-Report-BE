@@ -136,7 +136,7 @@ def read(texts: list[str], context: dict | None) -> dict:
         if match is None:
             # A sentence starts with a capital: "Inflation in Kenya" names no economy called Inflation.
             if not (" " not in name and re.search(rf"(?:^|[.!?]\s+){re.escape(name)}\b", joined)):
-                unresolved.append({"kind": "economy", "name": name})
+                unresolved.append({"type": "economy", "name": name})
         elif match["code"] not in seen:
             seen.add(match["code"])
             economies.append({"code": match["code"], "name": match["name"]})
@@ -186,7 +186,7 @@ def parse(messages: list[dict], context: dict | None = None) -> dict:
         if found and found["id"] not in [i["id"] for i in indicators]:
             indicators.append(found)
         elif not found:
-            now["unresolved"].append({"kind": "indicator", "name": topic})
+            now["unresolved"].append({"type": "indicator", "name": topic})
     if period and period.get("latest") and indicators:
         end = data360.years(indicators[0]["years"])
         period = {"from": end[1], "to": end[1]} if end else {"from": period["from"], "to": period["to"]}

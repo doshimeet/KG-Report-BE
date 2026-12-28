@@ -109,7 +109,7 @@ def test_a_report_has_one_job_at_a_time_and_people_take_turns(client, large, int
     # A second job of a report waits for the first, also when that one was cancelled and is still in a worker's hands.
     with db.open_session() as session:
         job = session.get(db.Job, first)
-        session.add(db.Job(id="job_next", report_id=job.report_id, owner_id=job.owner_id, kind="generate", status="queued", done=0, total=1,
+        session.add(db.Job(id="job_next", report_id=job.report_id, owner_id=job.owner_id, type="generate", status="queued", done=0, total=1,
                            sent=False, correlation_id="c", created_at=db.now(), updated_at=db.now()))
         job.status = "cancelled"
         session.commit()

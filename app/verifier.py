@@ -2,7 +2,7 @@
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
-from app import db
+from app import compute, db
 
 POLICY = {"id": "rounded", "version": 1}
 VERIFIER = {"id": "pcn", "version": "0.1"}
@@ -86,6 +86,10 @@ def run(report: db.Report) -> None:
             widget.verified = {key: count[key] + more[key] for key in count}
             for id, verified in marks([widget.content, widget.insight]):
                 found.setdefault(id, []).append(verified)
+    # A calculated figure is checked by working it out again from its inputs, so one on show is always right.
+    calculated = compute.refresh(report, lambda content: [id for id, _ in marks(content)])
+    rows = {row.id: row for row in report.claim_rows}
+    found.update({id: [True] for id in calculated})
     checked_at = db.now().strftime("%Y-%m-%dT%H:%M:%SZ")
     for id, row in rows.items():
         status = None if id not in found else "verified" if all(found[id]) else "failed"

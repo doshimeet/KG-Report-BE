@@ -8,6 +8,8 @@ The evidence behind a number, and the governance checks of a version.
 
 **One claim: a value of a widget, or a value that a data query gave (POST /data/query).**
 
+A figure that was calculated has calculation, with the IDs of the claims it was worked out from.
+
 **Parameters**
 
 | Name | Type (where) | Required | What it is |
@@ -20,7 +22,7 @@ The evidence behind a number, and the governance checks of a version.
 |---|---|---|---|
 | `id` | text | yes |  |
 | `origin` | text | yes |  |
-| `kind` | text | yes |  |
+| `type` | text | yes |  |
 | `value` | text | yes | The value as Data360 sent it, as text. |
 | `unit` | Coded | yes |  |
 | `unit.code` | text | yes |  |
@@ -55,6 +57,10 @@ The evidence behind a number, and the governance checks of a version.
 | `verdict.policy` | Policy | yes |  |
 | `verdict.verifier` | Verifier | yes |  |
 | `verdict.checked_at` | text | yes |  |
+| `calculation` | ClaimCalculation or null | no |  |
+| `calculation.computation_id` | text | yes |  |
+| `calculation.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `calculation.inputs` | list of text | yes |  |
 
 **Example**
 
@@ -66,9 +72,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "clm_b2af646c1f85",
+  "id": "clm_86b3f3650cfd",
   "origin": "platform_from_source",
-  "kind": "observed",
+  "type": "observed",
   "value": "6.582154",
   "unit": {
     "code": "PC_A",
@@ -97,7 +103,7 @@ Answer `200`:
     "source_row_id": "WB_WDI|WB_WDI_FP_CPI_TOTL_ZG|KEN|2015",
     "mcp_claim_id": "2779a71b"
   },
-  "retrieved_at": "2026-12-24T06:32:06Z",
+  "retrieved_at": "2026-12-25T02:20:43Z",
   "…": "6 more"
 }
 ```
@@ -148,12 +154,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "chk_a09e03ab945e",
-  "version_id": "ver_ff45a5bf6abd",
+  "id": "chk_4a16912853da",
+  "version_id": "ver_5c77d3035eba",
   "rules_version": 1,
   "enforced": false,
   "decision": "pass",
-  "created_at": "2026-12-24T06:32:06Z",
+  "created_at": "2026-12-25T02:20:43Z",
   "counts": {
     "blocking": 0,
     "warn": 0,
@@ -211,12 +217,12 @@ Answer `201`:
 
 ```json
 {
-  "id": "chk_a09e03ab945e",
-  "version_id": "ver_ff45a5bf6abd",
+  "id": "chk_4a16912853da",
+  "version_id": "ver_5c77d3035eba",
   "rules_version": 1,
   "enforced": false,
   "decision": "pass",
-  "created_at": "2026-12-24T06:32:06Z",
+  "created_at": "2026-12-25T02:20:43Z",
   "counts": {
     "blocking": 0,
     "warn": 0,
@@ -253,7 +259,7 @@ A list of:
 |---|---|---|---|
 | `id` | text | yes |  |
 | `origin` | text | yes |  |
-| `kind` | text | yes |  |
+| `type` | text | yes |  |
 | `value` | text | yes | The value as Data360 sent it, as text. |
 | `unit` | Coded | yes |  |
 | `unit.code` | text | yes |  |
@@ -288,6 +294,10 @@ A list of:
 | `verdict.policy` | Policy | yes |  |
 | `verdict.verifier` | Verifier | yes |  |
 | `verdict.checked_at` | text | yes |  |
+| `calculation` | ClaimCalculation or null | no |  |
+| `calculation.computation_id` | text | yes |  |
+| `calculation.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `calculation.inputs` | list of text | yes |  |
 
 **Example**
 
@@ -300,9 +310,9 @@ Answer `200`:
 ```json
 [
   {
-    "id": "clm_09f095760096",
+    "id": "clm_998f6f4a561a",
     "origin": "platform_from_source",
-    "kind": "observed",
+    "type": "observed",
     "value": "6.582154",
     "unit": {
       "code": "PC_A",
@@ -331,13 +341,13 @@ Answer `200`:
       "source_row_id": "WB_WDI|WB_WDI_FP_CPI_TOTL_ZG|KEN|2015",
       "mcp_claim_id": "2779a71b"
     },
-    "retrieved_at": "2026-12-24T06:32:06Z",
+    "retrieved_at": "2026-12-25T02:20:43Z",
     "…": "6 more"
   },
   {
-    "id": "clm_8357ae2b3737",
+    "id": "clm_8f948da926b3",
     "origin": "platform_from_source",
-    "kind": "observed",
+    "type": "observed",
     "value": "6.29725",
     "unit": {
       "code": "PC_A",
@@ -366,7 +376,7 @@ Answer `200`:
       "source_row_id": "WB_WDI|WB_WDI_FP_CPI_TOTL_ZG|KEN|2016",
       "mcp_claim_id": "b7340e31"
     },
-    "retrieved_at": "2026-12-24T06:32:06Z",
+    "retrieved_at": "2026-12-25T02:20:43Z",
     "…": "6 more"
   },
   "…"

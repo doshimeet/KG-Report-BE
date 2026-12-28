@@ -58,6 +58,9 @@ def tour(call, wait_job) -> None:
                                                         "period": {"from": 2015, "to": 2020}}))
     if queried.get("series"):
         call("GET", f"/claims/{queried['series'][0]['points'][0]['claim_id']}")
+        found = [point["claim_id"] for one in queried["series"] for point in one["points"]]
+        worked = json_of(call("POST", "/data/compute", json={"operation": "average", "claim_ids": found}))
+        call("GET", f"/claims/{worked['series'][0]['points'][0]['claim']}")
 
     # Documents and images
     doc = json_of(call("POST", "/documents", files={"file": ("kenya-notes.txt", b"Kenya real GDP growth stayed resilient in 2023. "
@@ -91,6 +94,8 @@ def tour(call, wait_job) -> None:
     call("PATCH", f"/widgets/{text['id']}/draft", json={"row_version": text["row_version"], "title": "Summary"})
     text = json_of(call("GET", f"/widgets/{text['id']}/draft"))
     call("PUT", f"/widgets/{text['id']}/draft", json={"row_version": text["row_version"], "title": "Summary of the findings"})
+    figures = [point["claim"] for one in chart["content"]["series"] for point in one["points"]]
+    call("PUT", f"/widgets/{chart['id']}/computation", json={"computation": {"operation": "average", "across": "periods", "claim_ids": figures}})
     call("PATCH", f"/widgets/{chart['id']}", json={"layout": {"width_px": 468, "height_px": 240, "page_break_before": False}})
     call("PATCH", f"/widgets/{picture['id']}/draft", json={"row_version": picture["row_version"], "state": "draft"})
     call("GET", f"/widgets/{chart['id']}/claims")
@@ -115,6 +120,10 @@ def tour(call, wait_job) -> None:
     call("PATCH", f"/pages/{pages[0]['id']}/layout", json={"title": pages[0]["title"], "columns": 2, "widgets": [
         {"id": w["id"], "width": w["width"]} for w in json_of(call("GET", f"/reports/{rid}"))["pages"][0]["widgets"]]})
     call("PATCH", f"/reports/{rid}/layout", json={"pages": [{"id": extra["id"]}] + [{"id": p["id"]} for p in pages]})
+    call("PUT", f"/reports/{rid}/places", json={"places": {chart["id"]: {"page_id": "pag_3f2a9c1b7d40", "section_id": "sec_3f2a9c1b7d40"}},
+                                                   "page_paths": {"pag_3f2a9c1b7d40": "/gdp-per-capita"}})
+    call("PUT", f"/reports/{rid}/settings", json={"theme": {"name": "forest", "mode": "light"},
+                                                     "start_page": "pag_3f2a9c1b7d40"})
     call("DELETE", f"/pages/{pages[0]['id']}/widgets/{added['widget']['id']}")
     call("POST", f"/pages/{pages[0]['id']}/widgets/{added['widget']['id']}/restore")
 

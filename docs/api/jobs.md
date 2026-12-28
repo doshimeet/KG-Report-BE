@@ -19,7 +19,7 @@ The progress of slow work.
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `kind` | text | yes | plan, generate, sections, assist, suggest or export.; one of `plan`, `generate`, `sections`, `assist`, `suggest`, `export` |
+| `type` | text | yes | plan, generate, sections, assist, suggest or export.; one of `plan`, `generate`, `sections`, `assist`, `suggest`, `export` |
 | `status` | text | yes | queued, running, succeeded, failed or cancelled.; one of `queued`, `running`, `succeeded`, `failed`, `cancelled` |
 | `report_id` | text | yes |  |
 | `widget_id` | text or null | no |  |
@@ -36,7 +36,7 @@ The progress of slow work.
 | `error.message` | text | yes |  |
 | `steps` | list of Step | no |  |
 | `steps[].id` | integer | yes |  |
-| `steps[].kind` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
+| `steps[].type` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
 | `steps[].status` | text | yes | one of `running`, `done`, `failed` |
 | `steps[].tool` | text or null | no |  |
 | `steps[].subject` | text or null | no |  |
@@ -58,10 +58,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_90060f1c48b6",
-  "kind": "plan",
+  "id": "job_ba53c6f326e8",
+  "type": "plan",
   "status": "queued",
-  "report_id": "rep_7e2d194d6331",
+  "report_id": "rep_8739e7120621",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -71,8 +71,8 @@ Answer `200`:
   "widgets": [],
   "error": null,
   "steps": [],
-  "created_at": "2026-12-24T06:32:06Z",
-  "updated_at": "2026-12-24T06:32:06Z"
+  "created_at": "2026-12-25T02:20:43Z",
+  "updated_at": "2026-12-25T02:20:43Z"
 }
 ```
 
@@ -103,7 +103,7 @@ The report goes back to the status it had before the job.
 | Field | Type | Required | What it is |
 |---|---|---|---|
 | `id` | text | yes |  |
-| `kind` | text | yes | plan, generate, sections, assist, suggest or export.; one of `plan`, `generate`, `sections`, `assist`, `suggest`, `export` |
+| `type` | text | yes | plan, generate, sections, assist, suggest or export.; one of `plan`, `generate`, `sections`, `assist`, `suggest`, `export` |
 | `status` | text | yes | queued, running, succeeded, failed or cancelled.; one of `queued`, `running`, `succeeded`, `failed`, `cancelled` |
 | `report_id` | text | yes |  |
 | `widget_id` | text or null | no |  |
@@ -120,7 +120,7 @@ The report goes back to the status it had before the job.
 | `error.message` | text | yes |  |
 | `steps` | list of Step | no |  |
 | `steps[].id` | integer | yes |  |
-| `steps[].kind` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
+| `steps[].type` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
 | `steps[].status` | text | yes | one of `running`, `done`, `failed` |
 | `steps[].tool` | text or null | no |  |
 | `steps[].subject` | text or null | no |  |
@@ -142,10 +142,10 @@ Answer `200`:
 
 ```json
 {
-  "id": "job_90060f1c48b6",
-  "kind": "plan",
+  "id": "job_ba53c6f326e8",
+  "type": "plan",
   "status": "cancelled",
-  "report_id": "rep_7e2d194d6331",
+  "report_id": "rep_8739e7120621",
   "widget_id": null,
   "export_id": null,
   "progress": {
@@ -155,8 +155,8 @@ Answer `200`:
   "widgets": [],
   "error": null,
   "steps": [],
-  "created_at": "2026-12-24T06:32:06Z",
-  "updated_at": "2026-12-24T06:32:06Z"
+  "created_at": "2026-12-25T02:20:43Z",
+  "updated_at": "2026-12-25T02:20:43Z"
 }
 ```
 
@@ -191,7 +191,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: job\ndata: {\"id\":\"job_9c133e6434bc\",\"kind\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_7e2d194d6331\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_206bd64ef964\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_8fe30148877c\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_3d1de0ec94d8\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_821d922f4781\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"steps\":[{\"id\":1,\"kind\":\"plan\",\"status\":\"done\",\"tool\":null,\"subject\":null,\"by\":null,\"source\":null,\"count\":4,\"at\":\"2026-12-24T06:32:06Z\",\"ms\":2},{\"id\":2,\"kind\":\"source\",\"status\":\"done\",\"tool\":\"data360_get_metadata\",\"subject\":\"Inflation, consumer pr"
+  "_event_stream": "event: job\ndata: {\"id\":\"job_85605f60cfbb\",\"type\":\"plan\",\"status\":\"succeeded\",\"report_id\":\"rep_8739e7120621\",\"widget_id\":null,\"export_id\":null,\"progress\":{\"done\":1,\"total\":1},\"widgets\":[{\"widget_id\":\"wid_fd77efbb6946\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_066f42043f54\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_329d60b0f211\",\"state\":\"planned\",\"stage\":null},{\"widget_id\":\"wid_ff23fc1fe8aa\",\"state\":\"draft\",\"stage\":null}],\"error\":null,\"steps\":[{\"id\":1,\"type\":\"plan\",\"status\":\"done\",\"tool\":null,\"subject\":null,\"by\":null,\"source\":null,\"count\":4,\"at\":\"2026-12-25T02:20:43Z\",\"ms\":1},{\"id\":2,\"type\":\"source\",\"status\":\"done\",\"tool\":\"data360_get_metadata\",\"subject\":\"Inflation, consumer pr"
 }
 ```
 

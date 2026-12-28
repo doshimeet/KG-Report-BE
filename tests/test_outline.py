@@ -19,7 +19,7 @@ def test_start_answers_202_and_the_job_waits(client, example, stable, report):
     assert reply.status_code == 202
     assert stable(reply.json()) == stable(example("job-accepted"))
     job = client.get(f"/jobs/{reply.json()['job_id']}").json()
-    assert (job["kind"], job["status"], job["report_id"]) == ("plan", "queued", report["id"])
+    assert (job["type"], job["status"], job["report_id"]) == ("plan", "queued", report["id"])
     assert job["progress"] == {"done": 0, "total": 1}
     now = client.get(f"/reports/{report['id']}").json()
     assert (now["status"], now["row_version"], now["pages"]) == ("planning", 2, [])

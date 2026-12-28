@@ -33,10 +33,10 @@ Answer `200`:
 ```json
 [
   {
-    "id": "rep_d4a68890d0a2",
+    "id": "rep_b4f888517f36",
     "title": "Inflation in Kenya and Uganda",
     "status": "intake",
-    "updated_at": "2026-12-24T06:32:06Z",
+    "updated_at": "2026-12-25T02:20:43Z",
     "verified": null
   }
 ]
@@ -153,7 +153,17 @@ Answer `200`:
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
 | `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `pages[].widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
+| `places` | object or null | no | The IDs of the page and the section of the canvas each widget is on, by the ID of the widget. null until the editor saved them. |
+| `page_paths` | object or null | no | The address of each page of the canvas inside the application, by the ID of the page. |
+| `settings` | AppSettings or null | no | What the author chose for the application the report is published as. null until something was chosen. |
+| `settings.theme` | AppTheme or null | no |  |
+| `settings.theme.name` | text | yes | one of `ocean`, `forest`, `plum` |
+| `settings.theme.mode` | text | yes | one of `light`, `dark` |
+| `settings.language` | text or null | no |  |
+| `settings.start_page` | text or null | no |  |
+| `settings.data` | text or null | no |  |
 
 **Example**
 
@@ -167,12 +177,12 @@ Answer `201`:
 
 ```json
 {
-  "id": "rep_d4a68890d0a2",
+  "id": "rep_b4f888517f36",
   "title": "Inflation in Kenya and Uganda",
   "status": "intake",
   "row_version": 1,
-  "created_at": "2026-12-24T06:32:06Z",
-  "updated_at": "2026-12-24T06:32:06Z",
+  "created_at": "2026-12-25T02:20:43Z",
+  "updated_at": "2026-12-25T02:20:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -222,7 +232,10 @@ Answer `201`:
   "verified": null,
   "current_version": null,
   "pages": [],
-  "claims": {}
+  "claims": {},
+  "places": null,
+  "page_paths": null,
+  "…": "1 more"
 }
 ```
 
@@ -346,7 +359,17 @@ null
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
 | `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `pages[].widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
+| `places` | object or null | no | The IDs of the page and the section of the canvas each widget is on, by the ID of the widget. null until the editor saved them. |
+| `page_paths` | object or null | no | The address of each page of the canvas inside the application, by the ID of the page. |
+| `settings` | AppSettings or null | no | What the author chose for the application the report is published as. null until something was chosen. |
+| `settings.theme` | AppTheme or null | no |  |
+| `settings.theme.name` | text | yes | one of `ocean`, `forest`, `plum` |
+| `settings.theme.mode` | text | yes | one of `light`, `dark` |
+| `settings.language` | text or null | no |  |
+| `settings.start_page` | text or null | no |  |
+| `settings.data` | text or null | no |  |
 
 **Example**
 
@@ -358,12 +381,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_d4a68890d0a2",
+  "id": "rep_b4f888517f36",
   "title": "Inflation in Kenya",
   "status": "intake",
   "row_version": 2,
-  "created_at": "2026-12-24T06:32:06Z",
-  "updated_at": "2026-12-24T06:32:06Z",
+  "created_at": "2026-12-25T02:20:43Z",
+  "updated_at": "2026-12-25T02:20:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -413,7 +436,10 @@ Answer `200`:
   "verified": null,
   "current_version": null,
   "pages": [],
-  "claims": {}
+  "claims": {},
+  "places": null,
+  "page_paths": null,
+  "…": "1 more"
 }
 ```
 
@@ -511,7 +537,17 @@ A finalised report keeps the one it was finalised with.
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
 | `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `pages[].widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
+| `places` | object or null | no | The IDs of the page and the section of the canvas each widget is on, by the ID of the widget. null until the editor saved them. |
+| `page_paths` | object or null | no | The address of each page of the canvas inside the application, by the ID of the page. |
+| `settings` | AppSettings or null | no | What the author chose for the application the report is published as. null until something was chosen. |
+| `settings.theme` | AppTheme or null | no |  |
+| `settings.theme.name` | text | yes | one of `ocean`, `forest`, `plum` |
+| `settings.theme.mode` | text | yes | one of `light`, `dark` |
+| `settings.language` | text or null | no |  |
+| `settings.start_page` | text or null | no |  |
+| `settings.data` | text or null | no |  |
 
 **Example**
 
@@ -525,12 +561,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_d4a68890d0a2",
+  "id": "rep_b4f888517f36",
   "title": "Inflation in Kenya",
   "status": "intake",
   "row_version": 2,
-  "created_at": "2026-12-24T06:32:06Z",
-  "updated_at": "2026-12-24T06:32:06Z",
+  "created_at": "2026-12-25T02:20:43Z",
+  "updated_at": "2026-12-25T02:20:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -580,7 +616,10 @@ Answer `200`:
   "verified": null,
   "current_version": null,
   "pages": [],
-  "claims": {}
+  "claims": {},
+  "places": null,
+  "page_paths": null,
+  "…": "1 more"
 }
 ```
 
@@ -631,16 +670,16 @@ Answer `200`:
 
 ```json
 {
-  "id": "ver_ff45a5bf6abd",
+  "id": "ver_5c77d3035eba",
   "number": 2,
   "event": "finalised",
-  "created_at": "2026-12-24T06:32:06Z",
+  "created_at": "2026-12-25T02:20:43Z",
   "verified": {
     "n": 30,
     "m": 30
   },
   "checks": {
-    "run_id": "chk_fdd5a2ca9ba2",
+    "run_id": "chk_a30332a3a190",
     "decision": "pass",
     "blocking": 0,
     "warn": 0,
@@ -684,7 +723,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_9b5a1f685f7e"
+  "job_id": "job_304f9bc29169"
 }
 ```
 
@@ -784,14 +823,24 @@ Every page of the report must be named once.
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
 | `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `pages[].widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
+| `places` | object or null | no | The IDs of the page and the section of the canvas each widget is on, by the ID of the widget. null until the editor saved them. |
+| `page_paths` | object or null | no | The address of each page of the canvas inside the application, by the ID of the page. |
+| `settings` | AppSettings or null | no | What the author chose for the application the report is published as. null until something was chosen. |
+| `settings.theme` | AppTheme or null | no |  |
+| `settings.theme.name` | text | yes | one of `ocean`, `forest`, `plum` |
+| `settings.theme.mode` | text | yes | one of `light`, `dark` |
+| `settings.language` | text or null | no |  |
+| `settings.start_page` | text or null | no |  |
+| `settings.data` | text or null | no |  |
 
 **Example**
 
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/reports/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"pages": [{"id": "pg_b5b2d31567a9"}, {"id": "pg_4ffdcb965bd1"}, "…"]}'
+  -d '{"pages": [{"id": "pg_487b19b83a1b"}, {"id": "pg_9bd70e21ff9e"}, "…"]}'
 ```
 
 Answer `422`:
@@ -803,7 +852,7 @@ Answer `422`:
   "status": 422,
   "code": "validation",
   "detail": "One field needs a change.",
-  "correlation_id": "4c8c7719865c",
+  "correlation_id": "c5cfb465e7ad",
   "errors": [
     {
       "field": "pages",
@@ -829,7 +878,7 @@ Example of `422`:
   "status": 422,
   "code": "validation",
   "detail": "One field needs a change.",
-  "correlation_id": "4c8c7719865c",
+  "correlation_id": "c5cfb465e7ad",
   "errors": [
     {
       "field": "pages",
@@ -867,7 +916,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_90060f1c48b6"
+  "job_id": "job_ba53c6f326e8"
 }
 ```
 
@@ -968,26 +1017,36 @@ Answer `202`:
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
 | `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `pages[].widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
+| `places` | object or null | no | The IDs of the page and the section of the canvas each widget is on, by the ID of the widget. null until the editor saved them. |
+| `page_paths` | object or null | no | The address of each page of the canvas inside the application, by the ID of the page. |
+| `settings` | AppSettings or null | no | What the author chose for the application the report is published as. null until something was chosen. |
+| `settings.theme` | AppTheme or null | no |  |
+| `settings.theme.name` | text | yes | one of `ocean`, `forest`, `plum` |
+| `settings.theme.mode` | text | yes | one of `light`, `dark` |
+| `settings.language` | text or null | no |  |
+| `settings.start_page` | text or null | no |  |
+| `settings.data` | text or null | no |  |
 
 **Example**
 
 ```sh
 curl -X PUT 'http://localhost:8000/api/v1/reports/<id>/outline' \
   -H 'content-type: application/json' \
-  -d '{"row_version": 4, "pages": [{"id": "pg_4ffdcb965bd1", "widgets": [{"id": "wid_623e90c8ac71"}, {"id": "wid_cd98a6d1ca8e"}]}, {"id": "pg_5e9e20351cb2", "widgets": [{"id": "wid_9907512cf9a2"}]}, "…"]}'
+  -d '{"row_version": 4, "pages": [{"id": "pg_9bd70e21ff9e", "widgets": [{"id": "wid_e1e39999e613"}, {"id": "wid_9ce9f68babff"}]}, {"id": "pg_3b6bfbb13e84", "widgets": [{"id": "wid_d9df48325e5c"}]}, "…"]}'
 ```
 
 Answer `200`:
 
 ```json
 {
-  "id": "rep_d4a68890d0a2",
+  "id": "rep_b4f888517f36",
   "title": "Inflation in Kenya",
   "status": "outline",
   "row_version": 5,
-  "created_at": "2026-12-24T06:32:06Z",
-  "updated_at": "2026-12-24T06:32:06Z",
+  "created_at": "2026-12-25T02:20:43Z",
+  "updated_at": "2026-12-25T02:20:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1041,12 +1100,12 @@ Answer `200`:
   "current_version": null,
   "pages": [
     {
-      "id": "pg_4ffdcb965bd1",
+      "id": "pg_9bd70e21ff9e",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_623e90c8ac71",
+          "id": "wid_e1e39999e613",
           "type": "narrative",
           "title": "Text",
           "state": "planned",
@@ -1063,7 +1122,7 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_cd98a6d1ca8e",
+          "id": "wid_9ce9f68babff",
           "type": "chart",
           "title": "Inflation, consumer prices growth, 2015 to 2020",
           "state": "planned",
@@ -1097,12 +1156,12 @@ Answer `200`:
       ]
     },
     {
-      "id": "pg_5e9e20351cb2",
+      "id": "pg_3b6bfbb13e84",
       "title": "Data table",
       "columns": 1,
       "widgets": [
         {
-          "id": "wid_9907512cf9a2",
+          "id": "wid_d9df48325e5c",
           "type": "table",
           "title": "Inflation, consumer prices growth by year",
           "state": "planned",
@@ -1137,7 +1196,10 @@ Answer `200`:
     },
     "…"
   ],
-  "claims": {}
+  "claims": {},
+  "places": null,
+  "page_paths": null,
+  "…": "1 more"
 }
 ```
 
@@ -1213,6 +1275,26 @@ Answer `200`:
 | `widgets[].section.about` | text or null | no |  |
 | `widgets[].section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `widgets[].section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `widgets[].computations.id` | text | yes |  |
+| `widgets[].computations.type` | text | yes |  |
+| `widgets[].computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `widgets[].computations.across` | text | yes | one of `series`, `periods` |
+| `widgets[].computations.over` | text or null | yes |  |
+| `widgets[].computations.order` | text or null | yes |  |
+| `widgets[].computations.first` | Named or null | yes |  |
+| `widgets[].computations.second` | Named or null | yes |  |
+| `widgets[].computations.chart` | text or null | yes |  |
+| `widgets[].computations.unit` | Coded | yes |  |
+| `widgets[].computations.method` | text | yes |  |
+| `widgets[].computations.of` | list of Named | yes |  |
+| `widgets[].computations.periods` | list of text | yes |  |
+| `widgets[].computations.series` | list of ComputedSeries | yes |  |
+| `widgets[].computations.missing` | list of LeftOut | yes |  |
+| `widgets[].computations.notes` | list of Note | yes |  |
+| `widgets[].computations.inputs` | list of text | yes |  |
+| `widgets[].computations.citation` | text | yes |  |
+| `widgets[].computations.element_id` | text | yes |  |
 
 **Example**
 
@@ -1226,10 +1308,70 @@ Answer `201`:
 
 ```json
 {
-  "id": "pg_b5b2d31567a9",
+  "id": "pg_487b19b83a1b",
   "title": "Annex",
   "columns": 2,
   "widgets": []
+}
+```
+
+**Errors**
+
+- `404`: The ID names nothing, or it belongs to another author.
+- `422`: The request is not valid. `errors` names each field.
+- `409`: The state does not allow it, or the row version is stale.
+- `503`: Data360 or the AI model gave no answer.
+
+---
+
+### `PUT /reports/{id}/places`
+
+**Keeps the IDs of the pages and the sections of the canvas, by widget, and the address of each page.**
+
+It changes
+nothing the author wrote, so row_version and updated_at stay as they are.
+
+**Parameters**
+
+| Name | Type (where) | Required | What it is |
+|---|---|---|---|
+| `id` | text (path) | yes |  |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `places` | Places | yes |  |
+| `page_paths` | object or null | no |  |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `places` | Places | yes |  |
+| `page_paths` | object or null | no |  |
+
+**Example**
+
+```sh
+curl -X PUT 'http://localhost:8000/api/v1/reports/<id>/places' \
+  -H 'content-type: application/json' \
+  -d '{"places": {"wid_9ce9f68babff": {"page_id": "pag_3f2a9c1b7d40", "section_id": "sec_3f2a9c1b7d40"}}, "page_paths": {"pag_3f2a9c1b7d40": "/gdp-per-capita"}}'
+```
+
+Answer `200`:
+
+```json
+{
+  "places": {
+    "wid_9ce9f68babff": {
+      "page_id": "pag_3f2a9c1b7d40",
+      "section_id": "sec_3f2a9c1b7d40"
+    }
+  },
+  "page_paths": {
+    "pag_3f2a9c1b7d40": "/gdp-per-capita"
+  }
 }
 ```
 
@@ -1272,7 +1414,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_20ea190601c3"
+  "job_id": "job_b4fbc583d41b"
 }
 ```
 
@@ -1451,7 +1593,17 @@ The widgets stay as they are.
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
 | `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `pages[].widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
+| `places` | object or null | no | The IDs of the page and the section of the canvas each widget is on, by the ID of the widget. null until the editor saved them. |
+| `page_paths` | object or null | no | The address of each page of the canvas inside the application, by the ID of the page. |
+| `settings` | AppSettings or null | no | What the author chose for the application the report is published as. null until something was chosen. |
+| `settings.theme` | AppTheme or null | no |  |
+| `settings.theme.name` | text | yes | one of `ocean`, `forest`, `plum` |
+| `settings.theme.mode` | text | yes | one of `light`, `dark` |
+| `settings.language` | text or null | no |  |
+| `settings.start_page` | text or null | no |  |
+| `settings.data` | text or null | no |  |
 
 **Example**
 
@@ -1465,12 +1617,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_d4a68890d0a2",
+  "id": "rep_b4f888517f36",
   "title": "Inflation in Kenya",
   "status": "intake",
   "row_version": 3,
-  "created_at": "2026-12-24T06:32:06Z",
-  "updated_at": "2026-12-24T06:32:06Z",
+  "created_at": "2026-12-25T02:20:43Z",
+  "updated_at": "2026-12-25T02:20:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1520,7 +1672,10 @@ Answer `200`:
   "verified": null,
   "current_version": null,
   "pages": [],
-  "claims": {}
+  "claims": {},
+  "places": null,
+  "page_paths": null,
+  "…": "1 more"
 }
 ```
 
@@ -1611,7 +1766,17 @@ Answer `200`:
 | `pages[].widgets[].proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
 | `pages[].widgets[].layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
 | `pages[].widgets[].section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `pages[].widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
 | `claims` | Claims | no | Each claim in short, enough to label a number without another call. |
+| `places` | object or null | no | The IDs of the page and the section of the canvas each widget is on, by the ID of the widget. null until the editor saved them. |
+| `page_paths` | object or null | no | The address of each page of the canvas inside the application, by the ID of the page. |
+| `settings` | AppSettings or null | no | What the author chose for the application the report is published as. null until something was chosen. |
+| `settings.theme` | AppTheme or null | no |  |
+| `settings.theme.name` | text | yes | one of `ocean`, `forest`, `plum` |
+| `settings.theme.mode` | text | yes | one of `light`, `dark` |
+| `settings.language` | text or null | no |  |
+| `settings.start_page` | text or null | no |  |
+| `settings.data` | text or null | no |  |
 
 **Example**
 
@@ -1623,12 +1788,12 @@ Answer `200`:
 
 ```json
 {
-  "id": "rep_7e2d194d6331",
+  "id": "rep_8739e7120621",
   "title": "Inflation in Kenya and Uganda",
   "status": "outline",
   "row_version": 6,
-  "created_at": "2026-12-24T06:32:06Z",
-  "updated_at": "2026-12-24T06:32:06Z",
+  "created_at": "2026-12-25T02:20:43Z",
+  "updated_at": "2026-12-25T02:20:43Z",
   "owner": {
     "id": "usr_dev",
     "name": "Dev Author"
@@ -1682,12 +1847,12 @@ Answer `200`:
   "current_version": null,
   "pages": [
     {
-      "id": "pg_443f31e501bc",
+      "id": "pg_ec9288be50ae",
       "title": "Header and charts",
       "columns": 2,
       "widgets": [
         {
-          "id": "wid_206bd64ef964",
+          "id": "wid_fd77efbb6946",
           "type": "narrative",
           "title": "Text",
           "state": "planned",
@@ -1704,7 +1869,7 @@ Answer `200`:
           "…": "1 more"
         },
         {
-          "id": "wid_8fe30148877c",
+          "id": "wid_066f42043f54",
           "type": "chart",
           "title": "Inflation, consumer prices growth, 2015 to 2020",
           "state": "planned",
@@ -1738,12 +1903,12 @@ Answer `200`:
       ]
     },
     {
-      "id": "pg_dcf4a7f6fd5c",
+      "id": "pg_7ab473f92fae",
       "title": "Data table",
       "columns": 1,
       "widgets": [
         {
-          "id": "wid_3d1de0ec94d8",
+          "id": "wid_329d60b0f211",
           "type": "table",
           "title": "Inflation, consumer prices growth by year",
           "state": "planned",
@@ -1778,7 +1943,10 @@ Answer `200`:
     },
     "…"
   ],
-  "claims": {}
+  "claims": {},
+  "places": null,
+  "page_paths": null,
+  "…": "1 more"
 }
 ```
 
@@ -1856,6 +2024,13 @@ true. One that is left out is removed with its text. The widgets are not changed
 | `report.pages[].columns` | integer | yes |  |
 | `report.pages[].widgets` | list of Widget | yes |  |
 | `report.claims` | Claims | no | Each claim in short, enough to label a number without another call. |
+| `report.places` | object or null | no | The IDs of the page and the section of the canvas each widget is on, by the ID of the widget. null until the editor saved them. |
+| `report.page_paths` | object or null | no | The address of each page of the canvas inside the application, by the ID of the page. |
+| `report.settings` | AppSettings or null | no | What the author chose for the application the report is published as. null until something was chosen. |
+| `report.settings.theme` | AppTheme or null | no |  |
+| `report.settings.language` | text or null | no |  |
+| `report.settings.start_page` | text or null | no |  |
+| `report.settings.data` | text or null | no |  |
 | `job_id` | text or null | yes |  |
 
 **Example**
@@ -1871,12 +2046,12 @@ Answer `200`:
 ```json
 {
   "report": {
-    "id": "rep_d4a68890d0a2",
+    "id": "rep_b4f888517f36",
     "title": "Inflation in Kenya",
     "status": "draft",
-    "row_version": 11,
-    "created_at": "2026-12-24T06:32:06Z",
-    "updated_at": "2026-12-24T06:32:06Z",
+    "row_version": 12,
+    "created_at": "2026-12-25T02:20:43Z",
+    "updated_at": "2026-12-25T02:20:43Z",
     "owner": {
       "id": "usr_dev",
       "name": "Dev Author"
@@ -1941,18 +2116,18 @@ Answer `200`:
       "m": 30
     },
     "current_version": {
-      "id": "ver_e88e046b6de6",
+      "id": "ver_c8723db31019",
       "number": 1,
       "event": "generation_complete"
     },
     "pages": [
       {
-        "id": "pg_8ee7a8d4c319",
+        "id": "pg_09c5608c8f15",
         "title": "Opening",
         "columns": 1,
         "widgets": [
           {
-            "id": "wid_38076420a32f",
+            "id": "wid_d773f6d39b30",
             "type": "narrative",
             "title": "Introduction",
             "state": "generating",
@@ -1971,19 +2146,19 @@ Answer `200`:
         ]
       },
       {
-        "id": "pg_4ffdcb965bd1",
+        "id": "pg_9bd70e21ff9e",
         "title": "Header and charts",
         "columns": 2,
         "widgets": [
           {
-            "id": "wid_623e90c8ac71",
+            "id": "wid_e1e39999e613",
             "type": "narrative",
             "title": "Summary of the findings",
             "state": "draft",
             "width": "full",
             "row_version": 3,
             "schema_version": 1,
-            "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
+            "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 25, 2026.",
             "verified": {
               "n": 6,
               "m": 6
@@ -1999,7 +2174,7 @@ Answer `200`:
                       "text": "Inflation, consumer prices (annual % growth) in Kenya was "
                     },
                     {
-                      "claim": "clm_c0e5db6aa6c0",
+                      "claim": "clm_837d411018e7",
                       "display": "5.41",
                       "verified": true
                     },
@@ -2013,7 +2188,7 @@ Answer `200`:
                       "text": "Inflation, consumer prices (annual % growth) in Uganda was "
                     },
                     {
-                      "claim": "clm_f4cafd004dd2",
+                      "claim": "clm_4f7af10ef635",
                       "display": "3.31",
                       "verified": true
                     },
@@ -2027,14 +2202,14 @@ Answer `200`:
             "…": "1 more"
           },
           {
-            "id": "wid_cd98a6d1ca8e",
+            "id": "wid_9ce9f68babff",
             "type": "chart",
             "title": "Inflation, consumer prices growth, 2015 to 2020",
             "state": "draft",
             "width": "half",
             "row_version": 1,
             "schema_version": 1,
-            "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
+            "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 25, 2026.",
             "verified": {
               "n": 12,
               "m": 12
@@ -2078,19 +2253,20 @@ Answer `200`:
                     {
                       "x": "2015",
                       "y": 6.582154,
-                      "claim": "clm_09f095760096",
+                      "claim": "clm_998f6f4a561a",
                       "display": "6.58",
                       "verified": true
                     },
                     {
                       "x": "2016",
                       "y": 6.29725,
-                      "claim": "clm_8357ae2b3737",
+                      "claim": "clm_8f948da926b3",
                       "display": "6.30",
                       "verified": true
                     },
                     "…"
-                  ]
+                  ],
+                  "id": "ser_be70b3b875f6"
                 },
                 {
                   "name": "Uganda",
@@ -2099,34 +2275,35 @@ Answer `200`:
                     {
                       "x": "2015",
                       "y": 5.589686,
-                      "claim": "clm_a87a35048df9",
+                      "claim": "clm_57e3089a2770",
                       "display": "5.59",
                       "verified": true
                     },
                     {
                       "x": "2016",
                       "y": 5.706375,
-                      "claim": "clm_b215a1320825",
+                      "claim": "clm_4517bf3078de",
                       "display": "5.71",
                       "verified": true
                     },
                     "…"
-                  ]
+                  ],
+                  "id": "ser_ab1dde835062"
                 }
               ],
               "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
             },
             "insight": null,
             "proposal": null,
-            "…": "1 more"
+            "…": "2 more"
           }
         ]
       },
       "…"
     ],
     "claims": {
-      "clm_09f095760096": {
-        "id": "clm_09f095760096",
+      "clm_998f6f4a561a": {
+        "id": "clm_998f6f4a561a",
         "value": "6.582154",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2134,8 +2311,8 @@ Answer `200`:
         "period": "2015",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_8357ae2b3737": {
-        "id": "clm_8357ae2b3737",
+      "clm_8f948da926b3": {
+        "id": "clm_8f948da926b3",
         "value": "6.29725",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2143,8 +2320,8 @@ Answer `200`:
         "period": "2016",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_9e5bda4cff58": {
-        "id": "clm_9e5bda4cff58",
+      "clm_a6d0ef4b8d72": {
+        "id": "clm_a6d0ef4b8d72",
         "value": "8.00565",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2152,8 +2329,8 @@ Answer `200`:
         "period": "2017",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_bcd446f92877": {
-        "id": "clm_bcd446f92877",
+      "clm_e38a9b6d9fd6": {
+        "id": "clm_e38a9b6d9fd6",
         "value": "4.689806",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2161,8 +2338,8 @@ Answer `200`:
         "period": "2018",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_a6413c088202": {
-        "id": "clm_a6413c088202",
+      "clm_e2facf8b170d": {
+        "id": "clm_e2facf8b170d",
         "value": "5.239638",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2170,8 +2347,8 @@ Answer `200`:
         "period": "2019",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_c0e5db6aa6c0": {
-        "id": "clm_c0e5db6aa6c0",
+      "clm_837d411018e7": {
+        "id": "clm_837d411018e7",
         "value": "5.405162",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2179,8 +2356,8 @@ Answer `200`:
         "period": "2020",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_a87a35048df9": {
-        "id": "clm_a87a35048df9",
+      "clm_57e3089a2770": {
+        "id": "clm_57e3089a2770",
         "value": "5.589686",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2188,8 +2365,8 @@ Answer `200`:
         "period": "2015",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_b215a1320825": {
-        "id": "clm_b215a1320825",
+      "clm_4517bf3078de": {
+        "id": "clm_4517bf3078de",
         "value": "5.706375",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2197,8 +2374,8 @@ Answer `200`:
         "period": "2016",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_38674afb61b4": {
-        "id": "clm_38674afb61b4",
+      "clm_5cc2ada6632c": {
+        "id": "clm_5cc2ada6632c",
         "value": "5.209717",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2206,8 +2383,8 @@ Answer `200`:
         "period": "2017",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_5ab265e42f99": {
-        "id": "clm_5ab265e42f99",
+      "clm_e750fbe779dc": {
+        "id": "clm_e750fbe779dc",
         "value": "2.616012",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2215,8 +2392,8 @@ Answer `200`:
         "period": "2018",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_3b4a68bef948": {
-        "id": "clm_3b4a68bef948",
+      "clm_1ac5f664b83b": {
+        "id": "clm_1ac5f664b83b",
         "value": "2.867588",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2224,8 +2401,8 @@ Answer `200`:
         "period": "2019",
         "source": "Data360, public MCP endpoint"
       },
-      "clm_f4cafd004dd2": {
-        "id": "clm_f4cafd004dd2",
+      "clm_4f7af10ef635": {
+        "id": "clm_4f7af10ef635",
         "value": "3.313323",
         "unit": "Percentage change per annum",
         "indicator": "Inflation, consumer prices (annual % growth)",
@@ -2233,9 +2410,78 @@ Answer `200`:
         "period": "2020",
         "source": "Data360, public MCP endpoint"
       }
-    }
+    },
+    "places": null,
+    "page_paths": null,
+    "…": "1 more"
   },
-  "job_id": "job_e4ccb5fc3825"
+  "job_id": "job_6a0ad4d82bee"
+}
+```
+
+**Errors**
+
+- `404`: The ID names nothing, or it belongs to another author.
+- `422`: The request is not valid. `errors` names each field.
+- `409`: The state does not allow it, or the row version is stale.
+- `503`: Data360 or the AI model gave no answer.
+
+---
+
+### `PUT /reports/{id}/settings`
+
+**Saves the settings of the application the report is published as, all of them at once.**
+
+row_version stays as it is,
+so an edit of a widget made meanwhile is still taken.
+
+**Parameters**
+
+| Name | Type (where) | Required | What it is |
+|---|---|---|---|
+| `id` | text (path) | yes |  |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `theme` | AppTheme or null | no |  |
+| `theme.name` | text | yes | one of `ocean`, `forest`, `plum` |
+| `theme.mode` | text | yes | one of `light`, `dark` |
+| `language` | text or null | no |  |
+| `start_page` | text or null | no |  |
+| `data` | text or null | no |  |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `theme` | AppTheme or null | no |  |
+| `theme.name` | text | yes | one of `ocean`, `forest`, `plum` |
+| `theme.mode` | text | yes | one of `light`, `dark` |
+| `language` | text or null | no |  |
+| `start_page` | text or null | no |  |
+| `data` | text or null | no |  |
+
+**Example**
+
+```sh
+curl -X PUT 'http://localhost:8000/api/v1/reports/<id>/settings' \
+  -H 'content-type: application/json' \
+  -d '{"theme": {"name": "forest", "mode": "light"}, "start_page": "pag_3f2a9c1b7d40"}'
+```
+
+Answer `200`:
+
+```json
+{
+  "theme": {
+    "name": "forest",
+    "mode": "light"
+  },
+  "language": null,
+  "start_page": "pag_3f2a9c1b7d40",
+  "data": null
 }
 ```
 
@@ -2325,7 +2571,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "02d402d47d72"
+  "correlation_id": "e928510a3dd8"
 }
 ```
 
@@ -2345,7 +2591,7 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "02d402d47d72"
+  "correlation_id": "e928510a3dd8"
 }
 ```
 
@@ -2432,10 +2678,10 @@ Answer `200`:
 ```json
 [
   {
-    "id": "ver_e88e046b6de6",
+    "id": "ver_c8723db31019",
     "number": 1,
     "event": "generation_complete",
-    "created_at": "2026-12-24T06:32:06Z",
+    "created_at": "2026-12-25T02:20:43Z",
     "verified": {
       "n": 30,
       "m": 30

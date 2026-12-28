@@ -51,6 +51,7 @@ The numbers behind every chart, and the reading of a request typed in words.
 
 | Route | What it does |
 |---|---|
+| [`POST /data/compute`](data-and-requests.md#post-datacompute) | Works out new figures from values of the source: add, subtract, average, minimum, maximum, growth, share or rank |
 | [`POST /data/estimate`](data-and-requests.md#post-dataestimate) | About how many values a data query reads and how long that takes, without reading them |
 | [`POST /data/query`](data-and-requests.md#post-dataquery) | The values of one or more indicators for some economies and years |
 | [`POST /requests/correct`](data-and-requests.md#post-requestscorrect) | Has the AI model correct the spelling of what was typed into the text boxes of a request |
@@ -137,6 +138,7 @@ The canvas: pages, widgets, their layout, edits by hand and the proposals of the
 | [`POST /widgets`](pages-and-widgets.md#post-widgets) | Adds a widget at the end of a page: an empty text to write in, or one that a job fills from the data |
 | [`PATCH /widgets/{id}`](pages-and-widgets.md#patch-widgetsid) | Changes the title, the width or the layout of a widget |
 | [`POST /widgets/{id}/assist`](pages-and-widgets.md#post-widgetsidassist) | Asks the AI model to change one widget |
+| [`PUT /widgets/{id}/computation`](pages-and-widgets.md#put-widgetsidcomputation) | Has a widget show what is worked out from the figures of one element, or its own figures again |
 | [`GET /widgets/{id}/draft`](pages-and-widgets.md#get-widgetsiddraft) | Read Widget |
 | [`PATCH /widgets/{id}/draft`](pages-and-widgets.md#patch-widgetsiddraft) | Save Edit |
 | [`PUT /widgets/{id}/draft`](pages-and-widgets.md#put-widgetsiddraft) | The same as PATCH /widgets/{id}/draft: saves what the author changed in the content of the widget |
@@ -161,11 +163,13 @@ Create a report, its request and plan, generate it, finalise it.
 | [`POST /reports/{id}/outline`](reports.md#post-reportsidoutline) | Start Plan Job |
 | [`PUT /reports/{id}/outline`](reports.md#put-reportsidoutline) | Save Outline |
 | [`POST /reports/{id}/pages`](reports.md#post-reportsidpages) | Adds an empty page before the page named in before, or after the last one |
+| [`PUT /reports/{id}/places`](reports.md#put-reportsidplaces) | Keeps the IDs of the pages and the sections of the canvas, by widget, and the address of each page |
 | [`POST /reports/{id}/plan`](reports.md#post-reportsidplan) | Proposes the pages and the widgets of the report from its request |
 | [`GET /reports/{id}/proposals`](reports.md#get-reportsidproposals) | Every proposal made in the report, newest first |
 | [`PATCH /reports/{id}/request`](reports.md#patch-reportsidrequest) | Changes any part of the request of a report, or puts the defaults back (clear: true) |
 | [`POST /reports/{id}/restore`](reports.md#post-reportsidrestore) | Restore Report |
 | [`PUT /reports/{id}/sections`](reports.md#put-reportsidsections) | Makes a draft an organized report: puts the sections around its widgets, in the order sent, and starts a job that writes them |
+| [`PUT /reports/{id}/settings`](reports.md#put-reportsidsettings) | Saves the settings of the application the report is published as, all of them at once |
 | [`GET /reports/{id}/suggestions`](reports.md#get-reportsidsuggestions) | What the last run suggested, without what the report has since taken |
 | [`POST /reports/{id}/suggestions`](reports.md#post-reportsidsuggestions) | Asks the AI model which widgets are worth adding to a draft |
 | [`GET /reports/{id}/usage`](reports.md#get-reportsidusage) | What the AI model was used for on one report, over its whole life |

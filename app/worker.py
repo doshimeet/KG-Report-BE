@@ -63,8 +63,8 @@ def run(job_id: str) -> None:
         report = session.get(db.Report, job.report_id)
         job.status, job.updated_at = "running", db.now()
         session.commit()
-        log.info("job %s (%s) taken off %s, request %s", job_id, job.kind, queue.QUEUES[job.kind], job.correlation_id)
-        work, status_when_done, event = JOBS[job.kind]
+        log.info("job %s (%s) taken off %s, request %s", job_id, job.type, queue.QUEUES[job.type], job.correlation_id)
+        work, status_when_done, event = JOBS[job.type]
         # A job that was waiting when AI work was stopped runs without the model.
         model.stopped = usage.stopped(session)
         model.used.clear()
@@ -99,11 +99,11 @@ def run(job_id: str) -> None:
                 for widget in page.widgets:
                     if widget.state == "generating":
                         widget.state, widget.stage = "planned" if widget.content is None else "draft", None
-            if job.kind == "export":
+            if job.type == "export":
                 session.get(db.Export, job.export_id).status = "failed"
-            elif job.kind != "suggest":
+            elif job.type != "suggest":
                 # Work on one widget leaves the report a draft. A whole plan or generate job puts it back a step.
-                db.touch(session, report, status="draft" if job.widget_id or job.kind == "sections" else "outline" if report.pages else "intake")
+                db.touch(session, report, status="draft" if job.widget_id or job.type == "sections" else "outline" if report.pages else "intake")
         finally:
             data360.in_job.reset(job_token)
         model.stopped = False
@@ -125,7 +125,7 @@ def claim(names: list[str]) -> str | None:
     free = ~select(other.id).where(other.report_id == db.Job.report_id, other.held.is_(True)).exists()
     with db.open_session() as session:
         at_work = dict(session.execute(select(db.Job.owner_id, func.count()).where(db.Job.held.is_(True)).group_by(db.Job.owner_id)).all())
-        waiting = session.execute(select(db.Job.id, db.Job.owner_id).where(db.Job.status == "queued", db.Job.kind.in_(kinds), free)
+        waiting = session.execute(select(db.Job.id, db.Job.owner_id).where(db.Job.status == "queued", db.Job.type.in_(kinds), free)
                                   .order_by(db.Job.created_at)).all()
         # The sort keeps the order of time among those with as many.
         for job_id, _ in sorted(waiting, key=lambda job: at_work.get(job.owner_id, 0))[:5]:
@@ -142,8 +142,8 @@ def requeue(names: list[str]) -> int:
     before the workers start, and "python -m app.worker" is meant to run once, so a job that is running then has no worker."""
     kinds = [kind for kind, name in queue.QUEUES.items() if name in names]
     with db.open_session() as session:
-        done = session.execute(update(db.Job).where(db.Job.status == "running", db.Job.kind.in_(kinds)).values(status="queued"))
-        session.execute(update(db.Job).where(db.Job.held.is_(True), db.Job.kind.in_(kinds)).values(held=None))
+        done = session.execute(update(db.Job).where(db.Job.status == "running", db.Job.type.in_(kinds)).values(status="queued"))
+        session.execute(update(db.Job).where(db.Job.held.is_(True), db.Job.type.in_(kinds)).values(held=None))
         session.commit()
         return done.rowcount
 

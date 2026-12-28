@@ -35,7 +35,7 @@ The example files are in `examples/`. Back-end tests will check responses agains
 | Widget `type` | `kpi`, `narrative`, `chart`, `table` |
 | Widget `width` | `full`, `half`, `third` |
 | Job `status` | `queued`, `running`, `succeeded`, `failed`, `cancelled` |
-| Job `kind` | `plan`, `generate`, `assist`, `suggest`, `export` |
+| Job `type` | `plan`, `generate`, `assist`, `suggest`, `export` |
 | Proposal `status` | `pending`, `accepted`, `rejected` |
 
 A job that failed carries `error` with a `code` and a `message`, and the report goes back to the status it had before. Otherwise `error` is null.

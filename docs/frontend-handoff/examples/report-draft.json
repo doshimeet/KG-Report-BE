@@ -210,6 +210,7 @@
               {
                 "name": "Kenya",
                 "economy": "KEN",
+                "id": "ser_3f2a9c1b7d40",
                 "points": [
                   {
                     "x": "2019",
@@ -370,6 +371,9 @@
       ]
     }
   ],
+  "places": null,
+  "page_paths": null,
+  "settings": null,
   "claims": {
     "clm_2019": {
       "id": "clm_2019",

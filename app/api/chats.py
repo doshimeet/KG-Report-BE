@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 
-from app import builders, catalog, chat, db, structure, verifier
+from app import builders, catalog, chat, db, ids, structure, verifier
 from app.api.documents import own_document
 from app.api.reports import lay_out, own_report
 from app.auth import Caller
@@ -31,8 +31,8 @@ def out(row: db.Message) -> dict:
     body = row.body or {}
     return {"id": row.id, "role": row.role, "at": row.at, "text": row.text, "status": row.status, "agent": body.get("agent"),
             "model": body.get("model"), "model_note": body.get("model_note"), "quotes": body.get("quotes") or [], "question": body.get("question"),
-            "request": body.get("request"), "widgets": body.get("widgets") or [], "added": body.get("added") or {},
-            "error": body.get("error"), "steps": body.get("steps") or [], "changes": body.get("changes") or [],
+            "request": body.get("request"), "widgets": [ids.identified(widget) for widget in body.get("widgets") or []], "added": body.get("added") or {},
+            "error": body.get("error"), "steps": [ids.typed(step) for step in body.get("steps") or []], "changes": body.get("changes") or [],
             "suggestions": body.get("suggestions") or [], "closing": body.get("closing")}
 
 
@@ -60,7 +60,7 @@ def create_chat(body: NewChat, user: Caller, session: db.Db) -> ChatOut:
                   document_id=body.document_id, created_at=now, updated_at=now)
     if report and body.introduce:
         # What the newest job of the report did, to show how it was made.
-        job = session.scalars(select(db.Job).where(db.Job.report_id == report.id, db.Job.kind == "generate")
+        job = session.scalars(select(db.Job).where(db.Job.report_id == report.id, db.Job.type == "generate")
                               .order_by(db.Job.created_at.desc()).limit(1)).first()
         chat.introduce(row, report, job.steps if job else [])
     session.add(row)
@@ -152,7 +152,7 @@ def stream(chat_id: str, message_id: str):
         with db.open_session() as session:
             message = session.get(db.Message, message_id)
             status, shown = message.status, out(message) if message.status != "streaming" else None
-            doing = (message.body or {}).get("steps") or []
+            doing = [ids.typed(step) for step in (message.body or {}).get("steps") or []]
         if status != "streaming":
             break
         if doing != told:
@@ -261,7 +261,7 @@ def add_from_chat(id: str, body: FromChat, request: Request, user: Caller, sessi
         remap[old] = known[data["fingerprint"]] = new
         session.add(db.Claim(id=new, report_id=report.id, data=data | {"id": new}))
     added = []
-    for widget in chosen:
+    for widget in map(ids.copied, chosen):
         content = json.loads(json.dumps(widget["content"]))
         content = json.loads(replace_ids(json.dumps(content), remap))
         made = [stored[old] | {"id": remap[old]} for old in claim_ids(widget["content"]) if old in stored]
