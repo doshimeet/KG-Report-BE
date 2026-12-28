@@ -12,7 +12,8 @@ router = APIRouter()
 
 @router.get("/claims/{id}")
 def read_claim(id: str, user: Caller, session: db.Db) -> Claim:
-    """One claim: a value of a widget, or a value that a data query gave (POST /data/query)."""
+    """One claim: a value of a widget, or a value that a data query gave (POST /data/query).
+    A figure that was calculated has calculation, with the IDs of the claims it was worked out from."""
     claim = session.get(db.Claim, id)
     if claim is not None and session.get(db.Report, claim.report_id).owner_id == user.id:
         return claim.data | {"verdict": claim.verdict}
@@ -28,6 +29,6 @@ def read_widget_claims(id: str, user: Caller, session: db.Db) -> list[Claim]:
     """The claims of the numbers one widget shows, so the evidence panel needs no call for each number."""
     from app.verifier import marks
     widget, report = own_widget(session, user, id)
-    named = dict.fromkeys(claim for claim, _ in marks([widget.content, widget.insight]))
+    named = dict.fromkeys(claim for claim, _ in marks([widget.content, widget.insight, widget.computations]))
     rows = {row.id: row for row in report.claim_rows}
     return [rows[claim].data | {"verdict": rows[claim].verdict} for claim in named if claim in rows]

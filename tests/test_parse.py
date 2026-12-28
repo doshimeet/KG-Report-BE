@@ -57,7 +57,7 @@ def test_an_answer_that_adds_nothing_asks_again_and_says_it_was_unclear(client):
 def test_a_name_with_no_match_is_listed_and_never_guessed(client):
     body = say(client, "inflation in Atlantis and Kenya, 2015 to 2020")
     assert [e["code"] for e in body["fields"]["economies"]] == ["KEN"]
-    assert {"kind": "economy", "name": "Atlantis"} in body["unresolved"]
+    assert {"type": "economy", "name": "Atlantis"} in body["unresolved"]
 
 
 def test_you_choose_lets_the_assistant_pick_the_years(client):

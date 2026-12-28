@@ -67,6 +67,26 @@ The canvas: pages, widgets, their layout, edits by hand and the proposals of the
 | `widgets[].section.about` | text or null | no |  |
 | `widgets[].section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `widgets[].section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `widgets[].computations.id` | text | yes |  |
+| `widgets[].computations.type` | text | yes |  |
+| `widgets[].computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `widgets[].computations.across` | text | yes | one of `series`, `periods` |
+| `widgets[].computations.over` | text or null | yes |  |
+| `widgets[].computations.order` | text or null | yes |  |
+| `widgets[].computations.first` | Named or null | yes |  |
+| `widgets[].computations.second` | Named or null | yes |  |
+| `widgets[].computations.chart` | text or null | yes |  |
+| `widgets[].computations.unit` | Coded | yes |  |
+| `widgets[].computations.method` | text | yes |  |
+| `widgets[].computations.of` | list of Named | yes |  |
+| `widgets[].computations.periods` | list of text | yes |  |
+| `widgets[].computations.series` | list of ComputedSeries | yes |  |
+| `widgets[].computations.missing` | list of LeftOut | yes |  |
+| `widgets[].computations.notes` | list of Note | yes |  |
+| `widgets[].computations.inputs` | list of text | yes |  |
+| `widgets[].computations.citation` | text | yes |  |
+| `widgets[].computations.element_id` | text | yes |  |
 
 **Example**
 
@@ -80,7 +100,7 @@ Answer `200`:
 
 ```json
 {
-  "id": "pg_b5b2d31567a9",
+  "id": "pg_487b19b83a1b",
   "title": "Annex A",
   "columns": 2,
   "widgets": []
@@ -169,13 +189,33 @@ widgets is the whole page in its new order. A widget of another page of the repo
 | `widgets[].section.about` | text or null | no |  |
 | `widgets[].section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `widgets[].section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `widgets[].computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `widgets[].computations.id` | text | yes |  |
+| `widgets[].computations.type` | text | yes |  |
+| `widgets[].computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `widgets[].computations.across` | text | yes | one of `series`, `periods` |
+| `widgets[].computations.over` | text or null | yes |  |
+| `widgets[].computations.order` | text or null | yes |  |
+| `widgets[].computations.first` | Named or null | yes |  |
+| `widgets[].computations.second` | Named or null | yes |  |
+| `widgets[].computations.chart` | text or null | yes |  |
+| `widgets[].computations.unit` | Coded | yes |  |
+| `widgets[].computations.method` | text | yes |  |
+| `widgets[].computations.of` | list of Named | yes |  |
+| `widgets[].computations.periods` | list of text | yes |  |
+| `widgets[].computations.series` | list of ComputedSeries | yes |  |
+| `widgets[].computations.missing` | list of LeftOut | yes |  |
+| `widgets[].computations.notes` | list of Note | yes |  |
+| `widgets[].computations.inputs` | list of text | yes |  |
+| `widgets[].computations.citation` | text | yes |  |
+| `widgets[].computations.element_id` | text | yes |  |
 
 **Example**
 
 ```sh
 curl -X PATCH 'http://localhost:8000/api/v1/pages/<id>/layout' \
   -H 'content-type: application/json' \
-  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_38076420a32f", "width": "full"}]}'
+  -d '{"title": "Header and charts", "columns": 2, "widgets": [{"id": "wid_d773f6d39b30", "width": "full"}]}'
 ```
 
 Answer `422`:
@@ -187,11 +227,11 @@ Answer `422`:
   "status": 422,
   "code": "validation",
   "detail": "One field needs a change.",
-  "correlation_id": "6d671bcf267c",
+  "correlation_id": "80b3ffa07c48",
   "errors": [
     {
       "field": "widgets",
-      "message": "The page also holds wid_623e90c8ac71, wid_cd98a6d1ca8e, wid_e5b1391b23ac, wid_9d7701b99598. Send every widget of the page."
+      "message": "The page also holds wid_e1e39999e613, wid_9ce9f68babff, wid_ca3e234648ef, wid_236ea27a14bb. Send every widget of the page."
     }
   ]
 }
@@ -213,11 +253,11 @@ Example of `422`:
   "status": 422,
   "code": "validation",
   "detail": "One field needs a change.",
-  "correlation_id": "6d671bcf267c",
+  "correlation_id": "80b3ffa07c48",
   "errors": [
     {
       "field": "widgets",
-      "message": "The page also holds wid_623e90c8ac71, wid_cd98a6d1ca8e, wid_e5b1391b23ac, wid_9d7701b99598. Send every widget of the page."
+      "message": "The page also holds wid_e1e39999e613, wid_9ce9f68babff, wid_ca3e234648ef, wid_236ea27a14bb. Send every widget of the page."
     }
   ]
 }
@@ -307,6 +347,7 @@ null
 | `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
+| `plan.elements[].id` | text or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -329,6 +370,43 @@ null
 | `section.about` | text or null | no |  |
 | `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `computations.id` | text | yes |  |
+| `computations.type` | text | yes |  |
+| `computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `computations.across` | text | yes | one of `series`, `periods` |
+| `computations.over` | text or null | yes |  |
+| `computations.order` | text or null | yes |  |
+| `computations.first` | Named or null | yes |  |
+| `computations.first.id` | text | yes |  |
+| `computations.first.name` | text | yes |  |
+| `computations.second` | Named or null | yes |  |
+| `computations.second.id` | text | yes |  |
+| `computations.second.name` | text | yes |  |
+| `computations.chart` | text or null | yes |  |
+| `computations.unit` | Coded | yes |  |
+| `computations.unit.code` | text | yes |  |
+| `computations.unit.name` | text | yes |  |
+| `computations.method` | text | yes |  |
+| `computations.of` | list of Named | yes |  |
+| `computations.of[].id` | text | yes |  |
+| `computations.of[].name` | text | yes |  |
+| `computations.periods` | list of text | yes |  |
+| `computations.series` | list of ComputedSeries | yes |  |
+| `computations.series[].id` | text | yes |  |
+| `computations.series[].name` | text or null | yes |  |
+| `computations.series[].economy` | Coded or null | yes |  |
+| `computations.series[].points` | list of ComputedPoint | yes |  |
+| `computations.missing` | list of LeftOut | yes |  |
+| `computations.missing[].period` | text | yes |  |
+| `computations.missing[].series` | list of text | yes |  |
+| `computations.missing[].reason` | text | yes | one of `no-value`, `covers-less`, `base-not-positive` |
+| `computations.notes` | list of Note | yes |  |
+| `computations.notes[].code` | text | yes | one of `rates-added`, `includes-group` |
+| `computations.notes[].text` | text | yes |  |
+| `computations.inputs` | list of text | yes |  |
+| `computations.citation` | text | yes |  |
+| `computations.element_id` | text | yes |  |
 
 **Example**
 
@@ -340,7 +418,7 @@ Answer `201`:
 
 ```json
 {
-  "id": "wid_e5b1391b23ac",
+  "id": "wid_ca3e234648ef",
   "type": "combined",
   "title": "Notes",
   "state": "draft",
@@ -357,12 +435,14 @@ Answer `201`:
   "content": {
     "elements": [
       {
+        "id": "elm_02964acc6193",
         "type": "narrative",
         "content": {
           "blocks": []
         }
       },
       {
+        "id": "elm_af2d5a132906",
         "type": "narrative",
         "content": {
           "blocks": []
@@ -431,6 +511,7 @@ Answer `201`:
 | `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
+| `plan.elements[].id` | text or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -453,6 +534,43 @@ Answer `201`:
 | `section.about` | text or null | no |  |
 | `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `computations.id` | text | yes |  |
+| `computations.type` | text | yes |  |
+| `computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `computations.across` | text | yes | one of `series`, `periods` |
+| `computations.over` | text or null | yes |  |
+| `computations.order` | text or null | yes |  |
+| `computations.first` | Named or null | yes |  |
+| `computations.first.id` | text | yes |  |
+| `computations.first.name` | text | yes |  |
+| `computations.second` | Named or null | yes |  |
+| `computations.second.id` | text | yes |  |
+| `computations.second.name` | text | yes |  |
+| `computations.chart` | text or null | yes |  |
+| `computations.unit` | Coded | yes |  |
+| `computations.unit.code` | text | yes |  |
+| `computations.unit.name` | text | yes |  |
+| `computations.method` | text | yes |  |
+| `computations.of` | list of Named | yes |  |
+| `computations.of[].id` | text | yes |  |
+| `computations.of[].name` | text | yes |  |
+| `computations.periods` | list of text | yes |  |
+| `computations.series` | list of ComputedSeries | yes |  |
+| `computations.series[].id` | text | yes |  |
+| `computations.series[].name` | text or null | yes |  |
+| `computations.series[].economy` | Coded or null | yes |  |
+| `computations.series[].points` | list of ComputedPoint | yes |  |
+| `computations.missing` | list of LeftOut | yes |  |
+| `computations.missing[].period` | text | yes |  |
+| `computations.missing[].series` | list of text | yes |  |
+| `computations.missing[].reason` | text | yes | one of `no-value`, `covers-less`, `base-not-positive` |
+| `computations.notes` | list of Note | yes |  |
+| `computations.notes[].code` | text | yes | one of `rates-added`, `includes-group` |
+| `computations.notes[].text` | text | yes |  |
+| `computations.inputs` | list of text | yes |  |
+| `computations.citation` | text | yes |  |
+| `computations.element_id` | text | yes |  |
 
 **Example**
 
@@ -469,7 +587,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "f02ed717a2e7"
+  "correlation_id": "a05951d6baf3"
 }
 ```
 
@@ -489,7 +607,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "f02ed717a2e7"
+  "correlation_id": "a05951d6baf3"
 }
 ```
 
@@ -539,7 +657,7 @@ Answer `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "4565dab9f280"
+  "correlation_id": "7a8258d724f2"
 }
 ```
 
@@ -559,7 +677,7 @@ Example of `404`:
   "status": 404,
   "code": "not_found",
   "detail": "No proposal has this ID.",
-  "correlation_id": "4565dab9f280"
+  "correlation_id": "7a8258d724f2"
 }
 ```
 
@@ -643,6 +761,26 @@ Example of `404`:
 | `widget.section.about` | text or null | no |  |
 | `widget.section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `widget.section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `widget.computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `widget.computations.id` | text | yes |  |
+| `widget.computations.type` | text | yes |  |
+| `widget.computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `widget.computations.across` | text | yes | one of `series`, `periods` |
+| `widget.computations.over` | text or null | yes |  |
+| `widget.computations.order` | text or null | yes |  |
+| `widget.computations.first` | Named or null | yes |  |
+| `widget.computations.second` | Named or null | yes |  |
+| `widget.computations.chart` | text or null | yes |  |
+| `widget.computations.unit` | Coded | yes |  |
+| `widget.computations.method` | text | yes |  |
+| `widget.computations.of` | list of Named | yes |  |
+| `widget.computations.periods` | list of text | yes |  |
+| `widget.computations.series` | list of ComputedSeries | yes |  |
+| `widget.computations.missing` | list of LeftOut | yes |  |
+| `widget.computations.notes` | list of Note | yes |  |
+| `widget.computations.inputs` | list of text | yes |  |
+| `widget.computations.citation` | text | yes |  |
+| `widget.computations.element_id` | text | yes |  |
 | `job_id` | text or null | yes |  |
 
 **Example**
@@ -650,7 +788,7 @@ Example of `404`:
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/widgets' \
   -H 'content-type: application/json' \
-  -d '{"page_id": "pg_4ffdcb965bd1", "type": "narrative", "by_hand": true, "title": "Notes"}'
+  -d '{"page_id": "pg_9bd70e21ff9e", "type": "narrative", "by_hand": true, "title": "Notes"}'
 ```
 
 Answer `201`:
@@ -658,7 +796,7 @@ Answer `201`:
 ```json
 {
   "widget": {
-    "id": "wid_e5b1391b23ac",
+    "id": "wid_ca3e234648ef",
     "type": "narrative",
     "title": "Notes",
     "state": "draft",
@@ -750,6 +888,7 @@ The content stays, so no new version of the widget is made.
 | `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
+| `plan.elements[].id` | text or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -772,6 +911,43 @@ The content stays, so no new version of the widget is made.
 | `section.about` | text or null | no |  |
 | `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `computations.id` | text | yes |  |
+| `computations.type` | text | yes |  |
+| `computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `computations.across` | text | yes | one of `series`, `periods` |
+| `computations.over` | text or null | yes |  |
+| `computations.order` | text or null | yes |  |
+| `computations.first` | Named or null | yes |  |
+| `computations.first.id` | text | yes |  |
+| `computations.first.name` | text | yes |  |
+| `computations.second` | Named or null | yes |  |
+| `computations.second.id` | text | yes |  |
+| `computations.second.name` | text | yes |  |
+| `computations.chart` | text or null | yes |  |
+| `computations.unit` | Coded | yes |  |
+| `computations.unit.code` | text | yes |  |
+| `computations.unit.name` | text | yes |  |
+| `computations.method` | text | yes |  |
+| `computations.of` | list of Named | yes |  |
+| `computations.of[].id` | text | yes |  |
+| `computations.of[].name` | text | yes |  |
+| `computations.periods` | list of text | yes |  |
+| `computations.series` | list of ComputedSeries | yes |  |
+| `computations.series[].id` | text | yes |  |
+| `computations.series[].name` | text or null | yes |  |
+| `computations.series[].economy` | Coded or null | yes |  |
+| `computations.series[].points` | list of ComputedPoint | yes |  |
+| `computations.missing` | list of LeftOut | yes |  |
+| `computations.missing[].period` | text | yes |  |
+| `computations.missing[].series` | list of text | yes |  |
+| `computations.missing[].reason` | text | yes | one of `no-value`, `covers-less`, `base-not-positive` |
+| `computations.notes` | list of Note | yes |  |
+| `computations.notes[].code` | text | yes | one of `rates-added`, `includes-group` |
+| `computations.notes[].text` | text | yes |  |
+| `computations.inputs` | list of text | yes |  |
+| `computations.citation` | text | yes |  |
+| `computations.element_id` | text | yes |  |
 
 **Example**
 
@@ -785,14 +961,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_cd98a6d1ca8e",
+  "id": "wid_9ce9f68babff",
   "type": "chart",
   "title": "Inflation, consumer prices growth, 2015 to 2020",
   "state": "draft",
   "width": "half",
   "row_version": 1,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 25, 2026.",
   "verified": {
     "n": 12,
     "m": 12
@@ -836,19 +1012,20 @@ Answer `200`:
           {
             "x": "2015",
             "y": 6.582154,
-            "claim": "clm_09f095760096",
+            "claim": "clm_998f6f4a561a",
             "display": "6.58",
             "verified": true
           },
           {
             "x": "2016",
             "y": 6.29725,
-            "claim": "clm_8357ae2b3737",
+            "claim": "clm_8f948da926b3",
             "display": "6.30",
             "verified": true
           },
           "…"
-        ]
+        ],
+        "id": "ser_be70b3b875f6"
       },
       {
         "name": "Uganda",
@@ -857,26 +1034,27 @@ Answer `200`:
           {
             "x": "2015",
             "y": 5.589686,
-            "claim": "clm_a87a35048df9",
+            "claim": "clm_57e3089a2770",
             "display": "5.59",
             "verified": true
           },
           {
             "x": "2016",
             "y": 5.706375,
-            "claim": "clm_b215a1320825",
+            "claim": "clm_4517bf3078de",
             "display": "5.71",
             "verified": true
           },
           "…"
-        ]
+        ],
+        "id": "ser_ab1dde835062"
       }
     ],
     "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
   },
   "insight": null,
   "proposal": null,
-  "…": "1 more"
+  "…": "2 more"
 }
 ```
 
@@ -930,7 +1108,7 @@ Answer `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "8167fe121ecc"
+  "correlation_id": "2e40259ab86e"
 }
 ```
 
@@ -950,9 +1128,257 @@ Example of `503`:
   "status": 503,
   "code": "model_unavailable",
   "detail": "This request needs the AI model.",
-  "correlation_id": "8167fe121ecc"
+  "correlation_id": "2e40259ab86e"
 }
 ```
+
+---
+
+### `PUT /widgets/{id}/computation`
+
+**Has a widget show what is worked out from the figures of one element, or its own figures again.**
+
+The figures of the element stay as they
+are and so does row_version. The computation is worked out again whenever they change, and taken out when they are gone.
+
+**Parameters**
+
+| Name | Type (where) | Required | What it is |
+|---|---|---|---|
+| `id` | text (path) | yes |  |
+
+**Request body** (`application/json`)
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `element_id` | text or null | no |  |
+| `computation` | ComputeQuery or null | yes |  |
+| `computation.operation` | text | yes | What to work out. There is a fixed list, and no formula can be sent.; one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `computation.claim_ids` | list of text or null | no | The values to work from: claims of your reports, or of your data queries. Send these or query. |
+| `computation.query` | DataQuery or null | no | A data query whose values are read and then worked with. |
+| `computation.query.indicators` | list of IndicatorKey | yes | The indicators to read, each as a database and an indicator ID (see GET /lookup/indicators). |
+| `computation.query.economies` | list of text | yes | Economy codes (ISO 3166 alpha-3 such as KEN, or a group code such as LIC). Name each once. |
+| `computation.query.period` | Period | yes | The first and the last year, both included. from_month and to_month narrow it to months, for the indicators that have monthly values. |
+| `computation.query.filters` | object or null | no | One value of a dimension, for example {"SEX": "_T"}. Left out, the totals. The values: GET /indicators/{database_id}/{indicator_id}/dimensions. |
+| `computation.query.latest_only` | true or false | no | true gives the last year with a value for each economy, for a key figure. |
+| `computation.across` | text or null | no |  |
+| `computation.over` | text or null | no |  |
+| `computation.order` | text or null | no |  |
+| `computation.first` | text or null | no |  |
+| `computation.second` | text or null | no |  |
+| `computation.chart` | text or null | no |  |
+
+**Answer** `200` Successful Response
+
+| Field | Type | Required | What it is |
+|---|---|---|---|
+| `id` | text | yes |  |
+| `type` | text | yes | kpi (key figures), narrative (text), chart, table, map, image or combined (several elements in one widget).; one of `kpi`, `narrative`, `chart`, `table`, `map`, `image`, `combined` |
+| `title` | text | yes |  |
+| `state` | text | yes | planned (no data yet), generating, failed, draft, finalised or hidden.; one of `planned`, `generating`, `failed`, `draft`, `finalised`, `hidden` |
+| `width` | text | yes | full, half or third of the page.; one of `full`, `half`, `third` |
+| `row_version` | integer | yes | Send it back with an edit. A stale one answers 409. |
+| `schema_version` | integer | yes |  |
+| `source_line` | text or null | no | Where the numbers come from and when they were fetched. |
+| `verified` | Verified or null | no | n numbers match their claim, of m numbers shown. |
+| `verified.n` | integer | yes |  |
+| `verified.m` | integer | yes |  |
+| `failure` | object or null | no | Why the widget could not be built, and whether another try may help. |
+| `plan` | BuiltPlan or WidgetPlan or null | no | The indicator, the economies and the years the widget shows. |
+| `plan.indicator` | IndicatorPlan | yes |  |
+| `plan.indicator.source` | text | no |  |
+| `plan.indicator.database` | text | yes |  |
+| `plan.indicator.id` | text | yes |  |
+| `plan.indicator.name` | text | yes |  |
+| `plan.economies` | list of text | yes |  |
+| `plan.period` | Period | yes |  |
+| `plan.period.from` | integer | yes |  |
+| `plan.period.to` | integer | yes |  |
+| `plan.period.from_month` | integer or null | no |  |
+| `plan.period.to_month` | integer or null | no |  |
+| `plan.elements` | list of PlannedElement | yes |  |
+| `plan.elements[].type` | text | yes | one of `kpi`, `narrative`, `chart`, `table`, `map`, `image` |
+| `plan.elements[].chart_type` | text or null | no |  |
+| `plan.elements[].figures` | text or null | no |  |
+| `plan.elements[].topic` | text or null | no |  |
+| `plan.elements[].beside` | true or false or null | no |  |
+| `plan.elements[].indicator` | IndicatorPlan or null | no |  |
+| `plan.elements[].id` | text or null | no |  |
+| `content` | object or null | no | What the widget shows. Its shape depends on the type. |
+| `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
+| `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
+| `proposal.id` | text | yes |  |
+| `proposal.widget_id` | text | yes |  |
+| `proposal.instruction` | text | yes |  |
+| `proposal.status` | text | yes | one of `pending`, `accepted`, `rejected` |
+| `proposal.title` | text or null | yes |  |
+| `proposal.content` | object or null | yes |  |
+| `proposal.insight` | object or null | yes |  |
+| `proposal.verified` | Verified or null | yes |  |
+| `proposal.verified.n` | integer | yes |  |
+| `proposal.verified.m` | integer | yes |  |
+| `proposal.created_at` | text | yes |  |
+| `proposal.decided_at` | text or null | yes |  |
+| `layout` | object or null | no | width_px, height_px, page_break_before, row_break_before and sections. Layout only: it makes no new version. |
+| `section` | SectionOfReport or null | no | Which section of the report this text is, such as the introduction. Its heading is the title. Left out for any other widget. |
+| `section.id` | text | yes |  |
+| `section.title` | text | yes |  |
+| `section.about` | text or null | no |  |
+| `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
+| `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `computations.id` | text | yes |  |
+| `computations.type` | text | yes |  |
+| `computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `computations.across` | text | yes | one of `series`, `periods` |
+| `computations.over` | text or null | yes |  |
+| `computations.order` | text or null | yes |  |
+| `computations.first` | Named or null | yes |  |
+| `computations.first.id` | text | yes |  |
+| `computations.first.name` | text | yes |  |
+| `computations.second` | Named or null | yes |  |
+| `computations.second.id` | text | yes |  |
+| `computations.second.name` | text | yes |  |
+| `computations.chart` | text or null | yes |  |
+| `computations.unit` | Coded | yes |  |
+| `computations.unit.code` | text | yes |  |
+| `computations.unit.name` | text | yes |  |
+| `computations.method` | text | yes |  |
+| `computations.of` | list of Named | yes |  |
+| `computations.of[].id` | text | yes |  |
+| `computations.of[].name` | text | yes |  |
+| `computations.periods` | list of text | yes |  |
+| `computations.series` | list of ComputedSeries | yes |  |
+| `computations.series[].id` | text | yes |  |
+| `computations.series[].name` | text or null | yes |  |
+| `computations.series[].economy` | Coded or null | yes |  |
+| `computations.series[].points` | list of ComputedPoint | yes |  |
+| `computations.missing` | list of LeftOut | yes |  |
+| `computations.missing[].period` | text | yes |  |
+| `computations.missing[].series` | list of text | yes |  |
+| `computations.missing[].reason` | text | yes | one of `no-value`, `covers-less`, `base-not-positive` |
+| `computations.notes` | list of Note | yes |  |
+| `computations.notes[].code` | text | yes | one of `rates-added`, `includes-group` |
+| `computations.notes[].text` | text | yes |  |
+| `computations.inputs` | list of text | yes |  |
+| `computations.citation` | text | yes |  |
+| `computations.element_id` | text | yes |  |
+
+**Example**
+
+```sh
+curl -X PUT 'http://localhost:8000/api/v1/widgets/<id>/computation' \
+  -H 'content-type: application/json' \
+  -d '{"computation": {"operation": "average", "across": "periods", "claim_ids": ["clm_998f6f4a561a", "clm_8f948da926b3", "…"]}}'
+```
+
+Answer `200`:
+
+```json
+{
+  "id": "wid_9ce9f68babff",
+  "type": "chart",
+  "title": "Inflation, consumer prices growth, 2015 to 2020",
+  "state": "draft",
+  "width": "half",
+  "row_version": 1,
+  "schema_version": 1,
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 25, 2026.",
+  "verified": {
+    "n": 12,
+    "m": 12
+  },
+  "failure": null,
+  "plan": {
+    "indicator": {
+      "source": "data360",
+      "database": "WB_WDI",
+      "id": "WB_WDI_FP_CPI_TOTL_ZG",
+      "name": "Inflation, consumer prices (annual % growth)"
+    },
+    "economies": [
+      "KEN",
+      "UGA"
+    ],
+    "period": {
+      "from": 2015,
+      "to": 2020
+    }
+  },
+  "content": {
+    "chart_type": "line",
+    "allowed_chart_types": [
+      "line",
+      "bar",
+      "…"
+    ],
+    "x": {
+      "title": "Year"
+    },
+    "y": {
+      "title": "Inflation, consumer prices (annual % growth)",
+      "unit": "%"
+    },
+    "series": [
+      {
+        "name": "Kenya",
+        "economy": "KEN",
+        "points": [
+          {
+            "x": "2015",
+            "y": 6.582154,
+            "claim": "clm_998f6f4a561a",
+            "display": "6.58",
+            "verified": true
+          },
+          {
+            "x": "2016",
+            "y": 6.29725,
+            "claim": "clm_8f948da926b3",
+            "display": "6.30",
+            "verified": true
+          },
+          "…"
+        ],
+        "id": "ser_be70b3b875f6"
+      },
+      {
+        "name": "Uganda",
+        "economy": "UGA",
+        "points": [
+          {
+            "x": "2015",
+            "y": 5.589686,
+            "claim": "clm_57e3089a2770",
+            "display": "5.59",
+            "verified": true
+          },
+          {
+            "x": "2016",
+            "y": 5.706375,
+            "claim": "clm_4517bf3078de",
+            "display": "5.71",
+            "verified": true
+          },
+          "…"
+        ],
+        "id": "ser_ab1dde835062"
+      }
+    ],
+    "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
+  },
+  "insight": null,
+  "proposal": null,
+  "…": "2 more"
+}
+```
+
+**Errors**
+
+- `404`: The ID names nothing, or it belongs to another author.
+- `422`: The request is not valid. `errors` names each field.
+- `409`: The state does not allow it, or the row version is stale.
+- `503`: Data360 or the AI model gave no answer.
 
 ---
 
@@ -1001,6 +1427,7 @@ Example of `503`:
 | `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
+| `plan.elements[].id` | text or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1023,6 +1450,43 @@ Example of `503`:
 | `section.about` | text or null | no |  |
 | `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `computations.id` | text | yes |  |
+| `computations.type` | text | yes |  |
+| `computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `computations.across` | text | yes | one of `series`, `periods` |
+| `computations.over` | text or null | yes |  |
+| `computations.order` | text or null | yes |  |
+| `computations.first` | Named or null | yes |  |
+| `computations.first.id` | text | yes |  |
+| `computations.first.name` | text | yes |  |
+| `computations.second` | Named or null | yes |  |
+| `computations.second.id` | text | yes |  |
+| `computations.second.name` | text | yes |  |
+| `computations.chart` | text or null | yes |  |
+| `computations.unit` | Coded | yes |  |
+| `computations.unit.code` | text | yes |  |
+| `computations.unit.name` | text | yes |  |
+| `computations.method` | text | yes |  |
+| `computations.of` | list of Named | yes |  |
+| `computations.of[].id` | text | yes |  |
+| `computations.of[].name` | text | yes |  |
+| `computations.periods` | list of text | yes |  |
+| `computations.series` | list of ComputedSeries | yes |  |
+| `computations.series[].id` | text | yes |  |
+| `computations.series[].name` | text or null | yes |  |
+| `computations.series[].economy` | Coded or null | yes |  |
+| `computations.series[].points` | list of ComputedPoint | yes |  |
+| `computations.missing` | list of LeftOut | yes |  |
+| `computations.missing[].period` | text | yes |  |
+| `computations.missing[].series` | list of text | yes |  |
+| `computations.missing[].reason` | text | yes | one of `no-value`, `covers-less`, `base-not-positive` |
+| `computations.notes` | list of Note | yes |  |
+| `computations.notes[].code` | text | yes | one of `rates-added`, `includes-group` |
+| `computations.notes[].text` | text | yes |  |
+| `computations.inputs` | list of text | yes |  |
+| `computations.citation` | text | yes |  |
+| `computations.element_id` | text | yes |  |
 
 **Example**
 
@@ -1034,14 +1498,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_623e90c8ac71",
+  "id": "wid_e1e39999e613",
   "type": "narrative",
   "title": "Text",
   "state": "draft",
   "width": "full",
   "row_version": 1,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 25, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1057,7 +1521,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_c0e5db6aa6c0",
+            "claim": "clm_837d411018e7",
             "display": "5.41",
             "verified": true
           },
@@ -1071,7 +1535,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_f4cafd004dd2",
+            "claim": "clm_4f7af10ef635",
             "display": "3.31",
             "verified": true
           },
@@ -1150,6 +1614,7 @@ Answer `200`:
 | `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
+| `plan.elements[].id` | text or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1172,6 +1637,43 @@ Answer `200`:
 | `section.about` | text or null | no |  |
 | `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `computations.id` | text | yes |  |
+| `computations.type` | text | yes |  |
+| `computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `computations.across` | text | yes | one of `series`, `periods` |
+| `computations.over` | text or null | yes |  |
+| `computations.order` | text or null | yes |  |
+| `computations.first` | Named or null | yes |  |
+| `computations.first.id` | text | yes |  |
+| `computations.first.name` | text | yes |  |
+| `computations.second` | Named or null | yes |  |
+| `computations.second.id` | text | yes |  |
+| `computations.second.name` | text | yes |  |
+| `computations.chart` | text or null | yes |  |
+| `computations.unit` | Coded | yes |  |
+| `computations.unit.code` | text | yes |  |
+| `computations.unit.name` | text | yes |  |
+| `computations.method` | text | yes |  |
+| `computations.of` | list of Named | yes |  |
+| `computations.of[].id` | text | yes |  |
+| `computations.of[].name` | text | yes |  |
+| `computations.periods` | list of text | yes |  |
+| `computations.series` | list of ComputedSeries | yes |  |
+| `computations.series[].id` | text | yes |  |
+| `computations.series[].name` | text or null | yes |  |
+| `computations.series[].economy` | Coded or null | yes |  |
+| `computations.series[].points` | list of ComputedPoint | yes |  |
+| `computations.missing` | list of LeftOut | yes |  |
+| `computations.missing[].period` | text | yes |  |
+| `computations.missing[].series` | list of text | yes |  |
+| `computations.missing[].reason` | text | yes | one of `no-value`, `covers-less`, `base-not-positive` |
+| `computations.notes` | list of Note | yes |  |
+| `computations.notes[].code` | text | yes | one of `rates-added`, `includes-group` |
+| `computations.notes[].text` | text | yes |  |
+| `computations.inputs` | list of text | yes |  |
+| `computations.citation` | text | yes |  |
+| `computations.element_id` | text | yes |  |
 
 **Example**
 
@@ -1185,14 +1687,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_623e90c8ac71",
+  "id": "wid_e1e39999e613",
   "type": "narrative",
   "title": "Summary",
   "state": "draft",
   "width": "full",
   "row_version": 2,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 25, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1208,7 +1710,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_c0e5db6aa6c0",
+            "claim": "clm_837d411018e7",
             "display": "5.41",
             "verified": true
           },
@@ -1222,7 +1724,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_f4cafd004dd2",
+            "claim": "clm_4f7af10ef635",
             "display": "3.31",
             "verified": true
           },
@@ -1302,6 +1804,7 @@ Answer `200`:
 | `plan.elements[].topic` | text or null | no |  |
 | `plan.elements[].beside` | true or false or null | no |  |
 | `plan.elements[].indicator` | IndicatorPlan or null | no |  |
+| `plan.elements[].id` | text or null | no |  |
 | `content` | object or null | no | What the widget shows. Its shape depends on the type. |
 | `insight` | object or null | no | What stands out, in a sentence or two, and who wrote it. |
 | `proposal` | Proposal or null | no | A change the AI model proposed that waits for a yes or a no. |
@@ -1324,6 +1827,43 @@ Answer `200`:
 | `section.about` | text or null | no |  |
 | `section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `computations.id` | text | yes |  |
+| `computations.type` | text | yes |  |
+| `computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `computations.across` | text | yes | one of `series`, `periods` |
+| `computations.over` | text or null | yes |  |
+| `computations.order` | text or null | yes |  |
+| `computations.first` | Named or null | yes |  |
+| `computations.first.id` | text | yes |  |
+| `computations.first.name` | text | yes |  |
+| `computations.second` | Named or null | yes |  |
+| `computations.second.id` | text | yes |  |
+| `computations.second.name` | text | yes |  |
+| `computations.chart` | text or null | yes |  |
+| `computations.unit` | Coded | yes |  |
+| `computations.unit.code` | text | yes |  |
+| `computations.unit.name` | text | yes |  |
+| `computations.method` | text | yes |  |
+| `computations.of` | list of Named | yes |  |
+| `computations.of[].id` | text | yes |  |
+| `computations.of[].name` | text | yes |  |
+| `computations.periods` | list of text | yes |  |
+| `computations.series` | list of ComputedSeries | yes |  |
+| `computations.series[].id` | text | yes |  |
+| `computations.series[].name` | text or null | yes |  |
+| `computations.series[].economy` | Coded or null | yes |  |
+| `computations.series[].points` | list of ComputedPoint | yes |  |
+| `computations.missing` | list of LeftOut | yes |  |
+| `computations.missing[].period` | text | yes |  |
+| `computations.missing[].series` | list of text | yes |  |
+| `computations.missing[].reason` | text | yes | one of `no-value`, `covers-less`, `base-not-positive` |
+| `computations.notes` | list of Note | yes |  |
+| `computations.notes[].code` | text | yes | one of `rates-added`, `includes-group` |
+| `computations.notes[].text` | text | yes |  |
+| `computations.inputs` | list of text | yes |  |
+| `computations.citation` | text | yes |  |
+| `computations.element_id` | text | yes |  |
 
 **Example**
 
@@ -1337,14 +1877,14 @@ Answer `200`:
 
 ```json
 {
-  "id": "wid_623e90c8ac71",
+  "id": "wid_e1e39999e613",
   "type": "narrative",
   "title": "Summary of the findings",
   "state": "draft",
   "width": "full",
   "row_version": 3,
   "schema_version": 1,
-  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
+  "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 25, 2026.",
   "verified": {
     "n": 6,
     "m": 6
@@ -1360,7 +1900,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Kenya was "
           },
           {
-            "claim": "clm_c0e5db6aa6c0",
+            "claim": "clm_837d411018e7",
             "display": "5.41",
             "verified": true
           },
@@ -1374,7 +1914,7 @@ Answer `200`:
             "text": "Inflation, consumer prices (annual % growth) in Uganda was "
           },
           {
-            "claim": "clm_f4cafd004dd2",
+            "claim": "clm_4f7af10ef635",
             "display": "3.31",
             "verified": true
           },
@@ -1470,6 +2010,26 @@ empty to write in, and a new element with data is filled by a job from the indic
 | `widget.section.about` | text or null | no |  |
 | `widget.section.covers` | text or null | no | What the editor step asked the writer of the section to cover. |
 | `widget.section.from` | list of text or null | no | The widgets on show when the section was written. Others on show now: its text is older than the report. null: not written yet. |
+| `widget.computations` | list of WidgetComputation or null | no | What the widget shows in place of the figures of an element, set with PUT /widgets/{id}/computation. |
+| `widget.computations.id` | text | yes |  |
+| `widget.computations.type` | text | yes |  |
+| `widget.computations.operation` | text | yes | one of `add`, `subtract`, `average`, `minimum`, `maximum`, `growth`, `share`, `rank` |
+| `widget.computations.across` | text | yes | one of `series`, `periods` |
+| `widget.computations.over` | text or null | yes |  |
+| `widget.computations.order` | text or null | yes |  |
+| `widget.computations.first` | Named or null | yes |  |
+| `widget.computations.second` | Named or null | yes |  |
+| `widget.computations.chart` | text or null | yes |  |
+| `widget.computations.unit` | Coded | yes |  |
+| `widget.computations.method` | text | yes |  |
+| `widget.computations.of` | list of Named | yes |  |
+| `widget.computations.periods` | list of text | yes |  |
+| `widget.computations.series` | list of ComputedSeries | yes |  |
+| `widget.computations.missing` | list of LeftOut | yes |  |
+| `widget.computations.notes` | list of Note | yes |  |
+| `widget.computations.inputs` | list of text | yes |  |
+| `widget.computations.citation` | text | yes |  |
+| `widget.computations.element_id` | text | yes |  |
 | `job_id` | text or null | no |  |
 
 **Example**
@@ -1485,7 +2045,7 @@ Answer `200`:
 ```json
 {
   "widget": {
-    "id": "wid_e5b1391b23ac",
+    "id": "wid_ca3e234648ef",
     "type": "combined",
     "title": "Notes",
     "state": "draft",
@@ -1502,12 +2062,14 @@ Answer `200`:
     "content": {
       "elements": [
         {
+          "id": "elm_02964acc6193",
           "type": "narrative",
           "content": {
             "blocks": []
           }
         },
         {
+          "id": "elm_af2d5a132906",
           "type": "narrative",
           "content": {
             "blocks": []
@@ -1608,7 +2170,7 @@ Answer `202`:
 
 ```json
 {
-  "job_id": "job_b3476811b0ce"
+  "job_id": "job_68fd64fde82c"
 }
 ```
 

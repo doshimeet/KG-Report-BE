@@ -30,7 +30,7 @@ def test_start_answers_202_and_the_job_waits(client, example, stable, planned):
     assert reply.status_code == 202
     assert stable(reply.json()) == stable(example("job-accepted"))
     job = client.get(f"/jobs/{reply.json()['job_id']}").json()
-    assert (job["kind"], job["status"], job["progress"]) == ("generate", "queued", {"done": 0, "total": 4})
+    assert (job["type"], job["status"], job["progress"]) == ("generate", "queued", {"done": 0, "total": 4})
     assert client.get(f"/reports/{planned['id']}").json()["status"] == "generating"
 
 

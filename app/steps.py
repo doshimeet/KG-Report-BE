@@ -56,7 +56,7 @@ def going_on() -> None:
 
 
 @contextmanager
-def step(kind: str, once: str | None = None, **about):
+def step(type: str, once: str | None = None, **about):
     """One step. The dict it gives can be filled in while the step runs. once names it, so that a call whose answer is
     already held is not listed a second time."""
     now = recorder.get()
@@ -65,7 +65,7 @@ def step(kind: str, once: str | None = None, **about):
         return
     if once is not None:
         now.seen.add(once)
-    row = {"id": len(now.rows) + 1, "kind": kind, "status": "running", "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    row = {"id": len(now.rows) + 1, "type": type, "status": "running", "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
            **dict.fromkeys(FIELDS), **about}
     now.rows.append(row)
     now.keep()

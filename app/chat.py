@@ -12,6 +12,7 @@ from sqlalchemy import select
 
 from app import builders, changes, chat_model, data360, data_query, db, documents, elements, generate, model, parse, periods, plan, steps, usage, verifier, writer
 from app.errors import Failure
+from app.ids import element as new_element
 
 log = logging.getLogger(__name__)
 # Tests set it, so that the reply is made in the request and not in a thread.
@@ -91,8 +92,9 @@ def built_widgets(answer: dict, fields: dict, asked: list[dict], said: str, with
             target, about, made = shown_by[id]
             element = elements.styled({key: value for key, value in element.items() if key != "about"}, len({claim["period"] for claim in made}) == 1)
             used += [claim for claim in made if claim not in used]
-            planned.append(element | ({"indicator": target} if id != own else {}))
-            filled.append({"type": element["type"], "content": told_in(made, said, len(parts) > 1, with_model) if element["type"] == "narrative" else
+            own_id = new_element()
+            planned.append({"id": own_id} | element | ({"indicator": target} if id != own else {}))
+            filled.append({"id": own_id, "type": element["type"], "content": told_in(made, said, len(parts) > 1, with_model) if element["type"] == "narrative" else
                            generate.styled(generate.BUILDERS[element["type"]](about, made), element)})
         kind = "combined" if len(filled) > 1 else filled[0]["type"]
         content, count = verifier.check({"elements": filled} if kind == "combined" else filled[0]["content"], known)
@@ -280,7 +282,7 @@ def of_the_report(report: db.Report, result: dict) -> dict:
     chosen = [plan.target(report.intake, one)["indicator"] for one in report.intake["indicators"][:3]]
     if not chosen:
         return result
-    names = {claim.data["economy"]["code"]: claim.data["economy"]["name"] for claim in report.claim_rows}
+    names = {claim.data["economy"]["code"]: claim.data["economy"]["name"] for claim in report.source_rows}
     fields = {**result["fields"], "indicators": [{"database_id": one["database"], "id": one["id"], "name": one["name"]} for one in chosen]}
     fields["economies"] = [{"code": one["code"], "name": names.get(one["code"], one["name"])} for one in fields["economies"]]
     return {"complete": True, "fields": fields, "limited": False, "unresolved": []} if fields["economies"] and fields["period"] else result
@@ -356,7 +358,7 @@ def introduce(chat: db.Chat, report: db.Report, done: list[dict]) -> None:
     # The sections of the report, such as the introduction, are no widgets to the author.
     ready, failed = [w for w in shown if w.state == "draft" and not w.section], [w for w in shown if w.state == "failed"]
     sections = [w for w in shown if w.state == "draft" and w.section]
-    claims_ = [row.data for row in report.claim_rows]
+    claims_ = [row.data for row in report.source_rows]
     names = {claim["economy"]["code"]: claim["economy"]["name"] for claim in claims_}
     about = list(dict.fromkeys(builders.short(claim["indicator"]) for claim in claims_))
     count = lambda n, word: f"{n} {word}{'' if n == 1 else 's'}"

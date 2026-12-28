@@ -1,9 +1,9 @@
 """The payload models of the data endpoints: sources, indicator details, coverage and the data query."""
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints
+from pydantic import Field, StringConstraints, model_validator
 
-from app.schemas import Coded, Model, Named, Period, WidgetRecipe, YearSpan
+from app.schemas import Coded, Model, Named, Operation, Period, WidgetRecipe, YearSpan
 
 Code = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_]{2,12}$")]
 IndicatorId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_.\-]{2,100}$", max_length=100)]
@@ -120,6 +120,41 @@ class DataReply(Model):
     retrieved_at: str
     query_id: str
     stale: bool = False
+
+
+class ComputeQuery(Model):
+    """One operation on values the caller has. claim_ids names them, or query reads them first."""
+    operation: Operation
+    claim_ids: Annotated[list[str], Field(min_length=1, max_length=5000)] | None = None
+    query: DataQuery | None = None
+    # series: one result for each period, across the economies. periods: one for each economy, across its years.
+    # Left out: across the economies, and for growth across the years. Share and rank work across the economies only.
+    across: Literal["series", "periods"] | None = None
+    # Growth: from the year before, or from the first period to the last.
+    over: Literal["year", "whole"] | None = None
+    # Rank: what comes first.
+    order: Literal["highest", "lowest"] | None = None
+    # Subtract: first less second. A period, or a series by the code of its economy or by one of its claims.
+    first: str | None = Field(None, max_length=300)
+    second: str | None = Field(None, max_length=300)
+    # How the result is drawn. It changes nothing in the figures.
+    chart: Literal["bar", "line", "table"] | None = None
+
+    @model_validator(mode="after")
+    def one_source(self):
+        if (self.claim_ids is None) == (self.query is None):
+            raise ValueError("Send claim_ids or query, and not both.")
+        if self.operation == "subtract" and not (self.first and self.second):
+            raise ValueError("subtract needs first and second.")
+        return self
+
+
+class PlaceComputation(Model):
+    """What a widget shows in place of the figures of an element."""
+    # Left out for a widget of one element.
+    element_id: str | None = None
+    # null takes the computation out. Its claim_ids are figures the element shows.
+    computation: ComputeQuery | None
 
 
 class Dimension(Model):

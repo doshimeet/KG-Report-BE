@@ -42,9 +42,9 @@ Answer `200`:
 {
   "items": [
     {
-      "id": "cht_4c8526a9564f",
+      "id": "cht_a3cd70c65198",
       "title": "Compare inflation in Kenya and Uganda",
-      "updated_at": "2026-12-24T06:32:07Z",
+      "updated_at": "2026-12-25T02:20:44Z",
       "archived": false,
       "report_id": null,
       "document_id": null
@@ -98,9 +98,9 @@ Answer `201`:
 
 ```json
 {
-  "id": "cht_4c8526a9564f",
+  "id": "cht_a3cd70c65198",
   "title": "",
-  "updated_at": "2026-12-24T06:32:06Z",
+  "updated_at": "2026-12-25T02:20:43Z",
   "archived": false,
   "report_id": null,
   "document_id": null
@@ -190,11 +190,11 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_4c8526a9564f",
+  "id": "cht_a3cd70c65198",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-24T06:32:07Z",
+  "updated_at": "2026-12-25T02:20:44Z",
   "archived": false,
-  "report_id": "rep_541cc299371b",
+  "report_id": "rep_e62c28582942",
   "document_id": null
 }
 ```
@@ -315,7 +315,7 @@ A list of:
 | `added` | Added | no | Which reports each widget went to, so that "Added to ..." survives a reload. |
 | `steps` | list of Step | no |  |
 | `steps[].id` | integer | yes |  |
-| `steps[].kind` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
+| `steps[].type` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
 | `steps[].status` | text | yes | one of `running`, `done`, `failed` |
 | `steps[].tool` | text or null | no |  |
 | `steps[].subject` | text or null | no |  |
@@ -340,9 +340,9 @@ Answer `200`:
 ```json
 [
   {
-    "id": "msg_03fea29da05c",
+    "id": "msg_d63431bd8c7d",
     "role": "user",
-    "at": "2026-12-24T06:32:06Z",
+    "at": "2026-12-25T02:20:43Z",
     "text": "Compare inflation in Kenya and Uganda",
     "status": null,
     "agent": null,
@@ -354,12 +354,12 @@ Answer `200`:
     "widgets": [],
     "added": {},
     "steps": [],
-    "…": "3 more"
+    "…": "4 more"
   },
   {
-    "id": "msg_187b8018a21b",
+    "id": "msg_d7e41e63903f",
     "role": "assistant",
-    "at": "2026-12-24T06:32:06Z",
+    "at": "2026-12-25T02:20:43Z",
     "text": "Which years should the data cover?",
     "status": "done",
     "agent": "data-assistant",
@@ -400,31 +400,31 @@ Answer `200`:
     "steps": [
       {
         "id": 1,
-        "kind": "source",
+        "type": "source",
         "status": "done",
         "tool": "data360_find_codelist_value",
         "subject": "Kenya",
         "by": null,
         "source": "kept",
         "count": 6,
-        "at": "2026-12-24T06:32:06Z",
+        "at": "2026-12-25T02:20:43Z",
         "ms": 0
       },
       {
         "id": 2,
-        "kind": "source",
+        "type": "source",
         "status": "done",
         "tool": "data360_find_codelist_value",
         "subject": "Uganda",
         "by": null,
         "source": "kept",
         "count": 4,
-        "at": "2026-12-24T06:32:06Z",
+        "at": "2026-12-25T02:20:44Z",
         "ms": 0
       },
       "…"
     ],
-    "…": "3 more"
+    "…": "4 more"
   },
   "…"
 ]
@@ -475,7 +475,7 @@ Answer `202`:
 
 ```json
 {
-  "message_id": "msg_187b8018a21b"
+  "message_id": "msg_d7e41e63903f"
 }
 ```
 
@@ -511,7 +511,7 @@ Answer `200`:
 
 ```json
 {
-  "_event_stream": "event: steps\ndata: [{\"id\": 1, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-24T06:32:06Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Kenya\", \"by\": null, \"source\": \"kept\", \"count\": 6, \"ms\": 0}, {\"id\": 2, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-24T06:32:06Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Uganda\", \"by\": null, \"source\": \"kept\", \"count\": 4, \"ms\": 0}, {\"id\": 3, \"kind\": \"source\", \"status\": \"done\", \"at\": \"2026-12-24T06:32:06Z\", \"tool\": \"data360_search_indicators\", \"subject\": \"inflation\", \"by\": null, \"source\": \"kept\", \"count\": 10, \"ms\": 0}]\n\nevent: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: questio"
+  "_event_stream": "event: steps\ndata: [{\"id\": 1, \"type\": \"source\", \"status\": \"done\", \"at\": \"2026-12-25T02:20:43Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Kenya\", \"by\": null, \"source\": \"kept\", \"count\": 6, \"ms\": 0}, {\"id\": 2, \"type\": \"source\", \"status\": \"done\", \"at\": \"2026-12-25T02:20:44Z\", \"tool\": \"data360_find_codelist_value\", \"subject\": \"Uganda\", \"by\": null, \"source\": \"kept\", \"count\": 4, \"ms\": 0}]\n\nevent: token\ndata: {\"text\": \"Which years should \"}\n\nevent: token\ndata: {\"text\": \"the data cover?\"}\n\nevent: question\ndata: {\"topic\": \"period\", \"suggestions\": [\"2016 to 2025\", \"Last 10 years\", \"Latest year\"], \"unclear\": false}\n\nevent: done\ndata: {\"id\": \"msg_d7e41e63903f\", \"role\": \"assistant\", \"at\": \"2026-"
 }
 ```
 
@@ -560,7 +560,7 @@ The message is kept as it is, with status stopped.
 | `added` | Added | no | Which reports each widget went to, so that "Added to ..." survives a reload. |
 | `steps` | list of Step | no |  |
 | `steps[].id` | integer | yes |  |
-| `steps[].kind` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
+| `steps[].type` | text | yes | one of `understand`, `source`, `plan`, `build`, `write`, `check` |
 | `steps[].status` | text | yes | one of `running`, `done`, `failed` |
 | `steps[].tool` | text or null | no |  |
 | `steps[].subject` | text or null | no |  |
@@ -584,9 +584,9 @@ Answer `200`:
 
 ```json
 {
-  "id": "msg_daae59fd6290",
+  "id": "msg_9dfcf7796ae9",
   "role": "assistant",
-  "at": "2026-12-24T06:32:07Z",
+  "at": "2026-12-25T02:20:44Z",
   "text": "",
   "status": "stopped",
   "agent": null,
@@ -600,31 +600,31 @@ Answer `200`:
   "steps": [
     {
       "id": 1,
-      "kind": "understand",
+      "type": "understand",
       "status": "done",
       "tool": null,
       "subject": null,
       "by": "rules",
       "source": null,
       "count": null,
-      "at": "2026-12-24T06:32:07Z",
-      "ms": 2
+      "at": "2026-12-25T02:20:44Z",
+      "ms": 1
     },
     {
       "id": 2,
-      "kind": "source",
+      "type": "source",
       "status": "done",
       "tool": "data360_find_codelist_value",
       "subject": "Kenya",
       "by": null,
       "source": "kept",
       "count": 6,
-      "at": "2026-12-24T06:32:07Z",
+      "at": "2026-12-25T02:20:44Z",
       "ms": 0
     },
     "…"
   ],
-  "…": "3 more"
+  "…": "4 more"
 }
 ```
 
@@ -668,11 +668,11 @@ Answer `200`:
 
 ```json
 {
-  "id": "cht_4c8526a9564f",
+  "id": "cht_a3cd70c65198",
   "title": "Inflation in East Africa",
-  "updated_at": "2026-12-24T06:32:07Z",
+  "updated_at": "2026-12-25T02:20:44Z",
   "archived": false,
-  "report_id": "rep_541cc299371b",
+  "report_id": "rep_e62c28582942",
   "document_id": null
 }
 ```
@@ -723,25 +723,25 @@ Nothing is fetched again: the claims of the numbers go with the widgets.
 ```sh
 curl -X POST 'http://localhost:8000/api/v1/reports/<id>/widgets/from-chat' \
   -H 'content-type: application/json' \
-  -d '{"chat_id": "cht_4c8526a9564f", "message_id": "msg_f06516aebf2a", "widget_ids": ["cw_6a5f7280a8d3", "cw_1ce27ac00ac4", "…"]}'
+  -d '{"chat_id": "cht_a3cd70c65198", "message_id": "msg_4aa8c8401056", "widget_ids": ["cw_6fb60f334e51", "cw_46b603579d8e", "…"]}'
 ```
 
 Answer `201`:
 
 ```json
 {
-  "report_id": "rep_541cc299371b",
+  "report_id": "rep_e62c28582942",
   "job_id": null,
   "widgets": [
     {
-      "id": "wid_3756d99ae7e7",
+      "id": "wid_93f4ff59c75a",
       "type": "chart",
       "title": "Inflation, consumer prices growth: bar chart",
       "state": "draft",
       "width": "full",
       "row_version": 1,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 25, 2026.",
       "verified": {
         "n": 12,
         "m": 12
@@ -785,19 +785,20 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 6.582154,
-                "claim": "clm_3612e5b62197",
+                "claim": "clm_b47c86b8b9e0",
                 "display": "6.58",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 6.29725,
-                "claim": "clm_c6dafcf3714a",
+                "claim": "clm_ee96c3ad0890",
                 "display": "6.30",
                 "verified": true
               },
               "…"
-            ]
+            ],
+            "id": "ser_79a19a9e78d8"
           },
           {
             "name": "Uganda",
@@ -806,19 +807,20 @@ Answer `201`:
               {
                 "x": "2015",
                 "y": 5.589686,
-                "claim": "clm_e06e390bacf5",
+                "claim": "clm_efa62a5baec8",
                 "display": "5.59",
                 "verified": true
               },
               {
                 "x": "2016",
                 "y": 5.706375,
-                "claim": "clm_4e6975670be5",
+                "claim": "clm_36431b77106d",
                 "display": "5.71",
                 "verified": true
               },
               "…"
-            ]
+            ],
+            "id": "ser_1f0f45dfd48a"
           }
         ],
         "description": "Line chart of Inflation, consumer prices growth in Kenya, Uganda from 2015 to 2020."
@@ -828,14 +830,14 @@ Answer `201`:
       "…": "1 more"
     },
     {
-      "id": "wid_9e2f5f606bd3",
+      "id": "wid_fd64050deb78",
       "type": "kpi",
       "title": "Inflation, consumer prices growth: key figures",
       "state": "draft",
       "width": "half",
       "row_version": 1,
       "schema_version": 1,
-      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 24, 2026.",
+      "source_line": "Source: World Development Indicators (WDI), World Bank. Retrieved December 25, 2026.",
       "verified": {
         "n": 2,
         "m": 2
@@ -862,7 +864,7 @@ Answer `201`:
           {
             "label": "Kenya, 2020",
             "value": {
-              "claim": "clm_e04ae0726a60",
+              "claim": "clm_816c95eab2e0",
               "display": "5.41",
               "verified": true
             },
@@ -872,7 +874,7 @@ Answer `201`:
           {
             "label": "Uganda, 2020",
             "value": {
-              "claim": "clm_86a56b749f32",
+              "claim": "clm_ce055cdc2499",
               "display": "3.31",
               "verified": true
             },

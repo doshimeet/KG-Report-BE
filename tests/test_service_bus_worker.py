@@ -53,7 +53,7 @@ def test_a_second_job_of_a_report_waits_for_the_first(client, report):
     first = client.post(f"/reports/{report['id']}/outline").json()["job_id"]
     with db.open_session() as session:
         job = session.get(db.Job, first)
-        session.add(db.Job(id="job_next", report_id=job.report_id, owner_id=job.owner_id, kind="assist", status="queued", done=0,
+        session.add(db.Job(id="job_next", report_id=job.report_id, owner_id=job.owner_id, type="assist", status="queued", done=0,
                            total=1, sent=True, correlation_id="c", created_at=db.now(), updated_at=db.now()))
         session.commit()
     assert worker.hold(first)

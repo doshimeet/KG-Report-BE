@@ -138,7 +138,7 @@ def test_a_text_dropped_beside_a_chart_makes_one_widget_of_both(client, built):
     assert reply.json()["job_id"] is None and widget["type"] == "combined" and widget["state"] == "draft"
     first, second = widget["content"]["elements"]
     assert first["content"] == chart["content"] and "beside" not in first
-    assert second == {"type": "narrative", "content": {"blocks": []}, "beside": True}
+    assert second == {"id": second["id"], "type": "narrative", "content": {"blocks": []}, "beside": True}
     assert [e["type"] for e in widget["plan"]["elements"]] == ["chart", "narrative"]
     assert widget["plan"]["elements"][0]["chart_type"] == "area" and widget["row_version"] == chart["row_version"] + 1
     assert widget["title"] != chart["title"] or "," in widget["title"]

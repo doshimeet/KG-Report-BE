@@ -28,7 +28,7 @@ def suggest(client, draft, run_jobs, answers):
 def test_the_model_picks_from_a_list_and_the_report_lists_its_picks(client, draft, suggest, answers, example):
     listed = suggest(pick("I2"), pick("[I5]", "kpi", "Growth says in one figure how fast income moves."))
     assert listed == example("suggestions")
-    assert (suggest.job["kind"], suggest.job["status"], suggest.job["progress"]) == ("suggest", "succeeded", {"done": 1, "total": 1})
+    assert (suggest.job["type"], suggest.job["status"], suggest.job["progress"]) == ("suggest", "succeeded", {"done": 1, "total": 1})
     assert client.get(f"/reports/{draft['id']}").json()["status"] == "draft"
     asked = answers.asked[0]
     for line in ("The author's request: Kenya since 2019: income per person and what has changed",

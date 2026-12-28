@@ -31,7 +31,7 @@ def test_a_failed_widget_is_built_again_on_its_own(client, example, stable, one_
     reply = client.post(f"/widgets/{table['id']}/regenerate")
     assert reply.status_code == 202 and stable(reply.json()) == stable(example("job-accepted"))
     job = client.get(f"/jobs/{reply.json()['job_id']}").json()
-    assert (job["kind"], job["widget_id"], job["progress"]) == ("generate", table["id"], {"done": 0, "total": 1})
+    assert (job["type"], job["widget_id"], job["progress"]) == ("generate", table["id"], {"done": 0, "total": 1})
     waiting = by_type(client, one_failed)
     assert (waiting["table"]["state"], client.get(f"/reports/{one_failed['id']}").json()["status"]) == ("generating", "draft")
     run_jobs()
@@ -107,7 +107,7 @@ def test_without_a_model_a_request_answers_503(client, widget):
 def test_a_request_ends_with_a_proposal_and_changes_nothing(client, draft, widget, ask, answers, claim_of):
     answers(SHORTER)
     job = ask(widget("narrative"), "  Make it shorter.  ")
-    assert (job["kind"], job["status"], job["progress"]) == ("assist", "succeeded", {"done": 1, "total": 1})
+    assert (job["type"], job["status"], job["progress"]) == ("assist", "succeeded", {"done": 1, "total": 1})
     now = by_type(client, draft)["narrative"]
     proposal = now.pop("proposal")
     assert now | {"proposal": None} == widget("narrative") and count(client, draft) == {"n": 14, "m": 14}
@@ -297,7 +297,12 @@ def test_a_widget_added_from_the_data_is_filled_by_a_job(client, draft, add, wid
     assert (made["state"], made["title"], made["plan"]) == ("generating", widget("chart")["title"], widget("chart")["plan"])
     run_jobs()
     now = client.get(f"/widgets/{made['id']}/draft").json()
-    assert (now["state"], now["content"], now["row_version"]) == ("draft", widget("chart")["content"], 2)
+    # The same data, in series of its own: a series is one of its widget, so the two charts share no ID.
+    shown = [{key: value for key, value in one.items() if key != "id"} for one in now["content"]["series"]]
+    first = widget("chart")["content"]
+    assert shown == [{key: value for key, value in one.items() if key != "id"} for one in first["series"]]
+    assert not {one["id"] for one in now["content"]["series"]} & {one["id"] for one in first["series"]}
+    assert (now["state"], now["content"] | {"series": []}, now["row_version"]) == ("draft", first | {"series": []}, 2)
     assert client.get(f"/jobs/{job_id}").json()["progress"] == {"done": 1, "total": 1}
     assert count(client, draft) == {"n": 19, "m": 19}
 

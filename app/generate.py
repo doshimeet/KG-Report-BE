@@ -4,7 +4,7 @@ import logging
 
 from sqlalchemy import select
 
-from app import db, model, periods, sources, steps, structure, verifier, writer
+from app import db, ids, model, periods, sources, steps, structure, verifier, writer
 from app.builders import BUILDERS, CHART_NAMES, source_line
 from app.errors import Failure
 
@@ -44,6 +44,7 @@ def content_of(widget: db.Widget, indicator: dict, made: list[dict], others: dic
     before, parts = (widget.content or {}).get("elements", []), []
     # Elements were added to a widget that has content: only those are made, and the rest stays as it is.
     adding = any(part.get("content") is None for part in before)
+    of = [one["id"] for one in ids.identified({"id": widget.id, "plan": widget.plan, "content": widget.content})["plan"]["elements"]]
     for position, element in enumerate(elements):
         # What the author chose in an element stays when the widget is built again: a picture, a style, a number of figures.
         old = (before[position]["content"] if position < len(before) else None) or {}
@@ -58,7 +59,7 @@ def content_of(widget: db.Widget, indicator: dict, made: list[dict], others: dic
         else:
             chosen = {key: old[key] for key in ("chart_type", "figures") if key in old}
             content = styled(BUILDERS[element["type"]](about, rows), {"figures": "all"} | element | chosen)
-        parts.append({"type": element["type"], "content": content, **side})
+        parts.append({"id": of[position], "type": element["type"], "content": content, **side})
     return {"elements": parts}
 
 
@@ -88,7 +89,8 @@ def apply(session, report: db.Report, job: db.Job) -> None:
     session.commit()
     # A row the report already holds as a claim is not stored a second time.
     known = {claim.data["fingerprint"]: claim.data
-             for claim in session.scalars(select(db.Claim).where(db.Claim.report_id == report.id))}
+             for claim in session.scalars(select(db.Claim).where(db.Claim.report_id == report.id))
+             if not claim.data.get("calculation")}
     fetched_already = {}
 
     def fetch(target: dict, chosen: dict) -> tuple[dict, list[dict]]:

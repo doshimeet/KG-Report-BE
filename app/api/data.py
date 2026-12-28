@@ -1,10 +1,11 @@
 """The data endpoints: what Data360 holds about an indicator, how far its values reach, and the values themselves."""
 from fastapi import APIRouter
 
-from app import catalog, data360, data_query, periods
+from app import catalog, compute, data360, data_query, db, periods
 from app.auth import Caller
 from app.errors import Failure, Problem
-from app.schemas_data import (CoverageReply, DataEstimate, DataQuery, DataReply, Dimension, IndicatorDetail, PageTemplate, SourceChip)
+from app.schemas import Computation
+from app.schemas_data import (ComputeQuery, CoverageReply, DataEstimate, DataQuery, DataReply, Dimension, IndicatorDetail, PageTemplate, SourceChip)
 
 router = APIRouter()
 SITE = data_query.SITE
@@ -15,6 +16,8 @@ def unavailable(error: Failure) -> Problem:
         return Problem(404, "not-found", "Indicator not found", error.message)
     if error.code == "too-many-rows":
         return Problem(422, "too-many-rows", "The request returns too many values", error.message)
+    if isinstance(error, compute.Refused):
+        return Problem(422, "cannot-compute", "This cannot be calculated", error.message, reason=error.code)
     return Problem(503, "source-unavailable", "The data source gave no answer", error.message)
 
 
@@ -100,5 +103,18 @@ def data_query_route(body: DataQuery, user: Caller) -> DataReply:
     """
     try:
         return data_query.query(user.id, body.model_dump(by_alias=True))
+    except Failure as error:
+        raise unavailable(error)
+
+
+@router.post("/data/compute")
+def compute_route(body: ComputeQuery, user: Caller, session: db.Db) -> Computation:
+    """Works out new figures from values of the source: add, subtract, average, minimum, maximum, growth, share or rank.
+
+    Every result has a claim of its own, which names the claims it came from. A missing value is never counted as zero: what is left out is
+    listed. What would have no meaning, such as adding two units, is answered with 422, and reason says why.
+    """
+    try:
+        return compute.answer(session, user.id, body.model_dump(by_alias=True))
     except Failure as error:
         raise unavailable(error)

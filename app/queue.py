@@ -57,6 +57,6 @@ def send_waiting(session, older_than: float = 0) -> None:
     before = db.now() - timedelta(seconds=older_than)
     waiting = select(db.Job).where(~db.Job.sent, db.Job.created_at <= before)
     for job in session.scalars(waiting).all():
-        send(job.kind, job.id)
+        send(job.type, job.id)
         job.sent = True
         session.commit()

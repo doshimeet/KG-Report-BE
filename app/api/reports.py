@@ -78,7 +78,7 @@ def start_job(session, request: Request, report: db.Report, kind: str, total: in
     if kind in usage.AI_WORK and model.on():
         usage.allow(session, report.owner_id)
     now = db.now()
-    job = db.Job(id=db.new_id("job"), report_id=report.id, owner_id=report.owner_id, kind=kind, status="queued",
+    job = db.Job(id=db.new_id("job"), report_id=report.id, owner_id=report.owner_id, type=kind, status="queued",
                  done=0, total=total, sent=False, correlation_id=request.state.correlation_id,
                  widget_id=widget and widget.id, instruction=instruction, export_id=export and export.id,
                  created_at=now, updated_at=now)

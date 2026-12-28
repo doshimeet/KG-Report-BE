@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints, field_validator, model_serializer, model_validator
 from pydantic_core import PydanticCustomError
 
+from app import ids
+
 Timestamp = Annotated[datetime, PlainSerializer(lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ"), return_type=str)]
 ReportStatus = Literal["intake", "planning", "outline", "generating", "draft", "finalised"]
 
@@ -365,6 +367,8 @@ class WidgetPlan(Model):
 
 
 class PlannedElement(Element):
+    # Its own for good: it stays when the elements move or are filled again.
+    id: str | None = None
     indicator: IndicatorPlan | None = None
 
 
@@ -383,9 +387,79 @@ class SectionOfReport(Model):
     from_: list[str] | None = Field(None, alias="from")
 
 
+class Named(Model):
+    id: str
+    name: str
+
+
+class Coded(Model):
+    code: str
+    name: str
+
+
+Operation = Literal["add", "subtract", "average", "minimum", "maximum", "growth", "share", "rank"]
+
+
+class ComputedPoint(Model):
+    year: int
+    # As the source has it, 2023 or 2023-Q4. A result over several periods has the first and the last: 2019/2023.
+    period: str
+    value: float
+    claim: str
+    display: str
+    verified: bool
+
+
+class ComputedSeries(Model):
+    id: str
+    # null for the one result of all the economies together.
+    name: str | None
+    economy: Coded | None
+    points: list[ComputedPoint]
+
+
+class LeftOut(Model):
+    period: str
+    series: list[str]
+    reason: Literal["no-value", "covers-less", "base-not-positive"]
+
+
+class Note(Model):
+    code: Literal["rates-added", "includes-group"]
+    text: str
+
+
+class Computation(Model):
+    """Figures worked out from other figures by a fixed operation, with everything needed to do it again."""
+    id: str
+    type: Literal["computation"]
+    operation: Operation
+    across: Literal["series", "periods"]
+    over: Literal["year", "whole"] | None
+    order: Literal["highest", "lowest"] | None
+    first: Named | None
+    second: Named | None
+    # How the author has it drawn. null: as fits.
+    chart: Literal["bar", "line", "table"] | None
+    unit: Coded
+    method: str
+    # The series and the periods it was worked out from.
+    of: list[Named]
+    periods: list[str]
+    series: list[ComputedSeries]
+    missing: list[LeftOut]
+    notes: list[Note]
+    inputs: list[str]
+    citation: str
+
+
+class WidgetComputation(Computation):
+    element_id: str
+
+
 class Widget(Model):
     id: str
-    # combined: several elements in one widget. Its content is {"elements": [{"type", "content"}]}.
+    # combined: several elements in one widget. Its content is {"elements": [{"id", "type", "content"}]}.
     type: Literal["kpi", "narrative", "chart", "table", "map", "image", "combined"]
     title: str
     state: Literal["planned", "generating", "failed", "draft", "finalised", "hidden"]
@@ -403,10 +477,13 @@ class Widget(Model):
     layout: dict | None = None
     # Which section of the report this text is. Left out for any other widget.
     section: SectionOfReport | None = None
+    # What it shows in place of the figures of an element. Left out for a widget without one.
+    computations: list[WidgetComputation] | None = None
 
     @model_serializer(mode="wrap")
-    def without_section(self, make):
-        return {key: value for key, value in make(self).items() if key != "section" or value is not None}
+    def as_shown(self, make):
+        # Each element and each series has an ID, also in a widget made before they did.
+        return {key: value for key, value in ids.identified(make(self)).items() if key not in ("section", "computations") or value is not None}
 
 
 class Page(Model):
@@ -424,6 +501,54 @@ class ReportSummary(Model):
     verified: Verified | None = None
 
 
+class Place(Sent):
+    """Where a widget is on the canvas: the IDs of its page and of its section, which is a row of widgets. The canvas works both
+    out from the widgets, so it keeps their IDs here, and a page that moves stays the same page (owner request 2026-12-24)."""
+    page_id: str = Field(pattern=r"^pag_[A-Za-z0-9_]{1,60}$")
+    section_id: str = Field(pattern=r"^sec_[A-Za-z0-9_]{1,60}$")
+
+
+PageId = Annotated[str, StringConstraints(pattern=r"^pag_[A-Za-z0-9_]{1,60}$")]
+# An address inside the application, such as /gdp-per-capita. The product that shows the report puts its own address before it.
+PagePath = Annotated[str, StringConstraints(max_length=80, pattern=r"^/[a-z0-9]+(-[a-z0-9]+)*$")]
+
+
+class Places(Sent):
+    places: dict[str, Place] = Field(max_length=1000)
+    # Left out, the addresses stay as they are.
+    page_paths: dict[PageId, PagePath] | None = Field(None, max_length=1000)
+
+    @field_validator("page_paths")
+    @classmethod
+    def one_page_each(cls, paths):
+        if paths and len(set(paths.values())) < len(paths):
+            raise PydanticCustomError("same_path", "Two pages cannot have the same address.")
+        return paths
+
+
+class AppTheme(Model):
+    name: Literal["ocean", "forest", "plum"]
+    mode: Literal["light", "dark"]
+
+
+class AppSettings(Model):
+    """The settings of the report as an application of its own (owner request 2026-12-24). Only what the author chose: one that
+    is null follows the default of the workbench. A key, a token or a password is never a setting."""
+    theme: AppTheme | None = None
+    # The language of the texts, which are written in English.
+    language: Literal["en"] | None = None
+    # The page that opens first. null: the first one.
+    start_page: PageId | None = None
+    # fixed: the figures as they were when it was published. live: read from the source again.
+    data: Literal["fixed", "live"] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def without_number_format(cls, sent):
+        # It was a setting for a short while (taken out by the owner, 2026-12-24). A report saved with it still opens.
+        return {k: v for k, v in sent.items() if k != "number_format"} if isinstance(sent, dict) else sent
+
+
 class Report(Model):
     id: str
     title: str
@@ -437,16 +562,9 @@ class Report(Model):
     current_version: VersionRef | None = None
     pages: list[Page] = []
     claims: dict = {}
-
-
-class Named(Model):
-    id: str
-    name: str
-
-
-class Coded(Model):
-    code: str
-    name: str
+    places: dict[str, Place] | None = None
+    page_paths: dict[str, str] | None = None
+    settings: AppSettings | None = None
 
 
 class EconomyMatch(Coded):
@@ -495,11 +613,18 @@ class Verdict(Model):
     checked_at: Timestamp
 
 
+class ClaimCalculation(Model):
+    computation_id: str
+    operation: Operation
+    # The claims it was worked out from. Each can be read with GET /claims/{id}.
+    inputs: list[str]
+
+
 class Claim(Model):
     """One value with what is needed to say where it came from."""
     id: str
     origin: str
-    kind: str
+    type: str
     value: str
     unit: Coded
     multiplier: int
@@ -517,6 +642,14 @@ class Claim(Model):
     methodology: str | None
     license: str | None
     verdict: Verdict | None = None
+    # Only on a figure that was calculated (origin calculated). Left out for a value of the source.
+    calculation: ClaimCalculation | None = None
+
+    _typed = model_validator(mode="before")(ids.typed)
+
+    @model_serializer(mode="wrap")
+    def as_shown(self, make):
+        return {key: value for key, value in make(self).items() if key != "calculation" or value is not None}
 
 
 class WidgetRef(Sent):
@@ -821,7 +954,7 @@ class Step(Model):
     """One thing the work did, listed as it happened."""
     id: int
     # source: a call to a data source. understand, plan, build, write and check: what is made of the answers.
-    kind: Literal["understand", "source", "plan", "build", "write", "check"]
+    type: Literal["understand", "source", "plan", "build", "write", "check"]
     status: Literal["running", "done", "failed"]
     # The MCP tool of Data360 that was called.
     tool: str | None = None
@@ -831,15 +964,17 @@ class Step(Model):
     by: Literal["model", "rules"] | None = None
     # live: answered now. kept: answered a moment ago. saved: from a reply saved earlier.
     source: Literal["live", "kept", "saved"] | None = None
-    # Values, matches, widgets or figures, by the kind of the step.
+    # Values, matches, widgets or figures, by the type of the step.
     count: int | None = None
     at: Timestamp | str
     ms: int | None = None
 
+    _typed = model_validator(mode="before")(ids.typed)
+
 
 class Job(Model):
     id: str
-    kind: Literal["plan", "generate", "sections", "assist", "suggest", "export"]
+    type: Literal["plan", "generate", "sections", "assist", "suggest", "export"]
     status: Literal["queued", "running", "succeeded", "failed", "cancelled"]
     report_id: str
     widget_id: str | None = None
@@ -982,7 +1117,7 @@ class ParseQuestion(Model):
 
 
 class Unresolved(Model):
-    kind: Literal["economy", "indicator"]
+    type: Literal["economy", "indicator"]
     name: str
 
 

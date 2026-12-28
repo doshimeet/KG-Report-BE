@@ -1,15 +1,17 @@
 """The canvas: page and widget layout, undo of a delete, and the versions of a report and of a widget."""
 from fastapi import APIRouter
-from sqlalchemy import select
+from sqlalchemy import select, update
 
-from app import db, usage, verifier
+from app import compute, db, ids, usage, verifier
 from app.api.pages import open_for_layout
 from app.api.reports import own_report
 from app.api.widgets import editable, own_widget, save_edit
 from app.auth import Caller
-from app.errors import Problem, invalid
-from app.schemas import (DraftEdit, Page, PageEdit, Report, ReportLayout, Spent, VersionDetail, Widget, WidgetPatch,
+from app.api.data import unavailable
+from app.errors import Failure, Problem, invalid
+from app.schemas import (AppSettings, DraftEdit, Page, PageEdit, Places, Report, ReportLayout, Spent, VersionDetail, Widget, WidgetPatch,
                          WidgetVersion)
+from app.schemas_data import PlaceComputation
 
 router = APIRouter()
 
@@ -60,6 +62,35 @@ def edit_report_layout(id: str, body: ReportLayout, user: Caller, session: db.Db
     return report
 
 
+@router.put("/reports/{id}/places")
+def save_places(id: str, body: Places, user: Caller, session: db.Db) -> Places:
+    """Keeps the IDs of the pages and the sections of the canvas, by widget, and the address of each page. It changes
+    nothing the author wrote, so row_version and updated_at stay as they are."""
+    report = own_report(session, user, id)
+    open_for_layout(report)
+    have = {widget.id for page in report.pages for widget in page.widgets}
+    places = {id: place.model_dump() for id, place in body.places.items() if id in have}
+    page_paths = report.page_paths if body.page_paths is None else body.page_paths
+    session.execute(update(db.Report).where(db.Report.id == report.id).values(places=places, page_paths=page_paths)
+                    .execution_options(synchronize_session=False))
+    session.commit()
+    return {"places": places, "page_paths": page_paths}
+
+
+@router.put("/reports/{id}/settings")
+def save_settings(id: str, body: AppSettings, user: Caller, session: db.Db) -> AppSettings:
+    """Saves the settings of the application the report is published as, all of them at once. row_version stays as it is,
+    so an edit of a widget made meanwhile is still taken."""
+    report = own_report(session, user, id)
+    if report.status == "finalised":
+        raise Problem(409, "wrong-state", "The settings cannot be changed now", "The report is finalised.")
+    chosen = body.model_dump(exclude_none=True)
+    session.execute(update(db.Report).where(db.Report.id == report.id).values(settings=chosen, updated_at=db.now())
+                    .execution_options(synchronize_session=False))
+    session.commit()
+    return chosen
+
+
 @router.patch("/widgets/{id}")
 def edit_widget(id: str, body: WidgetPatch, user: Caller, session: db.Db) -> Widget:
     """Changes the title, the width or the layout of a widget. The content stays, so no new version of the widget is made."""
@@ -73,6 +104,35 @@ def edit_widget(id: str, body: WidgetPatch, user: Caller, session: db.Db) -> Wid
         # Merged: what is not sent stays. A value of null removes it.
         widget.layout = {**(widget.layout or {}), **body.layout.model_dump(exclude_unset=True)}
         widget.layout = {key: value for key, value in widget.layout.items() if value is not None}
+    report.updated_at = db.now()
+    session.commit()
+    return widget
+
+
+@router.put("/widgets/{id}/computation")
+def place_computation(id: str, body: PlaceComputation, user: Caller, session: db.Db) -> Widget:
+    """Has a widget show what is worked out from the figures of one element, or its own figures again. The figures of the element stay as they
+    are and so does row_version. The computation is worked out again whenever they change, and taken out when they are gone."""
+    widget, report = own_widget(session, user, id)
+    editable(widget, report)
+    elements = ids.elements(widget)
+    element = body.element_id or (next(iter(elements)) if len(elements) == 1 else None)
+    if element not in elements:
+        raise invalid([{"field": "element_id", "message": "Name an element of this widget."}])
+    kept = {key: one for key, one in (widget.computed or {}).items() if key != element}
+    if body.computation:
+        asked = body.computation.model_dump(by_alias=True)
+        shown = {claim for claim, _ in verifier.marks(elements[element])}
+        if not asked["claim_ids"] or not shown.issuperset(asked["claim_ids"]):
+            raise invalid([{"field": "computation.claim_ids", "message": "Name figures that the element shows."}])
+        rows = {row.id: row for row in report.claim_rows}
+        try:
+            kept[element], made = compute.compute(report.id, asked, [rows[one].data for one in dict.fromkeys(asked["claim_ids"]) if one in rows])
+        except Failure as error:
+            raise unavailable(error)
+        report.claim_rows.extend(db.Claim(id=claim["id"], report_id=report.id, data=claim) for claim in made if claim["id"] not in rows)
+    widget.computed = kept or None
+    verifier.run(report)
     report.updated_at = db.now()
     session.commit()
     return widget
@@ -112,14 +172,14 @@ def read_version(id: str, user: Caller, session: db.Db) -> VersionDetail:
     """One version with the report as it was and the claims it was written from."""
     version, _ = own_version(session, user, id)
     return {"id": version.id, "number": version.number, "event": version.event, "created_at": version.created_at,
-            "verified": version.verified, "checks": version.checks, "report": version.snapshot["report"],
-            "claims": version.snapshot["claims"]}
+            "verified": version.verified, "checks": version.checks, "report": ids.upgraded(version.snapshot["report"]),
+            "claims": [ids.typed(claim) for claim in version.snapshot["claims"]]}
 
 
 @router.post("/versions/{id}/open")
 def open_version(id: str, user: Caller, session: db.Db) -> dict:
     """The report as it was in this version, to look at. It changes nothing: the report keeps its own state."""
-    return own_version(session, user, id)[0].snapshot["report"]
+    return ids.upgraded(own_version(session, user, id)[0].snapshot["report"])
 
 
 @router.get("/versions/{id}/cost")
@@ -138,5 +198,5 @@ def widget_versions(id: str, user: Caller, session: db.Db) -> list[WidgetVersion
         found = next((w for page in version.snapshot["report"]["pages"] for w in page["widgets"] if w["id"] == widget.id), None)
         if found:
             out.append({"version": {"id": version.id, "number": version.number, "event": version.event},
-                        "created_at": version.created_at, "widget": found})
+                        "created_at": version.created_at, "widget": ids.identified(found)})
     return out

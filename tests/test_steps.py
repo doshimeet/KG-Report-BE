@@ -19,13 +19,13 @@ def test_a_job_lists_what_it_did_with_every_call_to_the_source(client, planned, 
     job_id = client.post(f"/reports/{planned['id']}/generate").json()["job_id"]
     run_jobs()
     made = client.get(f"/jobs/{job_id}").json()["steps"]
-    calls = [step for step in made if step["kind"] == "source"]
+    calls = [step for step in made if step["type"] == "source"]
     assert {"data360_get_metadata", "data360_get_data", "data360_get_data_api_url"} <= {step["tool"] for step in calls}
     values = next(step for step in calls if step["tool"] == "data360_get_data")
     assert values["count"] == 5 and values["source"] == "saved" and values["subject"].startswith("GDP per capita")
-    assert {step["status"] for step in made} == {"done"} and made[-1]["kind"] == "check" and made[-1]["count"] > 0
+    assert {step["status"] for step in made} == {"done"} and made[-1]["type"] == "check" and made[-1]["count"] > 0
     assert [step["id"] for step in made] == list(range(1, len(made) + 1))
-    built = [step for step in made if step["kind"] == "build"]
+    built = [step for step in made if step["type"] == "build"]
     assert built and all(step["by"] == "rules" and step["subject"] for step in built)
 
 
@@ -231,7 +231,7 @@ def test_a_reply_lists_its_steps_and_tells_what_the_values_say(client):
     id = client.post("/chats", json={}).json()["id"]
     send(client, id, INFLATION + " from 2015 to 2020")
     reply = last(client, id)
-    assert {"source", "build", "write"} <= {step["kind"] for step in reply["steps"]} and reply["model"] == "rules"
+    assert {"source", "build", "write"} <= {step["type"] for step in reply["steps"]} and reply["model"] == "rules"
     assert "Kenya was" in reply["text"]
 
 
@@ -243,7 +243,7 @@ def test_the_model_reads_the_message_and_writes_the_words(client, answers):
     send(client, id, "compair inflaton in kenia and uganda 2015-2020")
     reply = last(client, id)
     assert len(reply["widgets"]) == 3 and "Prices rose by" in reply["text"] and "[C1]" not in reply["text"]
-    assert [step["by"] for step in reply["steps"] if step["kind"] in ("understand", "write")] == ["model", "model"]
+    assert [step["by"] for step in reply["steps"] if step["type"] in ("understand", "write")] == ["model", "model"]
 
 
 def test_changes_of_the_model_are_held_to_the_report(client, answers, beside, widget):

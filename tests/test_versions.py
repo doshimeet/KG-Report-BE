@@ -83,7 +83,7 @@ def test_an_export_is_a_job_that_ends_with_a_pdf(client, draft, exported, exampl
     reply, file = exported
     assert reply.status_code == 202 and set(reply.json()) == set(example("export-accepted"))
     job = client.get(f"/jobs/{reply.json()['job_id']}").json()
-    assert (job["kind"], job["status"], job["progress"], job["export_id"]) == (
+    assert (job["type"], job["status"], job["progress"], job["export_id"]) == (
         "export", "succeeded", {"done": 1, "total": 1}, reply.json()["export_id"])
     assert (file.status_code, file.headers["content-type"]) == (200, "application/pdf")
     assert file.content.startswith(b"%PDF-") and file.content.rstrip().endswith(b"%%EOF")

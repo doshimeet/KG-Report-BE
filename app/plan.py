@@ -1,5 +1,5 @@
 """The plan job: proposes the pages and widgets of a report from its intake."""
-from app import builders, catalog, db, periods, sources, steps
+from app import builders, catalog, db, ids, periods, sources, steps
 from app.errors import Failure
 
 
@@ -16,6 +16,7 @@ def built(elements: list[dict], title_: str | None, width: str, shown: dict | No
     """A widget the author built from elements. One element makes a plain widget of its type, several a combined one."""
     type = elements[0]["type"] if len(elements) == 1 else "combined"
     bare = type in ("narrative", "image")
+    elements = [{"id": ids.element(), **element} for element in elements]
     if len(elements) == 1 and "indicator" in elements[0]:
         # One element makes a plain widget, which has one indicator: its own.
         shown = {**shown, "indicator": elements[0]["indicator"]}

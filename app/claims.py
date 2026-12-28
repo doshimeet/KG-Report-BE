@@ -18,7 +18,7 @@ def from_row(row: dict, indicator: dict, link: str) -> dict:
     return {
         "id": db.new_id("clm"),
         "origin": "platform_from_source",
-        "kind": "observed",
+        "type": "observed",
         "value": row["OBS_VALUE"],
         "unit": {"code": row["UNIT_MEASURE"], "name": row["UNIT_MEASURE_NAME"]},
         "multiplier": row["UNIT_MULT"],

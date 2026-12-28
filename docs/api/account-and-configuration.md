@@ -77,7 +77,7 @@ Answer `200`:
   "stopped": false,
   "reason": "Checked by the tour",
   "changed_by": "usr_dev",
-  "changed_at": "2026-12-24T06:32:06Z"
+  "changed_at": "2026-12-25T02:20:43Z"
 }
 ```
 
@@ -515,7 +515,7 @@ Answer `200`:
 {
   "calls": 0,
   "tokens": 0,
-  "day": "2026-12-24",
+  "day": "2026-12-25",
   "cap": 200000,
   "ai_work_stopped": false
 }

@@ -381,7 +381,7 @@ def apply(session, report: db.Report, job: db.Job) -> None:
     """The sections job: writes the sections of a draft that wait. The widgets are left as they are."""
     agree(report)
     waiting = [widget for page in report.pages for widget in page.widgets if widget.section and widget.state == "generating"]
-    fill(session, report, job, waiting, [row.data for row in report.claim_rows])
+    fill(session, report, job, waiting, [row.data for row in report.source_rows])
     verifier.run(report)
 
 

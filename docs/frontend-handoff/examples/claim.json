@@ -1,7 +1,7 @@
 {
   "id": "clm_2023",
   "origin": "platform_from_source",
-  "kind": "observed",
+  "type": "observed",
   "value": "1811.216518",
   "unit": {
     "code": "USD_K_2015",
