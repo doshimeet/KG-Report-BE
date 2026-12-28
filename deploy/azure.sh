@@ -57,24 +57,32 @@ if ! az containerapp env show --name "$ENVIRONMENT" --resource-group "$RESOURCE_
   az containerapp env create --name "$ENVIRONMENT" --resource-group "$RESOURCE_GROUP" --location "$LOCATION"
 fi
 
+# Each worker takes one job at a time, so this is how many jobs run at once. All of them share one call a second to Data360.
+WORKERS_ON_AZURE="${WORKERS_ON_AZURE:-3}"
+
 # deploy NAME ROLE, then the flags only a new app takes.
 deploy() {
   local name="$1" role="$2"
   shift 2
+  # Without a scale rule an app stays at its least number of replicas, so both numbers are set, also on an app that exists.
+  local scale=()
+  if [ "$role" = worker ]; then
+    scale=(--min-replicas "$WORKERS_ON_AZURE" --max-replicas "$WORKERS_ON_AZURE")
+  fi
   if az containerapp show --name "$name" --resource-group "$RESOURCE_GROUP" > /dev/null 2>&1; then
     az containerapp secret set --name "$name" --resource-group "$RESOURCE_GROUP" --secrets "${secrets[@]}" > /dev/null
     az containerapp update --name "$name" --resource-group "$RESOURCE_GROUP" --image "$IMAGE" \
-      --set-env-vars "${variables[@]}" "ROLE=$role"
+      --set-env-vars "${variables[@]}" "ROLE=$role" \
+      ${scale[@]+"${scale[@]}"}
   else
     az containerapp create --name "$name" --resource-group "$RESOURCE_GROUP" --environment "$ENVIRONMENT" \
       --image "$IMAGE" --registry-server "$REGISTRY.azurecr.io" --registry-identity system --system-assigned \
-      --secrets "${secrets[@]}" --env-vars "${variables[@]}" "ROLE=$role" "$@"
+      --secrets "${secrets[@]}" --env-vars "${variables[@]}" "ROLE=$role" "$@" ${scale[@]+"${scale[@]}"}
   fi
 }
 
 deploy atlas-api api --ingress "$INGRESS" --target-port 8000 --min-replicas 1 --max-replicas 3
-# One worker for now. It takes one job at a time from each queue.
-deploy atlas-worker worker --min-replicas 1 --max-replicas 1
+deploy atlas-worker worker
 
 echo "The API is at:"
 az containerapp show --name atlas-api --resource-group "$RESOURCE_GROUP" \
