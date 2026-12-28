@@ -11,6 +11,7 @@ import re
 from decimal import Context, Decimal, InvalidOperation
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app import claims, data_query, db, ids, periods
 from app.errors import Failure
@@ -23,6 +24,8 @@ OPERATIONS = {"add": (ACROSS_SERIES, ACROSS_PERIODS), "subtract": (ACROSS_SERIES
 SOURCE = {"id": "calculated", "name": "Calculated from values of Data360", "version": "1"}
 # Enough for any figure of the source, and short enough that a third does not end in digits that mean nothing.
 ROUNDED = Context(prec=15)
+# SQL Server takes about 2,100 values in one statement, and a request may name more claims than that.
+BATCH = 1000
 RATE = re.compile(r"%|\b(?:per|percent\w*|scale|index|ratio|rate|score)\b", re.I)
 LOCAL = re.compile(r"\b(?:domestic|local) currency\b", re.I)
 # Groups of economies in the World Bank's lists. A total of a group and its members counts them twice.
@@ -299,6 +302,10 @@ def compute(scope: str, body: dict, given: list[dict]) -> tuple[dict, list[dict]
     return answer, made
 
 
+def batches(ids: list[str]):
+    return (ids[at:at + BATCH] for at in range(0, len(ids), BATCH))
+
+
 def chosen(session, owner: str, body: dict) -> list[dict]:
     """The claims a request names, or those its data query gives. A claim of another author is one that does not exist."""
     if body.get("query"):
@@ -306,21 +313,37 @@ def chosen(session, owner: str, body: dict) -> list[dict]:
         wanted = [point["claim_id"] for one in reply["series"] for point in one["points"]]
     else:
         wanted = list(dict.fromkeys(body["claim_ids"]))
-    rows = {row.id: row.data for row in session.scalars(select(db.QueryClaim).where(db.QueryClaim.id.in_(wanted), db.QueryClaim.owner_id == owner))}
-    rows |= {row.id: row.data for row in session.scalars(select(db.Claim).join(db.Report, db.Report.id == db.Claim.report_id)
-                                                         .where(db.Claim.id.in_(wanted), db.Report.owner_id == owner))}
+    rows = {}
+    for some in batches(wanted):
+        rows |= {row.id: row.data for row in session.scalars(select(db.QueryClaim).where(db.QueryClaim.id.in_(some), db.QueryClaim.owner_id == owner))}
+        rows |= {row.id: row.data for row in session.scalars(select(db.Claim).join(db.Report, db.Report.id == db.Claim.report_id)
+                                                             .where(db.Claim.id.in_(some), db.Report.owner_id == owner))}
     if unknown := [id for id in wanted if id not in rows]:
         raise Refused("unknown-claims", f"{len(unknown)} of the claims do not exist, such as {unknown[0]}.")
     return [rows[id] for id in wanted]
 
 
+def keep(session, owner: str, query_id: str, made: list[dict]) -> None:
+    """Stores the claims that are not stored yet. The same request gives the same IDs, so another one that runs at the same moment
+    may store them first: then what is there is read again."""
+    for last in (False, False, True):
+        have = {id for some in batches([claim["id"] for claim in made])
+                for id in session.scalars(select(db.QueryClaim.id).where(db.QueryClaim.id.in_(some)))}
+        session.add_all(db.QueryClaim(id=claim["id"], owner_id=owner, query_id=query_id, data=claim, created_at=db.now())
+                        for claim in made if claim["id"] not in have)
+        try:
+            session.commit()
+            return
+        except IntegrityError:
+            session.rollback()
+            if last:
+                raise
+
+
 def answer(session, owner: str, body: dict) -> dict:
     """One computation, which belongs to no report. Its claims are kept as those of a data query are."""
     result, made = compute(owner, body, chosen(session, owner, body))
-    have = set(session.scalars(select(db.QueryClaim.id).where(db.QueryClaim.id.in_([claim["id"] for claim in made]))))
-    session.add_all(db.QueryClaim(id=claim["id"], owner_id=owner, query_id=result["id"], data=claim, created_at=db.now())
-                    for claim in made if claim["id"] not in have)
-    session.commit()
+    keep(session, owner, result["id"], made)
     return result
 
 
