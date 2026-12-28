@@ -10,6 +10,7 @@ dependencies = [
     "mssql-python>=1.0",
     "pillow>=11",
     "pydantic-settings>=2.16",
+    "pyjwt[crypto]>=2.15",
     "pypdf>=5",
     "python-docx>=1.1",
     "python-multipart>=0.0.20",

@@ -137,7 +137,7 @@ Nothing has run on Azure yet. `deploy/azure.sh` builds the image in a container 
 RESOURCE_GROUP=<group> REGISTRY=<registry> ./deploy/azure.sh
 ```
 
-It expects an Azure SQL database, a storage account, the model gateway, and a Service Bus namespace with the queues `plan-jobs`, `generate-jobs` and `export-jobs`. Sign-in through Entra ID, managed identities and the virtual network are not built yet.
+It expects an Azure SQL database, a storage account, the model gateway, and a Service Bus namespace with the queues `plan-jobs`, `generate-jobs` and `export-jobs`. Managed identities and the virtual network are not built yet. For sign-in with Microsoft Entra ID, see [Sign-in](#sign-in-with-microsoft-entra-id).
 
 ## Troubleshooting
 
@@ -149,3 +149,18 @@ It expects an Azure SQL database, a storage account, the model gateway, and a Se
 | Data360 cannot be reached | Check the summary at the end of the start. Behind a company proxy set `HTTPS_PROXY`; for a company certificate set `SSL_CERT_FILE` and `NODE_EXTRA_CA_CERTS`. Meanwhile only the saved replies answer |
 | The app stops at start and names a table | Tables are never altered. Move `atlas.db` aside and start again |
 | A setting is missing or misspelled | The app stops at start; compare your `.env.local` with `.env.example` |
+
+## Sign-in with Microsoft Entra ID
+
+With `AUTH_MODE=entra` every request but health must carry the user's own access token. The web app signs the user in and gets the token; this API only checks it: Microsoft's signature, the tenant, the app it was issued for, its expiry and the scope `access_as_user`. No client secret is needed. The API must be able to reach `login.microsoftonline.com` for the public keys.
+
+In the app registration:
+
+- Platform: single-page application, with `<web-app-address>/redirect` as a redirect URI.
+- Expose an API: the Application ID URI `api://<client-id>` and the scope `access_as_user`.
+- To limit who gets in: Enterprise applications, "Assignment required" = Yes, then add users or groups.
+- To let someone stop and start AI work: an app role with the value `product_owner`, given to them.
+
+The API needs `AUTH_MODE=entra`, `ENTRA_TENANT_ID` and `ENTRA_CLIENT_ID`. The web app must request the scope `api://<client-id>/access_as_user` and send that token on each request; a proxy in front of the API must pass it on unchanged.
+
+A person's reports, chats and documents belong to their Entra object ID. What was made with `AUTH_MODE=dev` or `token` belongs to those fixed users and does not show for anyone who signs in.
